@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: #F5F0E9; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 236px; display: flex; justify-content: center; }
+  .pill {
+    background: #FFFFFF; border-radius: 30px; padding: 20px 30px 22px;
+    box-shadow: 0 6px 0 rgba(60, 40, 20, .07), 0 14px 34px rgba(60, 40, 20, .10);
+    font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 800; font-size: 58px;
+    letter-spacing: -0.01em; color: #B3B8BF; max-width: 940px; text-align: center; line-height: 1.18;
+    transform-origin: 50% 50%;
+  }
+  .w { display: inline-block; margin: 2px 4px; padding: 0 8px; border-radius: 14px; }
+  .w.on { color: #15181D; }
+  .w.key.on { background: #F8C83D; color: #15181D; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="cap"></div>
+</div>
+<script src="timing.js"></script>
+<script src="anim.js"></script>
+</body>
+</html>

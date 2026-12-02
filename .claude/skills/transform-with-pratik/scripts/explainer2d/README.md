@@ -1,0 +1,54 @@
+# explainer2d — animated explainer reels (no filming)
+
+Flat 2D animated science explainers, modelled on the reference reels Pratik shared
+(push-up "scale" reel, calf-raises-while-brushing reel). First used for Video 01
+"How heavy is a push-up?" (2026-12-01). Everything is original: own character, own
+music and sound effects, no stock clips, no other creator's characters or scenes.
+
+## Daily routine (scheduled task "Daily reel: night concept check")
+- 22:40 IST: the run proposes tomorrow's concept (verified facts + script, one sentence
+  per line + scene plan) and waits. Nothing is built without Pratik's YES.
+- After YES, the same session builds the video and sends it before morning.
+- Voice: Pratik's own voice note on six nights; the vidIQ AI voice "Liam" on Saturday
+  night (about 27 vidIQ credits; check `vidiq_balance` first, the plan has 150 a month).
+
+## Build steps
+1. **Script** → one sentence per line in `lines.json` (the timing step relies on it).
+2. **Voice + word times**
+   - *Voice note (default, free):* the note arrives as a chat attachment.
+     `python3 voice_timing.py voice.m4a lines.json data` → `data/timing.json`
+     (line starts/durations + word starts) and `data/timing.js` (copy to `engine/`).
+     It finds pauses, anchors sentences to them and spreads words by syllables
+     (tested: about 0.05 s average error). Ask Pratik to pause briefly between sentences.
+   - *AI voice (weekly):* `vidiq_voiceover_generate` with `scriptLines` (one per line) →
+     line starts; `vidiq_edit_media` `transcribe_media` on the MP3 (1 credit) → word starts
+     (clamp each line's first word to its line start).
+3. **Scenes** → edit `engine/anim.js`: `LINES` (s/d from step 2; caption chunks of ≤ 3–4
+   words, `*word` = brand-yellow highlight), `TOTAL` = voice length + 0.9 s, the scene list
+   `SC` and scene functions. Reuse: character rig (`standing`, `pushupPose` toes/knees/
+   decline, `supine`, wave), muscle highlights, props (force plate + LCD, plyo box, mat,
+   bench, rack, plate, band), cards (`tag`, bar card, study card with people icons,
+   ladder), `hookTitle`, outro (SAVE + typed FOLLOW handle), `renderCover()`.
+   Draw new props in the same flat style. Layout: captions y≈236–350, hook title y≈478,
+   floor y=1330, chips at y≈1410 (keep text above y≈1450), nothing important in the right
+   rail below y≈1150. Rules: `references/instagram-reels.md`, `references/reel-editing.md`.
+4. **Check frames** → `node snap.js snaps 0 5 12 20 30 42` and `node snap.js snaps cover`
+   (PNG per time; `snaps/meta.json` has scenes + word times). Fix overlaps first.
+5. **Render** → `node render.js out` (one MP4 per scene, ~0.1 s/frame), then
+   `ffmpeg -f concat -safe 0 -i out/list.txt -c copy out/silent.mp4`.
+   Re-render one scene: `node render.js out <sceneName>`.
+6. **Sound bed** → adapt the cue list in `audio.py` to the new scenes, then
+   `python3 audio.py snaps/meta.json data/bed.wav` (music arranged to the script, whoosh/
+   pop/rise/ding/impact/typing at the cues; bed ≈ −24 LUFS, ducked −5 dB under speech,
+   HPF 70 Hz, dip 2.5 kHz; set `TOTAL` there too).
+7. **Finish**
+   - *Voice note:* `python3 finish_local.py out/silent.mp4 voice.m4a data/bed.wav out/final.mp4`
+     (levels the voice to −14.5 LUFS, mixes, limits peaks, muxes; prints loudness).
+     Send the MP4 with SendUserFile.
+   - *AI voice:* mux the bed (`ffmpeg -i out/silent.mp4 -i data/bed.wav -map 0:v -map 1:a
+     -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart out/video_bed.mp4`), push it
+     to the `reel-media` branch (the chat sandbox cannot reach vidIQ storage), import with
+     `vidiq_video_upload` (raw.githubusercontent.com URL), `normalize_loudness` the
+     voiceover to −14.5 LUFS, then `vidiq_compose` (one video scene, `keepNativeAudio: true`,
+     voiceover = the normalised MP3, `captions: {style: "none"}`) → final MP4 link.
+8. **QA** → 1 fps contact sheet, duration matches the voice, −14 LUFS ±1, peaks ≤ −1 dBFS.

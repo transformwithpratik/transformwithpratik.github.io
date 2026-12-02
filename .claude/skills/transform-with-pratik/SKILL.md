@@ -92,7 +92,19 @@ style, visuals, transitions, music mix, thumbnail, QA), `references/instagram-re
 - When reusing text from an old export, copy only the letters + outline — never background.
 - Original/royalty-free music ≈10 dB under the voice, ducked while speaking; final −14 LUFS.
 - Reel cover: 1080×1920 black + yellow, hook on top, face clear, key content inside the centre 3:4.
-- Status: _blood-flow reel v4 delivered; V1 "walk after meals" v1 edited 2026-11-01 (3D graphics, intense music)_
+
+**Animated explainer reels (no filming):** Pratik wants finished videos, not just
+scripts. Format: 40–50 s flat 2D animation + AI voiceover, modelled on the
+references he shared (push-up "scale" reel, calf-raises-while-brushing reel): one
+curiosity question, one hero number made physical, study card with who/how
+many/how long, a twist, a practical progression, outro SAVE + FOLLOW. Captions in a
+white pill at the top, keywords brand yellow. Engine + pipeline:
+`scripts/explainer2d/` (README). Voice: vidIQ stock voice "Liam" until Pratik adds
+his own cloned voice in vidIQ. Cost ≈ 27 vidIQ credits per video.
+Daily routine (from 2026-12-02): 22:40 IST concept check → build only after Pratik's YES →
+video ready by morning. Voice: Pratik's own voice note six nights a week (free, mixed
+locally), vidIQ AI voice on Saturday night only (vidIQ plan = 150 credits a month).
+- Status: _blood-flow reel v4 delivered; V1 "walk after meals" v1 edited 2026-11-01 (3D graphics, intense music); animated Video 01 "How heavy is a push-up?" delivered 2026-12-01_
 
 ### WS3 — Website (Vercel)
 - Repo layout (as of 2026-10-20): `index.html`, `css/`, `js/` (main, portal, supabase-client), `pages/` (calculator, book, transformations, feedback, admin), `portal/` (client login/signup, dashboard, plan, log, weekly, history, files), `supabase/schema.sql`. A Supabase-backed client portal already exists — extend it rather than rebuild.
@@ -115,6 +127,7 @@ style, visuals, transitions, music mix, thumbnail, QA), `references/instagram-re
 _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-10-30 — WS2 — Instagram handle is now @transform.withpratik.
 - 2026-11-01 — WS2 — reel editing playbook adopted (`references/reel-editing.md`).
+- 2026-12-01 — WS2 — alternate-day science content moves from image posts to 40–50 s videos; deliver finished animated explainers with AI voice (`scripts/explainer2d/`), not only scripts.
 
 ## 4. Open questions
 - Brand name: site says "GetFitWithPratik", Project says "Transform with Pratik" — which one?
@@ -134,3 +147,5 @@ _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-11-01 — correction — when rebuilding a sharp intro, transplant only caption letters, never background pixels (fixed broken pixels in the intro).
 - 2026-11-01 — v0.6: added reel editing playbook `references/reel-editing.md` and WS2 editing rules.
 - 2026-11-01 — v0.7: added `references/instagram-reels.md` (Instagram editing standards), the 3D motion-graphics + audio kit `scripts/reel3d/`, and take-checking / intense-music notes in the reel playbook (walk-after-meals reel).
+- 2026-12-01 — correction — make finished animated explainer videos with an AI voice, not just scripts; added the 2D explainer engine `scripts/explainer2d/` (Video 01: push-ups vs bench press) and the WS2 note.
+- 2026-12-02 — correction — one animated video a day: concept checked with Pratik at night, built only after his YES; his own voice note six days a week, vidIQ AI voice once a week; added `voice_timing.py` and `finish_local.py`.
