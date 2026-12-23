@@ -32,6 +32,10 @@ music and sound effects, no stock clips, no other creator's characters or scenes
    Draw new props in the same flat style. Layout: captions y≈236–350, hook title y≈478,
    floor y=1330, chips at y≈1410 (keep text above y≈1450), nothing important in the right
    rail below y≈1150. Rules: `references/instagram-reels.md`, `references/reel-editing.md`.
+   Newer helpers and props (heads with hair/bun, clothes colours, `hold` pose, glass, bottle,
+   thali, bathroom scale, calendar card, chat phone, balance scale) are in
+   `videos/video05_water/` (Video 05, water before meals): start a new video from the newest
+   copy in `videos/`.
 4. **Check frames** → `node snap.js snaps 0 5 12 20 30 42` and `node snap.js snaps cover`
    (PNG per time; `snaps/meta.json` has scenes + word times). Fix overlaps first.
 5. **Render** → `node render.js out` (one MP4 per scene, ~0.1 s/frame), then

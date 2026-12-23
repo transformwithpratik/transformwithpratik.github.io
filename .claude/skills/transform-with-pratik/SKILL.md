@@ -104,7 +104,7 @@ his own cloned voice in vidIQ. Cost ≈ 27 vidIQ credits per video.
 Daily routine (from 2026-12-02): 22:40 IST concept check → build only after Pratik's YES →
 video ready by morning. Voice: Pratik's own voice note six nights a week (free, mixed
 locally), vidIQ AI voice on Saturday night only (vidIQ plan = 150 credits a month).
-- Status: _blood-flow reel v4 delivered; V1 "walk after meals" v1 edited 2026-11-01 (3D graphics, intense music); animated Video 01 "How heavy is a push-up?" delivered 2026-12-01_
+- Status: _blood-flow reel v4 delivered; V1 "walk after meals" v1 edited 2026-11-01 (3D graphics, intense music); animated Video 01 "How heavy is a push-up?" delivered 2026-12-01; Video 05 "Water before meals?" (AI voice) delivered 2026-12-24_
 
 ### WS3 — Website (Vercel)
 - Repo layout (as of 2026-10-20): `index.html`, `css/`, `js/` (main, portal, supabase-client), `pages/` (calculator, book, transformations, feedback, admin), `portal/` (client login/signup, dashboard, plan, log, weekly, history, files), `supabase/schema.sql`. A Supabase-backed client portal already exists — extend it rather than rebuild.
@@ -149,3 +149,4 @@ _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-11-01 — v0.7: added `references/instagram-reels.md` (Instagram editing standards), the 3D motion-graphics + audio kit `scripts/reel3d/`, and take-checking / intense-music notes in the reel playbook (walk-after-meals reel).
 - 2026-12-01 — correction — make finished animated explainer videos with an AI voice, not just scripts; added the 2D explainer engine `scripts/explainer2d/` (Video 01: push-ups vs bench press) and the WS2 note.
 - 2026-12-02 — correction — one animated video a day: concept checked with Pratik at night, built only after his YES; his own voice note six days a week, vidIQ AI voice once a week; added `voice_timing.py` and `finish_local.py`.
+- 2026-12-24 — v0.8: saved Video 05 (water before meals) source in `scripts/explainer2d/videos/video05_water/` with the newer helpers and props.
