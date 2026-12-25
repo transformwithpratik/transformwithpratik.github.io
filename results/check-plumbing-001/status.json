@@ -1,0 +1,9 @@
+{
+ "id": "check-plumbing-001",
+ "type": "check",
+ "rerun": 0,
+ "started_at": "2026-12-25T06:45:14Z",
+ "ok": false,
+ "error": "GEMINI_API_KEY secret is missing (Settings > Secrets and variables > Actions)",
+ "finished_at": "2026-12-25T06:45:14Z"
+}
