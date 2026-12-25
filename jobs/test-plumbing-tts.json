@@ -1,0 +1,11 @@
+{
+ "type": "tts",
+ "voice": "pratik",
+ "lines": [
+  "Two glasses before each meal.",
+  "Save this, and try it for a week."
+ ],
+ "mode": "whole",
+ "words": true,
+ "rerun": 0
+}
