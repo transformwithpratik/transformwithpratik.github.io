@@ -107,7 +107,7 @@ Daily routine (from 2026-12-02): 22:40 IST concept check → build only after Pr
 video ready by morning. Voice: the cloned voice six nights a week once approved (until
 then his voice note), vidIQ "Liam" on Saturday night (vidIQ plan = 150 credits a month).
 AI video clips (Gemini Omni through the bridge) only when Pratik asks; capped at 120 s a month.
-- Status: _blood-flow reel v4 delivered; V1 "walk after meals" v1 edited 2026-11-01 (3D graphics, intense music); animated Video 01 "How heavy is a push-up?" delivered 2026-12-01; Video 05 "Water before meals?" (AI voice) delivered 2026-12-24_
+- Status: _blood-flow reel v4 delivered; V1 "walk after meals" v1 edited 2026-11-01 (3D graphics, intense music); animated Video 01 "How heavy is a push-up?" delivered 2026-12-01; Video 05 "Water before meals?" (AI voice) delivered 2026-12-24; Video 06 "Can curd lower inflammation?" (AI voice, new music) delivered 2026-12-25_
 
 ### WS3 — Website (Vercel)
 - Repo layout (as of 2026-10-20): `index.html`, `css/`, `js/` (main, portal, supabase-client), `pages/` (calculator, book, transformations, feedback, admin), `portal/` (client login/signup, dashboard, plan, log, weekly, history, files), `supabase/schema.sql`. A Supabase-backed client portal already exists — extend it rather than rebuild.
@@ -155,3 +155,4 @@ _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-12-02 — correction — one animated video a day: concept checked with Pratik at night, built only after his YES; his own voice note six days a week, vidIQ AI voice once a week; added `voice_timing.py` and `finish_local.py`.
 - 2026-12-24 — v0.8: saved Video 05 (water before meals) source in `scripts/explainer2d/videos/video05_water/` with the newer helpers and props.
 - 2026-12-25 — correction — reels in Pratik's cloned voice instead of nightly voice notes: added the Gemini bridge (`gemini-jobs` branch: workflow, job runner, setup guide) and `scripts/explainer2d/gemini_voice.py`.
+- 2026-12-25 — correction — reels need proper music with drops and breaks: new pop-house music generator (Video 06, `scripts/explainer2d/videos/video06_fermented/audio.py`), music about -20 LUFS ducked -6 dB under the voice; saved Video 06 (fermented food) source.
