@@ -14,8 +14,9 @@ Not part of the website (the site builds from `main`).
 2. **Clone the voice** in AI Studio → Generate speech → Voice replication
    (aistudio.google.com/generate-speech), in the same project as the API key:
    - Reference clip, 10–30 s: read the script below in your normal reel voice.
-   - Consent clip, same mic and room: *"I am the owner of this voice and I consent to Google
-     using this voice to create a synthetic voice model."*
+   - Consent clip, same mic and room: read the consent sentence AI Studio shows you, word for
+     word (you confirm you own the voice and agree to Google making a synthetic voice model
+     from it; the exact text is also in Google's voice replication docs).
    - Preview it, then copy the `voice_...` ID (not a `voicekey_...`, which expires in 7 days).
 3. **Add two repository secrets** (Settings → Secrets and variables → Actions → New repository
    secret): `GEMINI_API_KEY` = the API key, `GEMINI_VOICE_ID` = the `voice_...` ID.
