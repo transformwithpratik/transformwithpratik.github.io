@@ -1,0 +1,34 @@
+name: gemini-jobs
+on:
+  push:
+    branches: [gemini-jobs]
+    paths: ['jobs/**']
+permissions:
+  contents: write
+concurrency:
+  group: gemini-jobs
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run pending jobs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE_ID: ${{ secrets.GEMINI_VOICE_ID }}
+        run: python3 bridge/run_jobs.py
+      - name: Save results
+        run: |
+          git config user.name "gemini-bridge"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A results jobs ledger
+          git diff --cached --quiet && exit 0
+          git commit -q -m "bridge: results"
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:gemini-jobs && exit 0
+            git fetch -q origin gemini-jobs && git rebase -q FETCH_HEAD
+            sleep 5
+          done
+          exit 1

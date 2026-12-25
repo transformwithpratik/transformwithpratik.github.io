@@ -1,0 +1,19 @@
+{
+  "clone_approved": false,
+  "tts_model": "gemini-3.8-flash-tts",
+  "tts_fallback_model": "gemini-3.8-flash-lite-tts",
+  "default_style": "Energetic, warm fitness coach explaining a study to a friend: clear, conversational, natural pace, not salesy.",
+  "default_prebuilt_voice": "Puck",
+  "max_chars_per_tts_job": 3000,
+  "line_gap_seconds": 0.2,
+  "whisper_model": "base.en",
+  "tts_usd_per_million_audio_tokens": 18.0,
+  "video_model": "gemini-omni-1.2-flash",
+  "video_fallback_model": "gemini-omni-1.1-flash",
+  "video_resolution": "720p",
+  "video_max_seconds_per_job": 10,
+  "video_monthly_cap_seconds": 120,
+  "video_tokens_per_second": 5792,
+  "video_usd_per_million_tokens": 12.0,
+  "keep_days": 21
+}
