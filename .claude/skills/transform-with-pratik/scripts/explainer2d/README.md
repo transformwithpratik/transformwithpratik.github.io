@@ -9,8 +9,9 @@ music and sound effects, no stock clips, no other creator's characters or scenes
 - 22:40 IST: the run proposes tomorrow's concept (verified facts + script, one sentence
   per line + scene plan) and waits. Nothing is built without Pratik's YES.
 - After YES, the same session builds the video and sends it before morning.
-- Voice: Pratik's own voice note on six nights; the vidIQ AI voice "Liam" on Saturday
-  night (about 27 vidIQ credits; check `vidiq_balance` first, the plan has 150 a month).
+- Voice: Pratik's cloned voice on six nights once `"clone_approved": true` in the
+  `gemini-jobs` branch's `config.json` (until then his voice note); the vidIQ AI voice "Liam"
+  on Saturday night (about 28 vidIQ credits; check `vidiq_balance` first, 150 a month).
 
 ## Build steps
 1. **Script** → one sentence per line in `lines.json` (the timing step relies on it).
@@ -20,6 +21,12 @@ music and sound effects, no stock clips, no other creator's characters or scenes
      (line starts/durations + word starts) and `data/timing.js` (copy to `engine/`).
      It finds pauses, anchors sentences to them and spreads words by syllables
      (tested: about 0.05 s average error). Ask Pratik to pause briefly between sentences.
+   - *Cloned voice (Gemini, default once approved):* needs push access (add_repo, access
+     push). `python3 gemini_voice.py videoVV lines.json data` → `data/voice.wav`,
+     `data/timing.json` and `data/timing.js` (copy to `engine/`). It pushes a job to the
+     `gemini-jobs` branch, GitHub Actions makes the voice and word timings, and the script
+     waits (about 2–4 min). `--voice Puck` for a prebuilt voice. On an error it exits 1 with
+     the reason: tell Pratik and ask for a voice note instead.
    - *AI voice (weekly):* `vidiq_voiceover_generate` with `scriptLines` (one per line) →
      line starts; `vidiq_edit_media` `transcribe_media` on the MP3 (1 credit) → word starts
      (clamp each line's first word to its line start).
@@ -46,7 +53,8 @@ music and sound effects, no stock clips, no other creator's characters or scenes
    pop/rise/ding/impact/typing at the cues; bed ≈ −24 LUFS, ducked −5 dB under speech,
    HPF 70 Hz, dip 2.5 kHz; set `TOTAL` there too).
 7. **Finish**
-   - *Voice note:* `python3 finish_local.py out/silent.mp4 voice.m4a data/bed.wav out/final.mp4`
+   - *Voice note or cloned voice:* `python3 finish_local.py out/silent.mp4 voice.m4a data/bed.wav out/final.mp4`
+     (cloned voice: `data/voice.wav` in place of `voice.m4a`)
      (levels the voice to −14.5 LUFS, mixes, limits peaks, muxes; prints loudness).
      Send the MP4 with SendUserFile.
    - *AI voice:* mux the bed (`ffmpeg -i out/silent.mp4 -i data/bed.wav -map 0:v -map 1:a

@@ -99,11 +99,14 @@ references he shared (push-up "scale" reel, calf-raises-while-brushing reel): on
 curiosity question, one hero number made physical, study card with who/how
 many/how long, a twist, a practical progression, outro SAVE + FOLLOW. Captions in a
 white pill at the top, keywords brand yellow. Engine + pipeline:
-`scripts/explainer2d/` (README). Voice: vidIQ stock voice "Liam" until Pratik adds
-his own cloned voice in vidIQ. Cost ≈ 27 vidIQ credits per video.
+`scripts/explainer2d/` (README). Voices: Pratik's cloned voice (Gemini voice
+replication, through the `gemini-jobs` GitHub bridge: ~1–2 US cents a video) once he
+approves the test (`"clone_approved": true` in that branch's `config.json`); vidIQ stock
+voice "Liam" (≈ 28 vidIQ credits a video); or his own voice note.
 Daily routine (from 2026-12-02): 22:40 IST concept check → build only after Pratik's YES →
-video ready by morning. Voice: Pratik's own voice note six nights a week (free, mixed
-locally), vidIQ AI voice on Saturday night only (vidIQ plan = 150 credits a month).
+video ready by morning. Voice: the cloned voice six nights a week once approved (until
+then his voice note), vidIQ "Liam" on Saturday night (vidIQ plan = 150 credits a month).
+AI video clips (Gemini Omni through the bridge) only when Pratik asks; capped at 120 s a month.
 - Status: _blood-flow reel v4 delivered; V1 "walk after meals" v1 edited 2026-11-01 (3D graphics, intense music); animated Video 01 "How heavy is a push-up?" delivered 2026-12-01; Video 05 "Water before meals?" (AI voice) delivered 2026-12-24_
 
 ### WS3 — Website (Vercel)
@@ -128,6 +131,7 @@ _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-10-30 — WS2 — Instagram handle is now @transform.withpratik.
 - 2026-11-01 — WS2 — reel editing playbook adopted (`references/reel-editing.md`).
 - 2026-12-01 — WS2 — alternate-day science content moves from image posts to 40–50 s videos; deliver finished animated explainers with AI voice (`scripts/explainer2d/`), not only scripts.
+- 2026-12-25 — WS2 — Gemini through GitHub (`gemini-jobs` branch, key and voice ID as repo secrets): Pratik's cloned voice replaces nightly voice notes once he approves a test; Liam stays for Saturdays; AI video clips only on request.
 
 ## 4. Open questions
 - Brand name: site says "GetFitWithPratik", Project says "Transform with Pratik" — which one?
@@ -150,3 +154,4 @@ _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-12-01 — correction — make finished animated explainer videos with an AI voice, not just scripts; added the 2D explainer engine `scripts/explainer2d/` (Video 01: push-ups vs bench press) and the WS2 note.
 - 2026-12-02 — correction — one animated video a day: concept checked with Pratik at night, built only after his YES; his own voice note six days a week, vidIQ AI voice once a week; added `voice_timing.py` and `finish_local.py`.
 - 2026-12-24 — v0.8: saved Video 05 (water before meals) source in `scripts/explainer2d/videos/video05_water/` with the newer helpers and props.
+- 2026-12-25 — correction — reels in Pratik's cloned voice instead of nightly voice notes: added the Gemini bridge (`gemini-jobs` branch: workflow, job runner, setup guide) and `scripts/explainer2d/gemini_voice.py`.
