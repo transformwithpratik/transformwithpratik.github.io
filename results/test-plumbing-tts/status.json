@@ -1,0 +1,9 @@
+{
+ "id": "test-plumbing-tts",
+ "type": "tts",
+ "rerun": 0,
+ "started_at": "2026-12-25T06:50:50Z",
+ "ok": false,
+ "error": "GEMINI_API_KEY secret is missing (Settings > Secrets and variables > Actions)",
+ "finished_at": "2026-12-25T06:50:50Z"
+}
