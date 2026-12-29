@@ -15,7 +15,7 @@ const NAV = [
 ];
 const TABBAR = ['dashboard', 'logs', 'checkins', 'progress'];
 
-const brand = raw(`<a class="brand" href="/" aria-label="GetFitWithPratik website"><svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#242925"/><path d="M7 23.5l6-6.5 4.5 3.5L27 10" fill="none" stroke="#B8F36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="10" r="2.6" fill="#B8F36B"/></svg><span class="brand-name">GetFitWith<b>Pratik</b></span></a>`);
+const brand = raw(`<a class="brand" href="/" aria-label="Transform with Pratik website"><svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#242925"/><path d="M7 23.5l6-6.5 4.5 3.5L27 10" fill="none" stroke="#B8F36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="10" r="2.6" fill="#B8F36B"/></svg><span class="brand-name">Transform with <b>Pratik</b></span></a>`);
 
 export async function mountPortal({ active, title, mode = 'client' }) {
   document.body.classList.add('app');

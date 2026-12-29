@@ -22,7 +22,7 @@ export const NAV = [
   { key: 'audit', label: 'Activity log', icon: 'shield', admin: true },
 ];
 
-const brand = raw(`<a class="brand" href="/" aria-label="GetFitWithPratik website"><svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#242925"/><path d="M7 23.5l6-6.5 4.5 3.5L27 10" fill="none" stroke="#B8F36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="10" r="2.6" fill="#B8F36B"/></svg><span class="brand-name">GetFitWith<b>Pratik</b></span></a>`);
+const brand = raw(`<a class="brand" href="/" aria-label="Transform with Pratik website"><svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#242925"/><path d="M7 23.5l6-6.5 4.5 3.5L27 10" fill="none" stroke="#B8F36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="10" r="2.6" fill="#B8F36B"/></svg><span class="brand-name">Transform with <b>Pratik</b></span></a>`);
 
 export const store = { ctx: null, stats: {} };
 
@@ -120,7 +120,7 @@ export async function render() {
   $$('[data-nav]').forEach((a) => (a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const item = NAV.find((n) => n.key === navKey);
   $('[data-title]').textContent = item?.label || 'Coach dashboard';
-  document.title = `${item?.label || 'Coach dashboard'} | GetFitWithPratik`;
+  document.title = `${item?.label || 'Coach dashboard'} | Transform with Pratik`;
   setHTML(view, html`<div class="skeleton" style="height:36px;max-width:320px"></div><div class="skeleton" style="height:280px;margin-top:20px"></div>`);
   try {
     await fn(view, ...args);

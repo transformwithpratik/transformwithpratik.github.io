@@ -65,14 +65,14 @@ route('lead', async (view, id) => {
   if (!lead) { setHTML(view, html`<div class="empty"><h3>Lead not found</h3><p><a href="#leads">Back to leads</a></p></div>`); return; }
   const account = lead.email ? await q(supa.from('profiles').select('id,status,full_name').eq('email', lead.email.toLowerCase()).limit(1).maybeSingle()) : null;
   const first = lead.name.split(' ')[0];
-  const wa = waLink(lead.whatsapp, `Hi ${first}, this is Pratik from GetFitWithPratik. Thanks for sharing your details about ${label('goal', lead.goal).toLowerCase() || 'your fitness goals'}. When would be a good time for a quick call this week?`);
+  const wa = waLink(lead.whatsapp, `Hi ${first}, this is Pratik from Transform with Pratik. Thanks for sharing your details about ${label('goal', lead.goal).toLowerCase() || 'your fitness goals'}. When would be a good time for a quick call this week?`);
   const field = (k, l, fmt = (v) => v) => (lead[k] != null && lead[k] !== '' ? html`<dt>${l}</dt><dd class="pre-wrap">${fmt(lead[k])}</dd>` : '');
   setHTML(view, html`
     <p class="small"><a href="#leads">Leads</a></p>
     <div class="page-intro"><div><h2>${lead.name}</h2><p>Received ${fmtDateTime(lead.created_at)} · ${lead.source.replace('_', ' ')}</p></div>
       <div class="cluster">${statusTag(lead.status, label('lead', lead.status))}
         ${wa ? html`<a class="btn btn-primary btn-sm" href="${wa}" target="_blank" rel="noopener" data-contacted>WhatsApp</a>` : ''}
-        ${lead.email ? html`<a class="btn btn-ghost btn-sm" href="mailto:${lead.email}?subject=${encodeURIComponent('Your GetFitWithPratik enquiry')}" data-contacted>Email</a>` : ''}</div></div>
+        ${lead.email ? html`<a class="btn btn-ghost btn-sm" href="mailto:${lead.email}?subject=${encodeURIComponent('Your Transform with Pratik enquiry')}" data-contacted>Email</a>` : ''}</div></div>
     ${account ? html`<div class="notice ok" style="margin-bottom:16px"><span>This person has a portal account (${label('status', account.status)}). <a href="#client/${account.id}">Open client</a></span></div>` : ''}
     <div class="detail-grid">
       <div class="stack" style="--stack:16px">

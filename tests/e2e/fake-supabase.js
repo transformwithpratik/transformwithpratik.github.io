@@ -87,6 +87,7 @@ export function createClient() {
     storage: {
       from: (bucket) => ({
         upload: (path) => call('storage', { action: 'upload', bucket, path }).then(() => ({ data: { path }, error: null })),
+        download: () => fetch('/tests/e2e/pixel.png').then((r) => r.blob()).then((data) => ({ data, error: null })),
         createSignedUrl: (path) => P({ signedUrl: `/tests/e2e/pixel.png?${bucket}/${path}` }),
         createSignedUrls: (paths) => P(paths.map((path) => ({ path, signedUrl: `/tests/e2e/pixel.png?${bucket}/${path}` }))),
         remove: (paths) => call('storage', { action: 'remove', bucket, paths }).then(() => ({ data: [], error: null })),

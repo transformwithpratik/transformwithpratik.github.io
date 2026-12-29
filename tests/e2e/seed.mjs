@@ -36,8 +36,11 @@ export function buildSeed(settings) {
   ];
   t.feedback = [
     { id: 'fb1', name: 'Fixture Reviewer', email: 'r@example.com', rating: 5, relationship: 'current_client', feedback: 'Fixture review text, approved and public.', status: 'approved', consent_public: true, display_name: 'Fixture R.', featured: true, created_at: iso(20) },
-    { id: 'fb2', name: 'Pending Reviewer', email: 'p@example.com', rating: 4, relationship: 'follower', feedback: 'Awaiting moderation.', status: 'pending', consent_public: true, created_at: iso(1) },
+    { id: 'fb2', name: 'Pending Reviewer', email: 'p@example.com', rating: 4, relationship: 'follower', feedback: 'Awaiting moderation.', status: 'pending', consent_public: true, source: 'website', created_at: iso(1) },
+    { id: 'fb3', name: 'Story Person', email: null, rating: 5, relationship: 'past_client', feedback: 'Fixture review with a transformation attached.', status: 'pending', consent_public: true, source: 'website', created_at: iso(2) },
+    { id: 'fb4', name: 'Private Person', email: null, rating: 3, relationship: 'current_client', feedback: 'Fixture private feedback for the coach only.', status: 'pending', consent_public: false, source: 'website', created_at: iso(3) },
   ];
+  t.story_submissions = [{ id: 'ss1', feedback_id: 'fb3', goal_category: 'fat_loss', duration_weeks: 16, start_weight_kg: 82, end_weight_kg: 74.5, goal: 'Fit into old shirts', what_changed: 'Walks after lunch and more dal.', has_before: true, has_after: true, upload_key: '11111111-1111-4111-8111-111111111111', consent_photos: true, consent_social: false, consent_version: 'website form v1', transformation_id: null, created_at: iso(2) }];
   t.profiles = [
     { id: ADMIN.id, email: ADMIN.email, full_name: 'Coach Fixture', role: 'admin', status: 'active', checkin_day: 0, email_notifications: true, created_at: iso(200) },
     { id: CLIENT.id, email: CLIENT.email, full_name: 'Client Fixture', phone: '9999999999', role: 'client', status: 'active', goal: 'fat_loss', start_weight: 84, target_weight: 76, height_cm: 175, sex: 'male', date_of_birth: '1994-05-01', diet_preference: 'vegetarian', plan_name: '3-Month Standard', plan_start: daysAgo(40), plan_end: daysAgo(-5), checkin_day: 0, email_notifications: true, coach_id: ADMIN.id, approved_at: iso(40), created_at: iso(42) },

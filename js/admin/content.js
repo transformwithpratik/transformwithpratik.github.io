@@ -1,8 +1,9 @@
 import { route, go, refreshCounts, statusTag, q, supa } from './shell.js';
-import { $, $$, html, raw, setHTML, fmtNum, fmtDate, timeAgo, label, LABELS, toast, confirmDialog, busy, numOrNull, intOrNull, slugify, safeUrl } from '../lib/util.js';
+import { $, $$, html, raw, setHTML, fmtNum, timeAgo, label, LABELS, toast, confirmDialog, numOrNull, intOrNull, slugify, safeUrl } from '../lib/util.js';
 import { openModal } from '../lib/portal.js';
 import { publicFileUrl } from '../lib/rest.js';
-import { signedUrl } from '../lib/supabase.js';
+import { signedUrl, signedUrls } from '../lib/supabase.js';
+import { icon } from '../lib/icons.js';
 import { recipeArt } from '../lib/render.js';
 
 async function uploadPublic(bucket, file, prefix) {
@@ -171,10 +172,10 @@ async function resourceModal(r) {
 route('transformations', async (view) => {
   const rows = await q(supa.from('transformations').select('*').order('sort_order').order('created_at', { ascending: false }));
   setHTML(view, html`
-    <div class="page-intro"><div><h2>Transformations</h2><p>Only stories with written client consent can be published.</p></div><button class="btn btn-primary btn-sm" type="button" data-new>Add transformation</button></div>
+    <div class="page-intro"><div><h2>Transformations</h2><p>Stories you publish from <a href="#reviews">Reviews</a> appear here. You can also add one by hand.</p></div><button class="btn btn-primary btn-sm" type="button" data-new>Add transformation</button></div>
     ${rows.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Client</th><th>Goal</th><th>Weeks</th><th>Consent</th><th>Status</th><th></th></tr></thead>
     <tbody>${rows.map((t) => html`<tr><td><b>${t.client_display_name}</b><div class="small muted">${t.headline || ''}</div></td><td>${label('tf', t.goal_category)}</td><td>${t.duration_weeks || '-'}</td><td>${t.consent_confirmed ? 'Confirmed' : html`<span class="tag tag-warn">Missing</span>`}</td><td>${statusTag(t.status, t.status)}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${t.id}">Edit</button></td></tr>`)}</tbody></table></div>`
-    : html`<div class="empty"><h3>No transformations yet</h3><p>When a client agrees in writing to share their results, add their before and after photos and story here. The public gallery shows only published stories.</p></div>`}`);
+    : html`<div class="empty"><h3>No transformations yet</h3><p>Send a client your <a href="#reviews">review link</a>. When they add their before and after and agree to share it, publish it from Reviews and it shows up here and on the Results page.</p></div>`}`);
   $('[data-new]').addEventListener('click', () => tfModal({}));
   $$('[data-edit]').forEach((b) => b.addEventListener('click', () => tfModal(rows.find((r) => r.id === b.dataset.edit))));
 });
@@ -222,28 +223,134 @@ async function tfModal(t) {
 }
 
 // ------------------------------------------------------------------ Reviews
+const SOURCES = { whatsapp: 'WhatsApp', instagram: 'Instagram', google: 'Google', email: 'Email', in_person: 'In person', other: 'Somewhere else' };
+const REVIEW_URL = `${location.origin}/review/`;
+const ASK = `Hi! Would you leave a short review of your coaching? You can add your before and after too, and you choose what goes public. It takes two minutes: ${REVIEW_URL}`;
+const starText = (n) => (n ? `${'★'.repeat(n)}${'☆'.repeat(5 - n)}` : 'No rating');
+
+// "9 kg down in 16 weeks", from the client's own numbers. The coach can edit it before publishing.
+function suggestHeadline(st) {
+  const d = st.start_weight_kg && st.end_weight_kg ? Math.round((st.end_weight_kg - st.start_weight_kg) * 10) / 10 : 0;
+  if (!d) return '';
+  return `${fmtNum(Math.abs(d), 1)} kg ${d < 0 ? 'down' : 'up'}${st.duration_weeks ? ` in ${st.duration_weeks} weeks` : ''}`;
+}
+
+// Copies an approved photo from the private bucket to the public one.
+async function publishPhoto(key, name, folder) {
+  const { data, error } = await supa.storage.from('story-uploads').download(`${key}/${name}.jpg`);
+  if (error || !data) return null;
+  const path = `${folder}/${name}-${Date.now().toString(36)}.jpg`;
+  const up = await supa.storage.from('transformations').upload(path, data, { contentType: 'image/jpeg', cacheControl: '31536000' });
+  if (up.error) throw new Error(up.error.message);
+  return path;
+}
+
 route('reviews', async (view, which = 'pending') => {
-  const rows = await q(supa.from('feedback').select('*').order('created_at', { ascending: false }).limit(300));
+  const [rows, stories] = await Promise.all([
+    q(supa.from('feedback').select('*').order('created_at', { ascending: false }).limit(300)),
+    q(supa.from('story_submissions').select('*').order('created_at', { ascending: false }).limit(300)),
+  ]);
+  const storyOf = Object.fromEntries(stories.map((x) => [x.feedback_id, x]));
   const list = rows.filter((r) => (which === 'all' ? true : r.status === which));
+  const paths = list.flatMap((r) => { const st = storyOf[r.id]; return st ? [st.has_before && `${st.upload_key}/before.jpg`, st.has_after && `${st.upload_key}/after.jpg`].filter(Boolean) : []; });
+  const urls = await signedUrls('story-uploads', paths);
+  const thumb = (st, name) => { if (!st[`has_${name}`]) return ''; const u = urls[`${st.upload_key}/${name}.jpg`]; return u ? html`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${name === 'before' ? 'Before' : 'After'} photo" loading="lazy"><span>${name === 'before' ? 'Before' : 'After'}</span></a>` : html`<span class="muted small">The ${name} photo did not upload</span>`; };
   setHTML(view, html`
-    <div class="page-intro"><div><h2>Reviews and feedback</h2><p>Nothing is public until you approve it, and only when the person agreed to share it.</p></div>
-      <div class="cluster">${['pending', 'approved', 'rejected', 'all'].map((s) => html`<a class="btn btn-sm ${which === s ? 'btn-primary' : 'btn-quiet'}" href="#reviews/${s}">${s[0].toUpperCase() + s.slice(1)} (${s === 'all' ? rows.length : rows.filter((r) => r.status === s).length})</a>`)}</div></div>
-    ${list.length ? html`<div class="stack" style="--stack:12px">${list.map((r) => html`<section class="panel">
-      <div class="panel-head"><h3>${'★'.repeat(r.rating || 0)}${'☆'.repeat(5 - (r.rating || 0))} <span class="small muted" style="font-weight:500">${r.is_anonymous ? 'Anonymous' : r.name || 'No name'}${r.relationship ? ` · ${label('relationship', r.relationship)}` : ''} · ${timeAgo(r.created_at)}</span></h3>
-        ${statusTag(r.status, r.status)}</div>
+    <div class="page-intro"><div><h2>Reviews and transformations</h2><p>Nothing is public until you publish it, and only when the person agreed.</p></div><button class="btn btn-primary btn-sm" type="button" data-add>Add a review yourself</button></div>
+    <section class="panel ask-panel"><div class="grow"><h3>Your review link</h3><p class="small muted">Send this to clients. They rate you, write a few lines and can add before and after photos.</p><code>${REVIEW_URL.replace(/^https?:\/\//, '')}</code></div>
+      <div class="cluster"><button class="btn btn-ghost btn-sm" type="button" data-copy>${raw(icon('copy'))} Copy link</button><a class="btn btn-ghost btn-sm" href="https://wa.me/?text=${encodeURIComponent(ASK)}" target="_blank" rel="noopener">${raw(icon('whatsapp'))} Ask on WhatsApp</a></div></section>
+    <div class="cluster" style="margin:16px 0">${['pending', 'approved', 'rejected', 'all'].map((x) => html`<a class="btn btn-sm ${which === x ? 'btn-primary' : 'btn-quiet'}" href="#reviews/${x}">${{ pending: 'To check', approved: 'Published', rejected: 'Not published', all: 'All' }[x]} (${x === 'all' ? rows.length : rows.filter((r) => r.status === x).length})</a>`)}</div>
+    ${list.length ? html`<div class="stack" style="--stack:12px">${list.map((r) => { const st = storyOf[r.id]; return html`<section class="panel">
+      <div class="panel-head"><h3>${starText(r.rating)} <span class="small muted" style="font-weight:500">${r.is_anonymous ? 'Anonymous' : r.name || r.display_name || 'No name'}${r.relationship ? `, ${label('relationship', r.relationship).toLowerCase()}` : ''}${r.source !== 'website' && SOURCES[r.source] ? `, from ${SOURCES[r.source]}` : ''}, ${timeAgo(r.created_at)}</span></h3>
+        ${statusTag(r.status, { pending: 'To check', approved: 'Published', rejected: 'Not published' }[r.status])}</div>
       <p class="pre-wrap">${r.feedback}</p>
-      <p class="small muted">${r.consent_public ? 'Agreed to be published.' : 'Did not agree to publication: private feedback only.'}${r.email ? html` · <a href="mailto:${r.email}">${r.email}</a>` : ''}</p>
+      ${st ? html`<div class="story-box"><div class="story-pics">${thumb(st, 'before')}${thumb(st, 'after')}</div>
+        <div><b>${label('tf', st.goal_category)}${suggestHeadline(st) ? `: ${suggestHeadline(st)}` : ''}</b>
+        ${st.goal ? html`<p class="small"><span class="muted">Wanted:</span> ${st.goal}</p>` : ''}${st.what_changed ? html`<p class="small pre-wrap"><span class="muted">What helped:</span> ${st.what_changed}</p>` : ''}
+        <p class="small muted">${st.consent_photos ? `Agreed to show numbers and photos on the website${st.consent_social ? ', Instagram and YouTube' : ' only, not on social media'}.` : 'Numbers and photos are for your eyes only.'}${st.transformation_id ? ' Transformation is live.' : ''}</p></div></div>` : ''}
+      <p class="small muted">${r.consent_public ? (r.consent_note ? `Permission: ${r.consent_note}` : 'Agreed to be published.') : 'Asked to keep this private.'}${r.email ? html` <a href="mailto:${r.email}">${r.email}</a>` : ''}</p>
       <div class="cluster">
-        ${r.consent_public ? html`<input class="input" data-dn="${r.id}" value="${r.display_name || ''}" placeholder="Display name, e.g. Neha K." style="width:auto;min-height:38px" aria-label="Display name">` : ''}
-        ${r.status !== 'approved' && r.consent_public ? html`<button class="btn btn-primary btn-sm" type="button" data-approve="${r.id}">Approve and publish</button>` : ''}
-        ${r.status === 'approved' ? html`<button class="btn btn-ghost btn-sm" type="button" data-feature="${r.id}">${r.featured ? 'Unfeature' : 'Feature on homepage'}</button>` : ''}
-        ${r.status !== 'rejected' ? html`<button class="btn btn-quiet btn-sm" type="button" data-reject="${r.id}">${r.consent_public ? 'Reject' : 'Mark handled'}</button>` : ''}
-        <button class="btn btn-quiet btn-sm" type="button" data-del="${r.id}">Delete</button></div></section>`)}</div>`
-    : html`<div class="empty"><h3>Nothing here</h3><p>Feedback submitted at /feedback appears here for review.</p></div>`}`);
-  const upd = async (id, patch, msg) => { try { await q(supa.from('feedback').update(patch).eq('id', id)); toast(msg); refreshCounts(); go(`reviews/${which}`); } catch (err) { toast(err.message, 'error'); } };
-  $$('[data-approve]').forEach((b) => b.addEventListener('click', () => upd(b.dataset.approve, { status: 'approved', display_name: $(`[data-dn="${b.dataset.approve}"]`)?.value.trim() || null }, 'Published')));
-  $$('[data-reject]').forEach((b) => b.addEventListener('click', () => upd(b.dataset.reject, { status: 'rejected', featured: false }, 'Done')));
-  $$('[data-feature]').forEach((b) => b.addEventListener('click', () => { const r = rows.find((x) => x.id === b.dataset.feature); upd(r.id, { featured: !r.featured }, r.featured ? 'Unfeatured' : 'Featured'); }));
-  $$('[data-del]').forEach((b) => b.addEventListener('click', async () => { if (await confirmDialog({ title: 'Delete this feedback?', body: 'It is permanently removed.' })) { await supa.from('feedback').delete().eq('id', b.dataset.del); refreshCounts(); go(`reviews/${which}`); } }));
-  void fmtDate; void busy;
+        ${r.consent_public && (r.status !== 'approved' || (st?.consent_photos && !st.transformation_id)) ? html`<button class="btn btn-primary btn-sm" type="button" data-publish="${r.id}">${r.status === 'approved' ? 'Publish the transformation' : 'Check and publish'}</button>` : ''}
+        ${r.status === 'approved' ? html`<button class="btn btn-ghost btn-sm" type="button" data-feature="${r.id}">${r.featured ? 'Stop featuring' : 'Feature on homepage'}</button><button class="btn btn-quiet btn-sm" type="button" data-reject="${r.id}">Unpublish</button>` : ''}
+        ${r.status === 'pending' ? html`<button class="btn btn-quiet btn-sm" type="button" data-reject="${r.id}">${r.consent_public ? 'Do not publish' : 'Mark as read'}</button>` : ''}
+        <button class="btn btn-quiet btn-sm" type="button" data-del="${r.id}">Delete</button></div></section>`; })}</div>`
+    : html`<div class="empty"><h3>${which === 'pending' ? 'Nothing to check' : 'Nothing here'}</h3><p>${which === 'pending' ? 'New reviews land here. Send your review link to a client to get the first one.' : 'Reviews move here as you publish or decline them.'}</p></div>`}`);
+
+  const reload = () => { refreshCounts(); go(`reviews/${which}`); };
+  const upd = async (id, patch, msg) => { try { await q(supa.from('feedback').update(patch).eq('id', id)); toast(msg); reload(); } catch (err) { toast(err.message, 'error'); } };
+  $('[data-copy]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(REVIEW_URL); toast('Link copied'); } catch { toast(`Copy this link: ${REVIEW_URL}`); } });
+  $('[data-add]').addEventListener('click', () => addReviewModal(reload));
+  $$('[data-publish]').forEach((b) => b.addEventListener('click', () => { const r = rows.find((x) => x.id === b.dataset.publish); publishModal(r, storyOf[r.id], urls, reload); }));
+  // Taking a review down takes its transformation down too, so a change of mind is one click.
+  const hideStory = async (st) => { if (st?.transformation_id) await q(supa.from('transformations').update({ status: 'archived' }).eq('id', st.transformation_id)); };
+  $$('[data-reject]').forEach((b) => b.addEventListener('click', async () => { const r = rows.find((x) => x.id === b.dataset.reject); try { if (r.status === 'approved') await hideStory(storyOf[r.id]); } catch (err) { toast(err.message, 'error'); return; } upd(r.id, { status: 'rejected', featured: false }, r.status === 'approved' ? 'Unpublished' : 'Done'); }));
+  $$('[data-feature]').forEach((b) => b.addEventListener('click', () => { const r = rows.find((x) => x.id === b.dataset.feature); upd(r.id, { featured: !r.featured }, r.featured ? 'No longer featured' : 'Featured'); }));
+  $$('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+    const st = storyOf[b.dataset.del];
+    if (!(await confirmDialog({ title: 'Delete this review?', body: st?.transformation_id ? 'The review and the photos sent with it are permanently removed, and its transformation is taken off the site.' : 'The review and any photos sent with it are permanently removed.' }))) return;
+    try {
+      await hideStory(st);
+      if (st) await supa.storage.from('story-uploads').remove(['before', 'after'].filter((n) => st[`has_${n}`]).map((n) => `${st.upload_key}/${n}.jpg`));
+      await q(supa.from('feedback').delete().eq('id', b.dataset.del)); toast('Deleted'); reload();
+    } catch (err) { toast(err.message, 'error'); }
+  }));
 });
+
+function publishModal(r, st, urls, done) {
+  const withTf = !!(st && st.consent_photos && !st.transformation_id);
+  const pic = (n) => { const u = st && urls[`${st.upload_key}/${n}.jpg`]; return u ? html`<img src="${u}" alt="${n === 'before' ? 'Before' : 'After'} photo">` : ''; };
+  openModal({
+    title: withTf ? 'Publish review and transformation' : 'Publish review', submit: 'Publish', wide: withTf,
+    body: html`<blockquote class="pre-wrap" style="margin:0">${r.feedback}</blockquote>
+      <div class="field"><label for="pb-n">Name shown on the site</label><input class="input" id="pb-n" name="display_name" maxlength="60" value="${r.display_name || (r.is_anonymous ? 'Anonymous' : shortName(r.name))}"></div>
+      ${withTf ? html`<label class="check"><input type="checkbox" name="with_transformation" checked> <span>Also add their transformation to the Results page</span></label>
+      <div class="form" data-tf>
+        <div class="story-pics">${pic('before')}${pic('after')}</div>
+        <div class="field"><label for="pb-h">Headline</label><input class="input" id="pb-h" name="headline" maxlength="120" value="${suggestHeadline(st)}" placeholder="e.g. 9 kg down in 16 weeks around night shifts"></div>
+        <div class="form-row"><div class="field"><label for="pb-sw">Start kg</label><input class="input" id="pb-sw" name="start_weight_kg" type="number" step="0.1" value="${st.start_weight_kg ?? ''}"></div>
+          <div class="field"><label for="pb-ew">End kg</label><input class="input" id="pb-ew" name="end_weight_kg" type="number" step="0.1" value="${st.end_weight_kg ?? ''}"></div>
+          <div class="field"><label for="pb-w">Weeks</label><input class="input" id="pb-w" name="duration_weeks" type="number" min="1" max="260" value="${st.duration_weeks ?? ''}"></div></div>
+        <div class="field"><label for="pb-s">What we did</label><textarea class="input" id="pb-s" name="summary" maxlength="3000">${st.what_changed || ''}</textarea></div>
+      </div>` : ''}`,
+    onSubmit: async (f) => {
+      const e = f.elements;
+      const p = { display_name: e.display_name.value.trim() };
+      if (withTf && e.with_transformation.checked) {
+        Object.assign(p, { with_transformation: true, headline: e.headline.value.trim(), start_weight_kg: e.start_weight_kg.value, end_weight_kg: e.end_weight_kg.value, duration_weeks: e.duration_weeks.value, summary: e.summary.value.trim() });
+        const folder = `story-${r.id.slice(0, 8)}`;
+        for (const n of ['before', 'after']) if (urls[`${st.upload_key}/${n}.jpg`]) { const path = await publishPhoto(st.upload_key, n, folder); if (path) p[`${n}_image_url`] = path; }
+      }
+      try { await q(supa.rpc('publish_story', { p_feedback: r.id, p })); } catch (err) {
+        const copied = [p.before_image_url, p.after_image_url].filter(Boolean);
+        if (copied.length) await supa.storage.from('transformations').remove(copied);
+        throw err;
+      }
+      toast('Published'); done();
+    },
+  });
+  $('[name="with_transformation"]')?.addEventListener('change', (e) => { $('[data-tf]').hidden = !e.target.checked; });
+}
+const shortName = (n) => { const p = String(n || '').trim().split(/\s+/).filter(Boolean); return p.length > 1 ? `${p[0]} ${p[1][0].toUpperCase()}.` : p[0] || 'Anonymous'; };
+
+function addReviewModal(done) {
+  openModal({
+    title: 'Add a review yourself', submit: 'Publish review',
+    body: html`<p class="small muted" style="margin:0">For reviews someone sent you directly. Paste their words as they wrote them.</p>
+      <div class="field"><label for="ar-t">Their review</label><textarea class="input" id="ar-t" name="feedback" maxlength="2000" required></textarea></div>
+      <div class="form-row"><div class="field"><label for="ar-n">Name to show</label><input class="input" id="ar-n" name="display_name" maxlength="60" placeholder="e.g. Neha K."></div>
+        <div class="field"><label for="ar-r">Stars</label><select class="input" id="ar-r" name="rating"><option value="">They did not give any</option>${[5, 4, 3, 2, 1].map((n) => html`<option value="${n}">${n}</option>`)}</select></div></div>
+      <div class="form-row"><div class="field"><label for="ar-s">Where they sent it</label><select class="input" id="ar-s" name="source">${Object.entries(SOURCES).map(([k, v]) => html`<option value="${k}">${v}</option>`)}</select></div>
+        <div class="field"><label for="ar-rel">They are a</label><select class="input" id="ar-rel" name="relationship"><option value="current_client">Current client</option><option value="past_client">Past client</option><option value="follower">Follower</option><option value="friend_family">Friend or family</option></select></div></div>
+      <label class="check"><input type="checkbox" name="ok"> <span>They said I can publish this on the website.</span></label>
+      <div class="field"><label for="ar-c">Where they said yes</label><input class="input" id="ar-c" name="consent_note" maxlength="200" placeholder="e.g. WhatsApp message, 20 Dec 2026"></div>`,
+    onSubmit: async (f) => {
+      const e = f.elements;
+      const text = e.feedback.value.trim(); const name = e.display_name.value.trim();
+      if (text.length < 10) throw new Error('Paste their review.');
+      if (!name) throw new Error('Add the name to show, or type Anonymous.');
+      if (!e.ok.checked || !e.consent_note.value.trim()) throw new Error('Confirm they said yes, and note where.');
+      await q(supa.from('feedback').insert({ name, display_name: name, is_anonymous: /^anonymous$/i.test(name), rating: intOrNull(e.rating.value), relationship: e.relationship.value, feedback: text, source: e.source.value, consent_public: true, can_share: 'Yes', consent_note: e.consent_note.value.trim(), status: 'approved' }));
+      toast('Published'); done();
+    },
+  });
+}

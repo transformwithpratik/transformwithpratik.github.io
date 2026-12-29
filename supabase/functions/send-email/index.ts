@@ -2,7 +2,7 @@
 // The database calls this function whenever an email is queued, and a cron job retries every 10 minutes.
 // Secrets (set in Supabase > Edge Functions > Secrets, never in the website code):
 //   RESEND_API_KEY or BREVO_API_KEY   one of the two
-//   EMAIL_FROM                        e.g. "GetFitWithPratik <coach@yourdomain.com>" (Resend) or "transformwithpratik@gmail.com" (Brevo verified sender)
+//   EMAIL_FROM                        e.g. "Transform with Pratik <coach@yourdomain.com>" (Resend) or "transformwithpratik@gmail.com" (Brevo verified sender)
 //   EMAIL_REPLY_TO                    optional, defaults to transformwithpratik@gmail.com
 //   SITE_URL                          optional, defaults to https://transformwithpratik.github.io
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
@@ -14,14 +14,14 @@ const BREVO = Deno.env.get('BREVO_API_KEY');
 const PROVIDER = RESEND ? 'resend' : BREVO ? 'brevo' : null;
 const REPLY_TO = Deno.env.get('EMAIL_REPLY_TO') || 'transformwithpratik@gmail.com';
 const SITE = (Deno.env.get('SITE_URL') || 'https://transformwithpratik.github.io').replace(/\/$/, '');
-const FROM = Deno.env.get('EMAIL_FROM') || (RESEND ? 'GetFitWithPratik <onboarding@resend.dev>' : REPLY_TO);
+const FROM = Deno.env.get('EMAIL_FROM') || (RESEND ? 'Transform with Pratik <onboarding@resend.dev>' : REPLY_TO);
 const MAX_ATTEMPTS = 5;
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 function parseFrom(from: string) {
   const m = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
-  return m ? { name: m[1] || 'GetFitWithPratik', email: m[2] } : { name: 'GetFitWithPratik', email: from.trim() };
+  return m ? { name: m[1] || 'Transform with Pratik', email: m[2] } : { name: 'Transform with Pratik', email: from.trim() };
 }
 
 async function deliver(to: string, subject: string, html: string, text: string): Promise<{ id?: string; error?: string; permanent?: boolean }> {

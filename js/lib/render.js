@@ -2,31 +2,45 @@
 import { html, raw, label, fmtNum, safeUrl, esc } from './util.js';
 import { publicFileUrl } from './rest.js';
 
-export function transformationCard(t) {
+// Before and after photos in one frame, with a handle to drag between them.
+export function comparePhotos(t, eager = false) {
   const before = publicFileUrl('transformations', t.before_image_url);
   const after = publicFileUrl('transformations', t.after_image_url);
+  const name = t.client_display_name;
+  const load = eager ? 'eager' : 'lazy';
+  if (before && after) {
+    return html`<div class="compare" data-compare style="--pos:50%">
+      <img src="${after}" alt="${name} after coaching" loading="${load}">
+      <img class="compare-before" src="${before}" alt="${name} before coaching" loading="${load}">
+      <span class="compare-tag l" aria-hidden="true">Before</span><span class="compare-tag r" aria-hidden="true">After</span>
+      <span class="compare-line" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Slide between ${name}'s before and after photos">
+    </div>`;
+  }
+  const one = after || before;
+  return one ? html`<div class="compare"><img src="${one}" alt="${name} ${after ? 'after' : 'before'} coaching" loading="${load}"><span class="compare-tag ${after ? 'r' : 'l'}">${after ? 'After' : 'Before'}</span></div>` : '';
+}
+
+export function transformationCard(t) {
   const change = t.start_weight_kg && t.end_weight_kg ? Math.round((t.end_weight_kg - t.start_weight_kg) * 10) / 10 : null;
-  return html`<a class="tf-card" href="/transformations/story/?slug=${t.slug}">
-    ${before || after ? html`<div class="tf-pics">
-      <figure>${before ? html`<img src="${before}" alt="${t.client_display_name} before" loading="lazy">` : ''}<figcaption>Before</figcaption></figure>
-      <figure>${after ? html`<img src="${after}" alt="${t.client_display_name} after" loading="lazy">` : ''}<figcaption>After</figcaption></figure>
-    </div>` : ''}
+  return html`<article class="tf-card">
+    ${comparePhotos(t)}
     <div class="tf-body">
       <span class="tag">${label('tf', t.goal_category)}</span>
-      <h3 style="font-size:1.2rem;margin:0">${t.headline || t.client_display_name}</h3>
+      <h3 style="font-size:1.2rem;margin:0"><a href="/transformations/story/?slug=${t.slug}">${t.headline || t.client_display_name}</a></h3>
       <p class="muted small" style="margin:0">${t.client_display_name}</p>
       <div class="tf-stats">
         ${t.duration_weeks ? html`<span><b>${t.duration_weeks}</b>weeks</span>` : ''}
         ${change != null ? html`<span><b>${change > 0 ? '+' : ''}${fmtNum(change, 1)} kg</b>weight change</span>` : ''}
       </div>
     </div>
-  </a>`;
+  </article>`;
 }
 
 export function reviewCard(r) {
   const stars = '★'.repeat(r.rating || 0) + '☆'.repeat(5 - (r.rating || 0));
   return html`<figure class="card quote">
-    <span class="stars" aria-label="${r.rating} out of 5">${stars}</span>
+    ${r.rating ? html`<span class="stars" role="img" aria-label="${r.rating} out of 5">${stars}</span>` : ''}
     <blockquote>${r.body}</blockquote>
     <figcaption>${r.display_name}${r.relationship ? html` · ${label('relationship', r.relationship)}` : ''}</figcaption>
   </figure>`;

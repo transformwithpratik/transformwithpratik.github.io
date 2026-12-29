@@ -29,7 +29,12 @@ const fail = (where, msg) => { failures.push(`${where}: ${msg}`); };
 async function newContext(width) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, deviceScaleFactor: 1, isMobile: width < 600, hasTouch: width < 600 });
   await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  // E2E_FONT can point to a local Archivo variable woff2 so screenshots match the real site.
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, async (r) => (process.env.E2E_FONT && r.request().url().endsWith('.woff2')
+    ? r.fulfill({ status: 200, contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: await readFile(process.env.E2E_FONT) })
+    : r.fulfill({ status: 200, contentType: 'text/css', body: process.env.E2E_FONT ? "@font-face{font-family:Archivo;src:url(https://fonts.gstatic.com/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:block}" : '' })));
+  // Stand-in thumbnails: E2E_THUMBS is a folder with <videoId>.jpg files, otherwise a plain picture.
+  await ctx.route('https://i.ytimg.com/**', async (r) => r.fulfill({ status: 200, contentType: 'image/png', body: await readFile(process.env.E2E_THUMBS ? join(process.env.E2E_THUMBS, `${r.request().url().split('/')[4]}.jpg`) : join(root, 'assets/og-default.png')) }));
   await ctx.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fakeClient }));
   await ctx.route('https://trerqtscrsrlcfsnfetn.supabase.co/**', async (r) => {
     const req = r.request();
@@ -44,6 +49,11 @@ async function newContext(width) {
     if (url.pathname === '/auth/v1/settings') return json({ external: { google: false, email: true }, disable_signup: false, mailer_autoconfirm: false });
     if (url.pathname === '/functions/v1/send-email') return json(req.method() === 'GET' ? { provider: null } : { processed: 0 });
     if (url.pathname === '/functions/v1/delete-account') return json({ ok: true });
+    if (req.method() === 'POST' && url.pathname.startsWith('/storage/v1/object/story-uploads/')) {
+      const body = req.postDataBuffer();
+      backend.log.storage.push({ action: 'anon-upload', path: url.pathname.split('/story-uploads/')[1], bytes: body?.length || 0, jpeg: body?.[0] === 0xff && body?.[1] === 0xd8, exif: !!body?.includes('Exif') });
+      return json({ Key: url.pathname });
+    }
     if (url.pathname.startsWith('/storage/v1/object/public/')) return r.fulfill({ status: 200, contentType: 'image/png', body: await readFile(join(root, 'assets/og-default.png')) });
     return json({ message: 'not faked' }, 404);
   });
@@ -61,6 +71,12 @@ function watch(page, label) {
   page.__issues = issues;
   page.__label = label;
   return issues;
+}
+
+// Scroll through the page so lazy images and draw-on-scroll charts settle before a full-page screenshot.
+async function reveal(page) {
+  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 40)); } window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.action-bar')?.remove(); });
+  await page.waitForTimeout(350);
 }
 
 async function settle(page) {
@@ -87,7 +103,7 @@ async function checkLayout(page, where) {
     }
     const h1 = [...document.querySelectorAll('h1')].filter((h) => h.offsetParent !== null).length;
     const skel = document.querySelectorAll('.skeleton').length;
-    const dangers = [...document.querySelectorAll('.notice.danger')].map((n) => n.textContent.trim().slice(0, 160));
+    const dangers = [...document.querySelectorAll('.notice.danger')].filter((n) => n.offsetParent).map((n) => n.textContent.trim().slice(0, 160));
     const imgsNoAlt = [...document.querySelectorAll('img:not([alt])')].length;
     const unlabeled = [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea')].filter((el) => {
       if (el.closest('[hidden]') || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.closest('label')) return false;
@@ -115,7 +131,7 @@ async function visit(page, path, { width, expect404 = false, shot = true, name }
   const where = `[${width}] ${path}`;
   await checkLayout(page, where);
   for (const i of issues.slice(before)) if (!(expect404 && /404/.test(i))) fail(where, i);
-  if (shot) await page.screenshot({ path: join(shots, `${width}-${name || slug(path)}.png`), fullPage: true });
+  if (shot) { await reveal(page); await page.screenshot({ path: join(shots, `${width}-${name || slug(path)}.png`), fullPage: true }); }
   page.__expect404 = false;
   return page.url();
 }
@@ -129,7 +145,7 @@ async function login(page, user) {
   await settle(page);
 }
 
-const PUBLIC = ['/', '/transformations/', '/transformations/story/?slug=test-fat-loss', '/calculator/', '/book/', '/feedback/', '/nutrition/', '/nutrition/recipes/paneer-bhurji/', '/nutrition/recipe-book/', '/workouts/', '/library/', '/library/nutrition-fundamentals/', '/library/weekly-grocery-list/', '/about/', '/contact/', '/privacy/', '/portal/login/', '/portal/register/', '/portal/forgot/'];
+const PUBLIC = ['/', '/transformations/', '/transformations/story/?slug=test-fat-loss', '/calculator/', '/book/', '/review/', '/science/', '/nutrition/', '/nutrition/recipes/paneer-bhurji/', '/nutrition/recipe-book/', '/workouts/', '/library/', '/library/nutrition-fundamentals/', '/library/weekly-grocery-list/', '/about/', '/contact/', '/privacy/', '/portal/login/', '/portal/register/', '/portal/forgot/'];
 const PORTAL = ['/portal/dashboard/', '/portal/logs/', '/portal/progress/', '/portal/checkins/', '/portal/plan/', '/portal/library/', '/portal/profile/'];
 const ADMIN_VIEWS = ['overview', 'leads', 'lead/ld1', 'clients', `client/${CLIENT.id}/overview`, `client/${CLIENT.id}/plan`, `client/${CLIENT.id}/checkins`, `client/${CLIENT.id}/food`, `client/${CLIENT.id}/workouts`, `client/${CLIENT.id}/progress`, `client/${CLIENT.id}/files`, `client/${CLIENT.id}/notes`, `client/${CLIENT.id}/payments`, `client/${CLIENT.id}/profile`, 'checkins', 'payments', 'recipes', 'exercises', 'resources', 'transformations', 'reviews', 'settings', 'emails', 'audit'];
 
@@ -153,13 +169,34 @@ for (const width of [390, 1280]) {
     if (!/story\/\?slug=test-muscle/.test(url)) fail(`[${width}] transformation clean URL`, `ended at ${url}`);
     url = await visit(page, '/nutrition/recipes/not-prerendered/', { width, expect404: true, shot: false });
     if (!/recipe\/\?slug=not-prerendered/.test(url)) fail(`[${width}] recipe fallback`, `ended at ${url}`);
-    for (const [from, to] of [['/pages/book.html', '/book/'], ['/portal/login.html', '/portal/login/'], ['/pages/admin.html', '/portal/login/'], ['/calculator', '/calculator/']]) {
+    for (const [from, to] of [['/feedback/', '/review/'], ['/pages/feedback.html', '/review/'], ['/pages/book.html', '/book/'], ['/portal/login.html', '/portal/login/'], ['/pages/admin.html', '/portal/login/'], ['/calculator', '/calculator/']]) {
       await page.goto(BASE + from); await settle(page);
       if (new URL(page.url()).pathname !== to) fail(`[${width}] redirect ${from}`, `ended at ${new URL(page.url()).pathname}, expected ${to}`);
     }
     await ctx.close();
   });
 }
+
+// In-between sizes: small phones, tablets, laptops and large monitors.
+await suite('screen sizes', async () => {
+  for (const width of [320, 360, 768, 1040, 1180, 1440, 1920]) {
+    const ctx = await newContext(width);
+    const page = await ctx.newPage();
+    watch(page);
+    for (const p of ['/', '/science/', '/review/', '/transformations/', '/transformations/story/?slug=test-fat-loss', '/calculator/', '/book/']) {
+      await visit(page, p, { width, shot: p === '/' });
+      const clash = await page.evaluate(() => {
+        const box = (el) => el.getBoundingClientRect();
+        const items = [...document.querySelectorAll('.header-inner > .brand, .nav-list a, .header-actions > *')].filter((el) => el.offsetParent).map((el) => [el.textContent.trim().slice(0, 20), box(el)]);
+        const out = [];
+        items.forEach(([n, r], i) => { if (r.right > innerWidth + 1) out.push(`${n} is cut off`); const next = items[i + 1]; if (next && r.right > next[1].left + 1) out.push(`${n} overlaps ${next[0]}`); });
+        return out;
+      });
+      if (clash.length) fail(`[${width}] ${p} header`, clash.join(', '));
+    }
+    await ctx.close();
+  }
+});
 
 for (const width of [390, 1280]) {
   await suite(`client portal ${width}`, async () => {

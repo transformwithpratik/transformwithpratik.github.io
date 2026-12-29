@@ -2,6 +2,7 @@
 // contact links from settings, and a "My portal" link when signed in.
 import { $, $$, safeUrl, waLink } from './util.js';
 import { getSettings } from './settings.js';
+import { initActionBar, drawWhenSeen } from './motion.js';
 import { AUTH_STORAGE_KEY } from '../config.js';
 
 function initHeader() {
@@ -33,11 +34,18 @@ function initHeader() {
   if (signedIn) $$('[data-portal-link]').forEach((a) => { a.textContent = 'My portal'; a.href = '/portal/'; });
 }
 
+// Instagram opens a chat for https://ig.me/m/<handle>.
+export function dmLink(contact = {}) {
+  const handle = String(contact.instagram_handle || '').replace(/^@/, '');
+  return /^[\w.]{1,30}$/.test(handle) ? `https://ig.me/m/${handle}` : '';
+}
+
 async function initContact() {
   const s = await getSettings();
   const c = s.contact || {};
   const links = {
     instagram: safeUrl(c.instagram),
+    dm: dmLink(c),
     youtube: safeUrl(c.youtube),
     whatsapp: waLink(c.whatsapp, 'Hi Pratik, I found you through your website.'),
     email: c.email ? `mailto:${c.email}` : '',
@@ -47,14 +55,17 @@ async function initContact() {
     if (href) { a.href = href; a.hidden = false; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } }
     else a.hidden = true;
   });
+  $$('[data-subscribe]').forEach((a) => { if (links.youtube) a.href = `${links.youtube}${links.youtube.includes('?') ? '&' : '?'}sub_confirmation=1`; });
   $$('[data-contact-text="email"]').forEach((el) => { el.textContent = c.email || ''; });
   $$('[data-contact-text="instagram_handle"]').forEach((el) => { el.textContent = c.instagram_handle || ''; });
   $$('[data-contact-text="response_time"]').forEach((el) => { el.textContent = c.response_time || ''; });
+  initActionBar({ dmUrl: links.dm });
   return s;
 }
 
 export function initSite() {
   initHeader();
   $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
+  drawWhenSeen();
   return initContact();
 }

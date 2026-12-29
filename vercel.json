@@ -4,7 +4,8 @@
   "redirects": [
     { "source": "/pages/book.html", "destination": "/book/", "permanent": true },
     { "source": "/pages/calculator.html", "destination": "/calculator/", "permanent": true },
-    { "source": "/pages/feedback.html", "destination": "/feedback/", "permanent": true },
+    { "source": "/pages/feedback.html", "destination": "/review/", "permanent": true },
+    { "source": "/feedback/", "destination": "/review/", "permanent": true },
     { "source": "/pages/transformations.html", "destination": "/transformations/", "permanent": true },
     { "source": "/pages/admin.html", "destination": "/admin/", "permanent": true },
     { "source": "/pages/admin-login.html", "destination": "/portal/login/", "permanent": true },

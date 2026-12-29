@@ -6,12 +6,12 @@
   var rest = location.search + location.hash;
   var map = {
     '/index.html': '/',
-    '/pages/book.html': '/book', '/pages/calculator.html': '/calculator', '/pages/feedback.html': '/feedback',
+    '/pages/book.html': '/book', '/pages/calculator.html': '/calculator', '/pages/feedback.html': '/review',
     '/pages/transformations.html': '/transformations', '/pages/admin.html': '/admin/', '/pages/admin-login.html': '/portal/login/',
     '/portal/login.html': '/portal/login/', '/portal/signup.html': '/portal/register/', '/portal/dashboard.html': '/portal/dashboard/',
     '/portal/log.html': '/portal/logs/', '/portal/weekly.html': '/portal/checkins/', '/portal/plan.html': '/portal/plan/',
     '/portal/files.html': '/portal/library/', '/portal/history.html': '/portal/progress/', '/portal/index.html': '/portal/',
-    '/admin.html': '/admin/', '/book.html': '/book', '/calculator.html': '/calculator', '/feedback.html': '/feedback',
+    '/admin.html': '/admin/', '/book.html': '/book', '/calculator.html': '/calculator', '/feedback.html': '/review',
     '/transformations.html': '/transformations', '/portal/signup': '/portal/register/', '/portal/log': '/portal/logs/',
     '/portal/weekly': '/portal/checkins/', '/portal/files': '/portal/library/', '/portal/history': '/portal/progress/'
   };

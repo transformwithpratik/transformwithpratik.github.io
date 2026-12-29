@@ -118,7 +118,7 @@ function bookLink(input) {
 async function copyResults() {
   if (!lastCalc) return;
   const { r } = lastCalc;
-  const text = `My numbers from GetFitWithPratik\nTarget: ${r.target} kcal/day\nProtein ${r.protein} g, carbs ${r.carbs} g, fat ${r.fat} g\nBMR ${r.bmr} kcal, maintenance ${r.tdee} kcal\nhttps://transformwithpratik.github.io/calculator`;
+  const text = `My numbers from Transform with Pratik\nTarget: ${r.target} kcal/day\nProtein ${r.protein} g, carbs ${r.carbs} g, fat ${r.fat} g\nBMR ${r.bmr} kcal, maintenance ${r.tdee} kcal\nhttps://transformwithpratik.github.io/calculator`;
   try { await navigator.clipboard.writeText(text); toast('Results copied'); } catch { toast('Could not copy. Select the numbers and copy them manually.', 'error'); }
 }
 

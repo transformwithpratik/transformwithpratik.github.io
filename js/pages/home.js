@@ -2,6 +2,27 @@ import { $, html, setHTML } from '../lib/util.js';
 import { initSite } from '../lib/site.js';
 import { select, rpc } from '../lib/rest.js';
 import { transformationCard, reviewCard, planCards, faqList, coachStory, coachPhoto } from '../lib/render.js';
+import { initThali } from '../lib/thali.js';
+import { initCompare, drawWhenSeen } from '../lib/motion.js';
+import { latestVideos, videoCard, fixThumbs, initPlayers } from '../lib/videos.js';
+import { FACTS, factIndexForDay } from '../content/facts.js';
+import { factSlide } from '../lib/facts.js';
+
+initThali();
+initPlayers();
+
+// Today's fact, with arrows to browse the rest.
+const slot = $('[data-fact]');
+let at = factIndexForDay();
+function showFact(i, moved = false) {
+  at = (i + FACTS.length) % FACTS.length;
+  setHTML(slot, factSlide(FACTS[at]));
+  $('[data-fact-pos]').textContent = moved ? `Fact ${at + 1} of ${FACTS.length}` : 'Today';
+  drawWhenSeen(slot);
+}
+showFact(at);
+$('[data-fact-prev]').addEventListener('click', () => showFact(at - 1, true));
+$('[data-fact-next]').addEventListener('click', () => showFact(at + 1, true));
 
 const settings = await initSite();
 const coach = settings.coach || {};
@@ -16,11 +37,12 @@ if (photo) {
   setHTML(fig, photo);
   fig.hidden = false;
   $('[data-coach-wrap]').classList.add('split');
-  const side = $('[data-hero-side]');
-  setHTML(side, html`<figure class="hero-photo" style="margin:0">${photo}<figcaption>${coach.name || 'Pratik Jain'} · ${coach.title || ''}</figcaption></figure>`);
 }
 setHTML($('[data-plans]'), planCards(settings.plans));
 setHTML($('[data-faq]'), faqList(settings.faq));
+
+setHTML($('[data-videos]'), latestVideos(settings, 3).map(videoCard));
+fixThumbs($('[data-videos]'));
 
 const [tfs, reviews] = await Promise.allSettled([
   select('transformations', 'select=slug,client_display_name,goal_category,duration_weeks,start_weight_kg,end_weight_kg,headline,before_image_url,after_image_url&status=eq.published&order=sort_order.asc,published_at.desc&limit=3'),
@@ -29,6 +51,7 @@ const [tfs, reviews] = await Promise.allSettled([
 if (tfs.status === 'fulfilled' && tfs.value?.length) {
   setHTML($('[data-results-list]'), tfs.value.map(transformationCard));
   $('[data-results]').hidden = false;
+  initCompare($('[data-results-list]'));
 }
 if (reviews.status === 'fulfilled' && reviews.value?.length) {
   setHTML($('[data-reviews-list]'), reviews.value.map(reviewCard));

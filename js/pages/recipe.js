@@ -20,7 +20,7 @@ async function load() {
     const related = cat ? (await select('recipes', `select=id,slug,title,calories,protein_g,prep_minutes,cook_minutes,diet_tags,image_url&is_published=eq.true&categories=cs.{${cat}}&slug=neq.${encodeURIComponent(slug)}&limit=3`)) : [];
     setHTML(box, recipeDetail(recipe, related || []));
     if (!box.dataset.prerendered) {
-      setPageMeta({ title: `${recipe.title}: ${Math.round(recipe.protein_g)} g protein recipe | GetFitWithPratik`, description: recipe.summary, path: `/nutrition/recipe/?slug=${encodeURIComponent(recipe.slug)}`, jsonLd: recipeJsonLd(recipe) });
+      setPageMeta({ title: `${recipe.title}: ${Math.round(recipe.protein_g)} g protein recipe | Transform with Pratik`, description: recipe.summary, path: `/nutrition/recipe/?slug=${encodeURIComponent(recipe.slug)}`, jsonLd: recipeJsonLd(recipe) });
     }
   } catch (err) {
     if (!box.dataset.prerendered) setHTML(box, html`<div class="notice danger">Could not load this recipe. ${err.message}</div>`);

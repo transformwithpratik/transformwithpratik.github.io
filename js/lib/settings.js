@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS = {
     whatsapp: '',
     instagram: 'https://www.instagram.com/transform.withpratik/',
     instagram_handle: '@transform.withpratik',
-    youtube: '',
+    youtube: 'https://www.youtube.com/channel/UCSYAA21xKuYOWtXsIkpOUsw',
     city: 'Bengaluru',
     response_time: 'Replies within 24 hours',
   },
@@ -24,7 +24,7 @@ export const DEFAULT_SETTINGS = {
   faq: [],
 };
 
-const KEY = 'gfp-settings-v1';
+const KEY = 'gfp-settings-v2';
 let pending = null;
 
 export function getSettings() {

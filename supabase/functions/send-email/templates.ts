@@ -20,10 +20,10 @@ function layout(site: string, title: string, body: string, cta?: { href: string;
 <body style="margin:0;padding:0;background:#ECECE4;font-family:Arial,Helvetica,sans-serif;color:#171A18">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ECECE4;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:14px;overflow:hidden">
-<tr><td style="background:#171A18;padding:18px 24px"><span style="font-size:18px;font-weight:800;color:#F5F5F0">GetFitWith<span style="color:#B8F36B">Pratik</span></span></td></tr>
+<tr><td style="background:#171A18;padding:18px 24px"><span style="font-size:18px;font-weight:800;color:#F5F5F0">Transform with <span style="color:#B8F36B">Pratik</span></span></td></tr>
 <tr><td style="padding:28px 24px 8px"><h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:#171A18">${esc(title)}</h1>${body}</td></tr>
 ${cta ? `<tr><td style="padding:8px 24px 28px"><a href="${esc(cta.href)}" style="display:inline-block;background:#B8F36B;color:#171A18;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:10px">${esc(cta.label)}</a></td></tr>` : '<tr><td style="padding:0 24px 20px"></td></tr>'}
-<tr><td style="padding:16px 24px;border-top:1px solid #E2E3D9;font-size:12px;color:#5E645C">GetFitWithPratik · <a href="${esc(site)}" style="color:#55622B">${esc(site.replace(/^https?:\/\//, ''))}</a><br>You get this email because of your account or enquiry. Clients can turn off notification emails in their portal profile.</td></tr>
+<tr><td style="padding:16px 24px;border-top:1px solid #E2E3D9;font-size:12px;color:#5E645C">Transform with Pratik · <a href="${esc(site)}" style="color:#55622B">${esc(site.replace(/^https?:\/\//, ''))}</a><br>You get this email because of your account or enquiry. Clients can turn off notification emails in their portal profile.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 const p = (s: string) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6">${s}</p>`;
@@ -44,7 +44,7 @@ export function render(template: string, d: Data, site: string): { html: string;
   switch (template) {
     case 'coach_new_lead': {
       title = `New enquiry from ${str(d.name)}`;
-      const link = wa(d.whatsapp, `Hi ${String(d.name ?? '').split(' ')[0]}, this is Pratik from GetFitWithPratik. Thanks for your enquiry!`);
+      const link = wa(d.whatsapp, `Hi ${String(d.name ?? '').split(' ')[0]}, this is Pratik from Transform with Pratik. Thanks for your enquiry!`);
       body = rows([
         ['Email', d.email], ['WhatsApp', link ? trusted(`<a href="${esc(link)}">${esc(d.whatsapp)}</a>`) : d.whatsapp], ['Goal', lbl(d.goal)],
         ['Age', d.age], ['Height', d.height_cm ? `${d.height_cm} cm` : ''], ['Weight', d.weight_kg ? `${d.weight_kg} kg` : ''], ['Target', d.target_weight_kg ? `${d.target_weight_kg} kg` : ''],
@@ -129,19 +129,26 @@ export function render(template: string, d: Data, site: string): { html: string;
       body = rows([['Plan', d.plan_name], ['Ends', fmtDate(d.plan_end)], ['Days left', d.days_left]]);
       cta = { href: `${admin}#client/${d.client_id}/payments`, label: 'Open client' };
       break;
+    case 'coach_new_review':
+      title = d.name ? `New review from ${str(d.name)}` : 'New anonymous review';
+      body = p(`${'★'.repeat(Number(d.rating) || 0)}${'☆'.repeat(5 - (Number(d.rating) || 0))}`)
+        + `<div style="margin:0 0 16px;padding:14px 16px;background:#F5F5F0;border-left:4px solid #B8F36B;border-radius:6px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(d.feedback)}</div>`
+        + p(d.consent_public ? 'They agreed to have it published. It goes live only after you check it.' : 'They asked to keep it private.');
+      cta = { href: `${admin}#reviews`, label: d.consent_public ? 'Check and publish' : 'Open reviews' };
+      break;
     case 'test':
       title = 'Your coaching platform can send email';
       body = p(`This is a test${d.sent_by ? ` sent by ${esc(d.sent_by)}` : ''}. New enquiries, sign-ups, check-ins and reminders will arrive like this.`);
       cta = { href: admin, label: 'Open dashboard' };
       break;
     default:
-      title = 'Update from GetFitWithPratik';
+      title = 'Update from Transform with Pratik';
       body = p('There is an update in your portal.');
       cta = { href: portal, label: 'Open portal' };
   }
   const html = layout(site, title, body, cta);
   const decode = (x: string) => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   const bodyText = decode(body.replace(/<br>/g, '\n').replace(/<\/td>\s*<td[^>]*>/g, ': ').replace(/<\/(p|tr|li|div)>/g, '\n').replace(/<[^>]+>/g, '')).replace(/\n{3,}/g, '\n\n').trim();
-  const text = `${title}\n\n${bodyText}${cta ? `\n\n${cta.label}: ${cta.href}` : ''}\n\nGetFitWithPratik · ${site}`;
+  const text = `${title}\n\n${bodyText}${cta ? `\n\n${cta.label}: ${cta.href}` : ''}\n\nTransform with Pratik · ${site}`;
   return { html, text };
 }

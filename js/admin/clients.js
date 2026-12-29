@@ -86,6 +86,7 @@ route('client', async (view, id, tab = 'overview') => {
   if (!c) { setHTML(view, html`<div class="empty"><h3>Client not found</h3><p><a href="#clients">Back to clients</a></p></div>`); return; }
   const isAdmin = store.ctx.profile.role === 'admin';
   const wa = waLink(c.phone, `Hi ${(c.full_name || '').split(' ')[0]}, `);
+  const ask = ['active', 'completed'].includes(c.status) ? waLink(c.phone, `Hi ${(c.full_name || '').split(' ')[0]}! Would you leave a short review of your coaching? You can add your before and after too, and you choose what goes public: ${location.origin}/review/`) : '';
   const actions = {
     pending: [['active', 'Approve', 'btn-primary'], ['rejected', 'Reject', 'btn-ghost']],
     active: [['completed', 'Mark completed', 'btn-ghost'], ['inactive', 'Deactivate', 'btn-quiet']],
@@ -98,7 +99,7 @@ route('client', async (view, id, tab = 'overview') => {
     <div class="page-intro">
       <div><h2>${c.full_name || c.email}</h2><p>${c.email}${c.phone ? ` · ${c.phone}` : ''}${c.plan_name ? ` · ${c.plan_name}` : ''}</p></div>
       <div class="cluster">${statusTag(c.status, label('status', c.status))}${c.role !== 'client' ? html`<span class="tag tag-olive">${c.role}</span>` : ''}
-        ${wa ? html`<a class="btn btn-ghost btn-sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        ${wa ? html`<a class="btn btn-ghost btn-sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${ask ? html`<a class="btn btn-ghost btn-sm" href="${ask}" target="_blank" rel="noopener">Ask for a review</a>` : ''}
         ${actions.map(([s, l, cls]) => html`<button class="btn ${cls} btn-sm" type="button" data-set-status="${s}">${l}</button>`)}</div>
     </div>
     ${c.status === 'pending' ? html`<div class="notice warn" style="margin-bottom:16px"><span>Approving gives ${c.full_name || 'them'} access to the portal and sends them an email. ${c.lead_id ? html`Their <a href="#lead/${c.lead_id}">enquiry</a> is linked.` : 'No enquiry is linked to this email.'}</span></div>` : ''}

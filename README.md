@@ -1,4 +1,4 @@
-# GetFitWithPratik
+# Transform with Pratik
 
 Website, client portal and coach dashboard for Pratik's online fitness coaching
 (Transform with Pratik). Static HTML, CSS and JavaScript on GitHub Pages, with Supabase for
@@ -16,7 +16,11 @@ Public site
   offers a WhatsApp shortcut.
 - `/transformations`: filterable gallery and story pages (published only with recorded
   consent).
-- `/feedback`: reviews with an anonymous option; published only after approval and consent.
+- `/review`: one link for reviews and transformations (rating, numbers, before and after photos,
+  face cover, permission). Published only after approval and consent. `/feedback` redirects here.
+- `/science`: research findings with who was tested, how strong the evidence is, and the study.
+  The homepage shows one a day.
+- Homepage: interactive protein thali and the latest YouTube videos, updated by YouTube itself.
 - `/nutrition`: searchable vegetarian-first recipes with macros, pre-rendered recipe pages,
   printable recipe book. `/library`: printable guides with sources. `/workouts`: exercise
   library with cues, mistakes and swaps.
@@ -50,8 +54,8 @@ js/pages/, js/portal/, js/admin/              page scripts
 partials/                                     shared <head>, header, footer (synced into pages)
 scripts/                                      page builders and content sources
 supabase/migrations/                          database schema, applied in order
-supabase/functions/                           edge functions: send-email, delete-account
-tests/                                        calculator unit tests, browser tests
+supabase/functions/                           edge functions: send-email, delete-account, youtube-push
+tests/                                        unit tests, database access tests, browser tests
 apps/lean-bulk-daily/                         separate app, untouched
 ```
 

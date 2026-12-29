@@ -63,7 +63,7 @@ for (const r of recipes) {
   const dir = join(root, 'nutrition', 'recipes', r.slug);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), page({
-    title: `${r.title}: ${Math.round(r.protein_g)} g protein recipe | GetFitWithPratik`,
+    title: `${r.title}: ${Math.round(r.protein_g)} g protein recipe | Transform with Pratik`,
     description: r.summary,
     jsonLd: recipeJsonLd(r, SITE),
     body: `  <article class="container" style="padding-block:clamp(28px,5vw,56px) 96px" data-recipe data-slug="${esc(r.slug)}" data-prerendered="1">\n${recipeDetail(r, related)}\n  </article>`,
@@ -103,7 +103,7 @@ const book = html`
   </div>`;
 mkdirSync(join(root, 'nutrition', 'recipe-book'), { recursive: true });
 writeFileSync(join(root, 'nutrition', 'recipe-book', 'index.html'), page({
-  title: 'Vegetarian high-protein recipe book (free PDF) | GetFitWithPratik',
+  title: 'Vegetarian high-protein recipe book (free PDF) | Transform with Pratik',
   description: `${recipes.length} vegetarian high-protein Indian recipes with calories and macros per serving, on printable pages you can save as a PDF.`,
   body: String(book),
   script: '/js/pages/print-page.js',

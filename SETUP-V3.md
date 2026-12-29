@@ -22,6 +22,28 @@ Nothing in this repo contains a secret. `js/config.js` holds the public anon key
 designed to be public because every table is protected by row level security. The
 service-role key only exists inside Supabase's edge function environment.
 
+## Going live with the December 2026 changes
+
+These are built and tested but **not live yet**. They go live together, in this order:
+
+1. Apply `supabase/migrations/20261229000100_client_stories.sql` and `20261229000200_youtube_updates.sql`.
+2. Deploy the edge function `youtube-push` with JWT verification **off** (it checks YouTube's
+   signature itself), and redeploy `send-email` (new name and the "new review" email).
+3. Merge the pull request (step 1 below).
+4. Run `select private.youtube_subscribe();` once, then upload or rename a video to see it arrive.
+
+## Collecting reviews and transformations
+
+- Your link is `https://transformwithpratik.github.io/review`. Copy it, or send it on WhatsApp,
+  from the dashboard under **Reviews**. Client records also have an **Ask for a review** button.
+- The client rates you, writes a few lines and can add weights and before and after photos. They
+  can cover their face on their own phone, choose public or private, and decide about social media.
+- It lands under **Reviews**. Press **Check and publish** and it appears on the homepage and the
+  Results page. Nothing goes public before that.
+- Someone sent you a review on WhatsApp or Instagram? Use **Add a review yourself** and note where
+  they said yes.
+- If a client changes their mind, press **Unpublish**. That takes their transformation down too.
+
 ## 1. Deploy the site
 
 Merge the pull request into `main`. GitHub Pages publishes it in a minute or two.
@@ -58,7 +80,7 @@ SMTP: Authentication → Emails → SMTP Settings. Any of these work:
 - **Resend** SMTP: needs a domain you own, verified in Resend.
 - **Gmail** with an app password (Google account → Security → App passwords), 500 a day.
 
-For reliable delivery long term, a custom domain (for example `getfitwithpratik.com`) with
+For reliable delivery long term, a custom domain (for example `transformwithpratik.com`) with
 SPF/DKIM set up is the best option for both kinds of email.
 
 ### b) Notification emails (new lead, check-in submitted, feedback sent, renewals): `send-email` function
@@ -68,7 +90,7 @@ Set these secrets in Supabase → Edge Functions → Secrets (or `supabase secre
 | Secret | Value |
 |---|---|
 | `RESEND_API_KEY` **or** `BREVO_API_KEY` | API key from the provider you chose |
-| `EMAIL_FROM` | e.g. `GetFitWithPratik <coach@yourdomain.com>` (must be a verified sender/domain) |
+| `EMAIL_FROM` | e.g. `Transform with Pratik <coach@yourdomain.com>` (must be a verified sender/domain) |
 | `EMAIL_REPLY_TO` | `transformwithpratik@gmail.com` |
 | `SITE_URL` | `https://transformwithpratik.github.io` |
 
@@ -85,7 +107,7 @@ hours; you can also press Retry in the Email log.
 ## 4. Google sign-in (optional)
 
 1. Google Cloud Console → APIs & Services → OAuth consent screen: set it up (External,
-   app name GetFitWithPratik, your support email).
+   app name Transform with Pratik, your support email).
 2. Credentials → Create credentials → OAuth client ID → Web application.
    - Authorized JavaScript origins: `https://transformwithpratik.github.io`
    - Authorized redirect URI: `https://trerqtscrsrlcfsnfetn.supabase.co/auth/v1/callback`
@@ -125,6 +147,17 @@ replies to actions (new lead, check-in submitted, feedback sent, plan updated).
 - Make yourself the only admin. To add a coach, open their client record → Profile → Role
   (only admins can change roles).
 
+## Latest YouTube videos
+
+The homepage shows your three newest videos. YouTube tells the site when you upload, rename or
+delete one (function `youtube-push`, renewed every other day by the cron job `youtube-subscribe`),
+so there is nothing to update by hand and no API key.
+
+## Science facts
+
+Edit `js/content/facts.js`, then run `npm run build:offline`. Each fact needs the study's DOI, who
+was tested and an evidence level; `npm test` checks that. The homepage shows a new one each day.
+
 ## 8. Data retention (your decision)
 
 The privacy notice currently says data is kept while it is useful for coaching and deleted
@@ -137,7 +170,8 @@ in the SQL editor, and update the privacy page to match.
 
 ```bash
 npm run serve            # http://localhost:8080
-npm test                 # calculator maths
+npm test                 # calculator maths, facts, protein thali, YouTube feed
+node tests/db/access.mjs # who can read, upload and publish (npm i --no-save @electric-sql/pglite first)
 node tests/e2e/run.mjs   # browser tests (Playwright + Chromium; uses a fake Supabase)
 npm run build            # regenerate recipe pages (from the live recipes), guides, portal pages, header/footer
 npm run build:offline    # same, using the recipe source files instead of the database

@@ -25,6 +25,18 @@ export const rpc = (fn, args = {}) => request(`rpc/${fn}`, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args),
 });
 
+// Sends one photo of a client story to the private bucket, using the one-time key from submit_story.
+export async function uploadStoryPhoto(key, name, blob) {
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/story-uploads/${encodeURIComponent(key)}/${name}.jpg`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'image/jpeg' }, body: blob,
+  });
+  // A retry after a lost response finds the photo already there.
+  if (!res.ok && res.status !== 409) {
+    const body = await res.json().catch(() => ({}));
+    if (body.statusCode !== '409') throw new ApiError(body.message || `Upload failed (${res.status})`);
+  }
+}
+
 // Public storage URL for a file in a public bucket, or the value itself if already a URL.
 export function publicFileUrl(bucket, pathOrUrl) {
   if (!pathOrUrl) return '';

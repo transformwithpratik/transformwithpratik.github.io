@@ -45,7 +45,7 @@ function headBlock(html, rel) {
   const isApp = /^\/(portal|admin)(\/|$)/.test(url) && !/http-equiv="refresh"/.test(html);
   const isStub = /http-equiv="refresh"/.test(html);
   const isNoindex = /name="x-noindex"/.test(html);
-  const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || 'GetFitWithPratik';
+  const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || 'Transform with Pratik';
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
   const image = (html.match(/<meta name="x-og-image" content="([^"]*)"/) || [])[1] || '/assets/og-default.png';
   const lines = [
@@ -57,7 +57,7 @@ function headBlock(html, rel) {
   if (!isApp && !isStub && !isNoindex && url !== '/404') {
     lines.push(
       `<link rel="canonical" href="${SITE}${url === '/' ? '/' : url}">`,
-      '<meta property="og:site_name" content="GetFitWithPratik">',
+      '<meta property="og:site_name" content="Transform with Pratik">',
       '<meta property="og:type" content="website">',
       '<meta property="og:locale" content="en_IN">',
       `<meta property="og:url" content="${SITE}${url === '/' ? '/' : url}">`,

@@ -153,7 +153,7 @@ async function render({ user, profile: p, content }) {
       const map = Object.fromEntries((data || []).map((d) => [d.path, d.signedUrl]));
       out.progress_photos = out.progress_photos.map((x) => ({ ...x, download_url_24h: map[x.path] || null }));
     }
-    downloadFile(`getfitwithpratik-data-${ymd()}.json`, JSON.stringify(out, null, 2), 'application/json');
+    downloadFile(`transform-with-pratik-data-${ymd()}.json`, JSON.stringify(out, null, 2), 'application/json');
     toast('Export downloaded');
   }));
 

@@ -2,7 +2,9 @@
 /index.html                 /                    301
 /pages/book.html            /book/               301
 /pages/calculator.html      /calculator/         301
-/pages/feedback.html        /feedback/           301
+/pages/feedback.html        /review/             301
+/feedback                   /review/             301
+/feedback/                  /review/             301
 /pages/transformations.html /transformations/    301
 /pages/admin.html           /admin/              301
 /pages/admin-login.html     /portal/login/       301

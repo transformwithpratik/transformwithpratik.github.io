@@ -40,6 +40,30 @@ export function createFakeBackend(seed) {
       db.insert('feedback', { name: p.is_anonymous ? null : p.name || null, email: p.email || null, rating: p.rating, relationship: p.relationship || null, feedback: p.feedback.trim(), is_anonymous: !!p.is_anonymous, consent_public: !!p.consent_public, status: 'pending', featured: false, client_id: uid });
       return { ok: true };
     },
+    submit_story({ p }) {
+      if (p.website) return { ok: true };
+      const e = {};
+      if (!(Number(p.rating) >= 1 && Number(p.rating) <= 5)) e.rating = 'Tap a star to rate your experience.';
+      if ((p.feedback || '').trim().length < 10) e.feedback = 'Write at least a sentence.';
+      if (p.has_story && p.consent_public === 'true' && !p.consent_photos) e.consent_photos = 'Tick this.';
+      if (Object.keys(e).length) return { ok: false, errors: e };
+      const pub = p.consent_public === 'true';
+      const [f] = db.insert('feedback', { name: p.is_anonymous ? null : p.name, email: p.email || null, rating: Number(p.rating), relationship: p.relationship || null, feedback: p.feedback.trim(), is_anonymous: !!p.is_anonymous, consent_public: pub, status: 'pending', featured: false, source: 'website', client_id: null });
+      if (!p.has_story) return { ok: true, upload_key: null };
+      const [s] = db.insert('story_submissions', { feedback_id: f.id, goal_category: p.goal_category, duration_weeks: Number(p.duration_weeks) || null, start_weight_kg: Number(p.start_weight_kg) || null, end_weight_kg: Number(p.end_weight_kg) || null, goal: p.goal || null, what_changed: p.what_changed || null, has_before: !!p.has_before, has_after: !!p.has_after, upload_key: crypto.randomUUID(), consent_photos: pub && !!p.consent_photos, consent_social: pub && !!p.consent_social, consent_version: p.consent_version, transformation_id: null });
+      return { ok: true, upload_key: s.upload_key };
+    },
+    publish_story({ p_feedback, p }) {
+      const f = db.table('feedback').find((x) => x.id === p_feedback);
+      const s = db.table('story_submissions').find((x) => x.feedback_id === p_feedback);
+      if (!f.consent_public) throw new Error('This person did not agree to be published.');
+      if (p.with_transformation) {
+        const [t] = db.insert('transformations', { slug: `${p.display_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}-x`, client_display_name: p.display_name, goal_category: s.goal_category, duration_weeks: Number(p.duration_weeks) || null, start_weight_kg: Number(p.start_weight_kg) || null, end_weight_kg: Number(p.end_weight_kg) || null, headline: p.headline, summary: p.summary, testimonial: f.feedback, before_image_url: p.before_image_url || null, after_image_url: p.after_image_url || null, consent_confirmed: true, status: 'published', published_at: new Date().toISOString(), sort_order: 0 });
+        s.transformation_id = t.id;
+      }
+      Object.assign(f, { status: 'approved', display_name: p.display_name });
+      return { ok: true };
+    },
     get_public_reviews({ p_limit = 12 }) {
       return db.select({ table: 'feedback', filters: [{ col: 'status', op: 'eq', val: 'approved' }, { col: 'consent_public', op: 'eq', val: true }], order: [{ col: 'featured', ascending: false }, { col: 'created_at', ascending: false }], limit: p_limit }).rows
         .map((f) => ({ id: f.id, display_name: f.is_anonymous ? 'Anonymous' : f.display_name || shortName(f.name), rating: f.rating, relationship: f.relationship, body: f.feedback, created_at: f.created_at, featured: f.featured }));

@@ -53,10 +53,10 @@ ${g.body.trim()}
   </article>`;
   mkdirSync(join(root, 'library', g.slug), { recursive: true });
   writeFileSync(join(root, 'library', g.slug, 'index.html'), shell({
-    title: `${g.title} | GetFitWithPratik`,
+    title: `${g.title} | Transform with Pratik`,
     description: g.description,
     body,
-    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, author: { '@type': 'Person', name: 'Pratik Jain' }, publisher: { '@type': 'Organization', name: 'GetFitWithPratik' }, mainEntityOfPage: `${SITE}/library/${g.slug}` },
+    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, author: { '@type': 'Person', name: 'Pratik Jain' }, publisher: { '@type': 'Organization', name: 'Transform with Pratik' }, mainEntityOfPage: `${SITE}/library/${g.slug}` },
   }));
 }
 
@@ -78,7 +78,7 @@ ${cards.map((c) => `      <a class="card card-link lib-card" href="${c.href}"><s
   </section>`;
 mkdirSync(join(root, 'library'), { recursive: true });
 writeFileSync(join(root, 'library', 'index.html'), shell({
-  title: 'Library: fitness and nutrition guides | GetFitWithPratik',
+  title: 'Library: fitness and nutrition guides | Transform with Pratik',
   description: 'Free, research-backed guides on nutrition, office snacks, eating out, supplements, sleep, office fitness and travel workouts for busy professionals.',
   body: index,
 }));

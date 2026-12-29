@@ -1,6 +1,6 @@
 {
-  "name": "GetFitWithPratik",
-  "short_name": "GetFit",
+  "name": "Transform with Pratik",
+  "short_name": "Transform",
   "start_url": "/portal/",
   "display": "standalone",
   "background_color": "#171A18",
