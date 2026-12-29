@@ -139,7 +139,7 @@
             <div data-height-metric><div class="input-group"><input class="input" id="c-height" name="height" type="number" inputmode="decimal" placeholder="e.g. 172"><span class="suffix">cm</span></div></div>
             <div class="input-pair" data-height-imperial hidden>
               <div class="input-group"><input class="input" name="height_ft" type="number" inputmode="numeric" placeholder="5" aria-label="Height in feet"><span class="suffix">ft</span></div>
-              <div class="input-group"><input class="input" name="height_in" type="number" inputmode="decimal" placeholder="8" aria-label="Height, extra inches"><span class="suffix">in</span></div>
+              <div class="input-group"><input class="input" name="height_in" type="number" min="0" max="11" inputmode="decimal" placeholder="8" aria-label="Height, extra inches"><span class="suffix">in</span></div>
             </div>
             <p class="field-error" data-error-for="height" id="err-height"></p>
           </div>
@@ -188,7 +188,7 @@
               <div data-height-metric><div class="input-group"><input class="input" id="p-height" name="height" type="number" inputmode="decimal" placeholder="e.g. 170"><span class="suffix">cm</span></div></div>
               <div class="input-pair" data-height-imperial hidden>
                 <div class="input-group"><input class="input" name="height_ft" type="number" placeholder="5" aria-label="Height in feet"><span class="suffix">ft</span></div>
-                <div class="input-group"><input class="input" name="height_in" type="number" placeholder="7" aria-label="Height, extra inches"><span class="suffix">in</span></div>
+                <div class="input-group"><input class="input" name="height_in" type="number" min="0" max="11" placeholder="7" aria-label="Height, extra inches"><span class="suffix">in</span></div>
               </div>
               <p class="hint">Used to cap the target if your BMI is above 25.</p>
             </div>
@@ -225,7 +225,7 @@
               <div data-height-metric><div class="input-group"><input class="input" id="b-height" name="height" type="number" inputmode="decimal" placeholder="e.g. 170"><span class="suffix">cm</span></div></div>
               <div class="input-pair" data-height-imperial hidden>
                 <div class="input-group"><input class="input" name="height_ft" type="number" placeholder="5" aria-label="Height in feet"><span class="suffix">ft</span></div>
-                <div class="input-group"><input class="input" name="height_in" type="number" placeholder="7" aria-label="Height, extra inches"><span class="suffix">in</span></div>
+                <div class="input-group"><input class="input" name="height_in" type="number" min="0" max="11" placeholder="7" aria-label="Height, extra inches"><span class="suffix">in</span></div>
               </div>
               <p class="field-error" data-error-for="height" id="berr-height"></p>
             </div>
@@ -254,7 +254,7 @@
               <div data-height-metric><div class="input-group"><input class="input" id="w-height" name="height" type="number" inputmode="decimal" placeholder="e.g. 172"><span class="suffix">cm</span></div></div>
               <div class="input-pair" data-height-imperial hidden>
                 <div class="input-group"><input class="input" name="height_ft" type="number" placeholder="5" aria-label="Height in feet"><span class="suffix">ft</span></div>
-                <div class="input-group"><input class="input" name="height_in" type="number" placeholder="8" aria-label="Height, extra inches"><span class="suffix">in</span></div>
+                <div class="input-group"><input class="input" name="height_in" type="number" min="0" max="11" placeholder="8" aria-label="Height, extra inches"><span class="suffix">in</span></div>
               </div>
               <p class="field-error" data-error-for="height" id="werr-height"></p>
             </div>
@@ -281,7 +281,7 @@
           </fieldset>
           <div class="field">
             <label for="wa-ex">Exercise today</label>
-            <div class="input-group"><input class="input" id="wa-ex" name="exercise" type="number" inputmode="numeric" min="0" max="300" value="0"><span class="suffix">min</span></div>
+            <div class="input-group"><input class="input" id="wa-ex" name="exercise" type="number" inputmode="numeric" min="0" max="180" value="0"><span class="suffix">min</span></div>
           </div>
           <label class="check"><input type="checkbox" name="hot"> It is hot or humid, or I sweat a lot</label>
           <button class="btn btn-primary btn-block" type="submit">Estimate water</button>

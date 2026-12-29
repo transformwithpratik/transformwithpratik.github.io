@@ -85,7 +85,7 @@ async function render({ user, profile, content }) {
       <section class="panel" aria-labelledby="today-title">
         <div class="panel-head"><h2 id="today-title">Today's checklist</h2><span class="muted small">${doneCount} of ${items.length} done</span></div>
         <ul class="checklist-app">
-          ${items.map((i) => html`<li><span class="tick ${met[i.key] ? 'on' : ''}" aria-hidden="true"></span><div class="what"><b>${i.label}</b><span>${i.sub}</span></div>${met[i.key] ? raw('<span class="sr-only">done</span>') : ''}</li>`)}
+          ${items.map((i) => html`<li><button class="check-row" type="button" data-check="${i.key}"><span class="tick ${met[i.key] ? 'on' : ''}" aria-hidden="true"></span><span class="what"><b>${i.label}</b><span>${i.sub}</span></span><span class="sr-only">${met[i.key] ? 'done' : 'not done'}, tap to update</span></button></li>`)}
         </ul>
         <div class="cluster" style="margin-top:14px">
           <button class="btn btn-primary btn-sm" type="button" data-quicklog>Update checklist</button>
@@ -150,10 +150,12 @@ async function render({ user, profile, content }) {
   renderHabits($('[data-habits]'), days, t);
 
   helperReady().then((ok) => { const a = $('[data-ask-link]'); if (a) a.hidden = !ok; });
-  $('[data-quicklog]').addEventListener('click', () => openQuickLog({
+  const quick = () => openQuickLog({
     clientId: user.id, date: today, targets: t, plan: plans.targets, foodEntries: todayData.foodEntries,
     onSaved: () => render({ user, profile, content }),
-  }));
+  });
+  $('[data-quicklog]').addEventListener('click', quick);
+  $$('[data-check]').forEach((b) => b.addEventListener('click', () => { if (['protein', 'calories'].includes(b.dataset.check)) location.href = '/portal/logs/#food'; else if (b.dataset.check === 'workout') location.href = '/portal/logs/#workouts'; else quick(); }));
 }
 
 function renderHabits(el, days, t) {

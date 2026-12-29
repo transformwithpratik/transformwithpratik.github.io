@@ -47,7 +47,8 @@ async function init({ user, content }) {
 
   const dateInput = $('[data-date]');
   dateInput.value = state.date;
-  const setDate = (d) => { if (d > ymd()) return; state.date = d; dateInput.value = d; refresh(); };
+  const setDate = (d) => { if (d > ymd()) return; state.date = d; dateInput.value = d; $('[data-day="1"]').disabled = d >= ymd(); refresh(); };
+  $('[data-day="1"]').disabled = state.date >= ymd();
   dateInput.addEventListener('change', () => dateInput.value && setDate(dateInput.value));
   $$('[data-day]').forEach((b) => b.addEventListener('click', () => setDate(addDays(state.date, Number(b.dataset.day)))));
   $('[data-today]').addEventListener('click', () => setDate(ymd()));
@@ -56,6 +57,7 @@ async function init({ user, content }) {
   const tabs = initTabs($('[data-tabs]'), (key) => { current = key; history.replaceState(null, '', `#${key}`); refresh(); });
   const fromHash = location.hash.slice(1);
   if (['food', 'workouts', 'checklist'].includes(fromHash)) tabs.select(fromHash); else refresh();
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== current && ['food', 'workouts', 'checklist'].includes(h)) tabs.select(h); });
   function refresh() {
     if (current === 'food') renderFood();
     else if (current === 'workouts') renderWorkouts();
@@ -154,6 +156,8 @@ async function renderFood() {
   $('[data-copy-day]').addEventListener('click', async () => {
     const y = await q(supa.from('food_logs').select('*').eq('client_id', state.uid).eq('log_date', addDays(state.date, -1)));
     if (!y.length) { toast(`Nothing logged on ${fmtDate(addDays(state.date, -1))}.`, 'error'); return; }
+    const same = y.filter((a) => rows.some((b) => a.meal === b.meal && a.food_name === b.food_name)).length;
+    if (same && !(await confirmDialog({ title: 'Add them again?', body: `${same === y.length ? 'All' : same} of yesterday's foods are already in this day's log.`, confirm: 'Add again', danger: false }))) return;
     await copyRows(y, state.date);
   });
   $$('[data-add-saved]').forEach((b) => b.addEventListener('click', () => {
@@ -410,31 +414,28 @@ function planSessionModal() {
     body: html`
       <div class="field"><label for="ps-day">Which day?</label><select class="input" id="ps-day" name="day">${days.map((d, i) => html`<option value="${i}">${d.name || `Day ${i + 1}`}</option>`)}</select></div>
       <div data-ps-rows></div>
-      <p class="hint">Fill in what you actually did. Rows left empty are skipped.</p>`,
+      <p class="hint">Untick anything you skipped. Leave the weight blank for bodyweight moves.</p>`,
     submit: 'Save session',
     onSubmit: async (f) => {
-      const rowsEl = $$('[data-ps-row]', f);
+      const rowsEl = $$('[data-ps-row]', f).filter((r) => $('[name="did"]', r).checked);
       const inserts = rowsEl.map((r) => ({
         client_id: state.uid, log_date: state.date, exercise: r.dataset.name,
-        sets: intOrNull($('[name="s"]', r).value), reps: intOrNull($('[name="r"]', r).value), weight_kg: numOrNull($('[name="w"]', r).value),
-      })).filter((x) => x.sets || x.reps || x.weight_kg != null);
+        sets: intOrNull($('[name="s"]', r).value), reps: intOrNull($('[name="r"]', r).value), weight_kg: numOrNull($('[name="w"]', r).value), duration_min: numOrNull(r.dataset.minutes),
+      })).filter((x) => x.sets || x.reps || x.weight_kg != null || x.duration_min);
       if (!inserts.length) throw new Error('Fill in at least one exercise.');
       await q(supa.from('workout_logs').insert(inserts));
       const daily = await q(supa.from('daily_logs').select('id').eq('client_id', state.uid).eq('log_date', state.date).maybeSingle());
       if (daily) await supa.from('daily_logs').update({ workout_done: true }).eq('id', daily.id);
       else await supa.from('daily_logs').insert({ client_id: state.uid, log_date: state.date, workout_done: true });
-      toast(`Logged ${inserts.length} exercises`);
+      toast(`Logged ${inserts.length} exercise${inserts.length === 1 ? '' : 's'}`);
       renderWorkouts();
     },
   });
   const draw = () => {
     const d = days[Number(form.elements.day.value)];
-    setHTML($('[data-ps-rows]', form), html`<div class="table-wrap"><table class="table"><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>kg</th></tr></thead><tbody>
-      ${(d.exercises || []).map((x) => html`<tr data-ps-row data-name="${x.name}"><td><b>${x.name}</b><div class="small muted">Plan: ${x.sets || '-'} x ${x.reps || '-'}${x.rest ? `, rest ${x.rest}` : ''}</div></td>
-        <td><input class="input" name="s" type="number" min="1" max="30" value="${firstNum(x.sets)}" style="min-height:40px;width:70px" aria-label="Sets"></td>
-        <td><input class="input" name="r" type="number" min="1" max="200" value="${firstNum(x.reps)}" style="min-height:40px;width:70px" aria-label="Reps"></td>
-        <td><input class="input" name="w" type="number" min="0" max="500" step="0.25" style="min-height:40px;width:84px" aria-label="Weight in kg"></td></tr>`)}
-    </tbody></table></div>`);
+    setHTML($('[data-ps-rows]', form), (d.exercises || []).map((x) => html`<fieldset class="ps-row" data-ps-row data-name="${x.name}" data-minutes="${x.sets ? '' : (String(x.notes || '').match(/(\d+)\s*min/) || [])[1] || ''}"><legend class="sr-only">${x.name}</legend>
+      <label class="check"><input type="checkbox" name="did" checked> <span><b>${x.name}</b><br><span class="small muted">Plan: ${x.sets ? `${x.sets} x ${x.reps || '-'}` : x.notes || '-'}${x.rest ? `, rest ${x.rest}` : ''}</span></span></label>
+      <div class="ps-nums"><label class="mini-field"><span>Sets</span><input class="input" name="s" type="number" inputmode="numeric" min="1" max="30" value="${firstNum(x.sets)}"></label><label class="mini-field"><span>Reps</span><input class="input" name="r" type="number" inputmode="numeric" min="1" max="200" value="${firstNum(x.reps)}"></label><label class="mini-field"><span>Weight (kg)</span><input class="input" name="w" type="number" inputmode="decimal" min="0" max="500" step="0.25"></label></div></fieldset>`));
   };
   form.elements.day.addEventListener('change', draw);
   draw();

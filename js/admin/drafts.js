@@ -1,7 +1,7 @@
 // Plan drafts written from the assessment form, and publishing an animated plan to a client.
 import { route, go, q, supa, statusTag, refreshCounts } from './shell.js';
 import { $, $$, html, raw, setHTML, timeAgo, toast, busy, confirmDialog, fmtDate, ymd, downloadFile } from '../lib/util.js';
-import { loadKit, buildPlanPage, toStructured } from '../lib/plan-page.js';
+import { loadKit, buildPlanPage, toStructured, starterPlan } from '../lib/plan-page.js';
 import { planEditor, openPreview } from './planeditor.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
 
@@ -21,10 +21,10 @@ export async function publishPlan(clientId, plan, lib, { pageId } = {}) {
   const save = async (table, row) => { const old = await q(supa.from(table).select('id').eq('client_id', clientId).eq('is_active', true).maybeSingle()); return old ? q(supa.from(table).update(row).eq('id', old.id)) : q(supa.from(table).insert({ client_id: clientId, is_active: true, ...row })); };
   await save('plans', { daily_calories: kcal, protein_g: t.protein, carbs_g: t.carbs, fat_g: t.fat });
   await save('workout_plans', { title: plan.title, days, notes: (plan.rules || []).map((r) => `${r.h}: ${r.p}`).join('\n') || null, starts_on: ymd() });
-  await save('nutrition_plans', { title: 'Meals', meals });
-  if (pageId) await q(supa.from('plan_pages').update({ title: plan.title, plan }).eq('id', pageId));
+  await save('nutrition_plans', { title: 'Meals', meals, notes: null });
+  await q(supa.from('plan_pages').update({ is_active: false }).eq('client_id', clientId).eq('is_active', true));
+  if (pageId) await q(supa.from('plan_pages').update({ title: plan.title, plan, is_active: true }).eq('id', pageId));
   else {
-    await q(supa.from('plan_pages').update({ is_active: false }).eq('client_id', clientId).eq('is_active', true));
     await q(supa.from('plan_pages').insert({ client_id: clientId, title: plan.title, plan, is_active: true }));
   }
 }
@@ -38,7 +38,7 @@ route('drafts', async (view) => {
     ${rows.length ? html`<div class="rows">${rows.map((d) => html`<a class="row" href="#draft/${d.id}" style="text-decoration:none"><div class="grow"><b>${d.name || 'No name given'}</b><span>${timeAgo(d.created_at)}${d.status === 'ready' && d.flags?.length ? ` · ${d.flags.length} thing${d.flags.length > 1 ? 's' : ''} to check` : ''}${d.status === 'failed' ? ` · ${d.error || ''}` : ''}</span></div>${statusTag(...STATUS[d.status])}</a>`)}</div>`
     : html`<div class="empty"><h3>No drafts yet</h3><p>They arrive once the Google link is connected and someone fills in your form. <a href="#automation">Open Google and AI</a></p></div>`}
     <section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Write one yourself</h3></div><p class="muted">Start from a sample plan, change what you need, and publish it to a client as an animated page.</p>
-      <form class="cluster" data-new><select class="input" name="client" aria-label="Client" style="width:auto;min-width:220px"><option value="">Choose a client</option>${clients.map((c) => html`<option value="${c.id}">${c.full_name || 'Client'}</option>`)}</select><button class="btn btn-ghost" type="submit">Start a plan</button></form></section>`);
+      <form class="cluster" data-new data-noguard><select class="input" name="client" aria-label="Client" style="width:auto;min-width:220px"><option value="">Choose a client</option>${clients.map((c) => html`<option value="${c.id}">${c.full_name || 'Client'}</option>`)}</select><button class="btn btn-ghost" type="submit">Start a plan</button></form></section>`);
   $('[data-new]', view).addEventListener('submit', (e) => { e.preventDefault(); const id = e.target.client.value; if (!id) { toast('Choose a client first.', 'error'); return; } go(`plan-page/${id}`); });
 });
 
@@ -47,7 +47,7 @@ route('draft', async (view, id) => {
   if (!d) { setHTML(view, html`<div class="empty"><h3>Draft not found</h3><p><a href="#drafts">Back to drafts</a></p></div>`); return; }
   const [a, clients, lead] = await Promise.all([
     d.assessment_id ? q(supa.from('assessments').select('answers,email,created_at').eq('id', d.assessment_id).maybeSingle()) : null,
-    q(supa.from('profiles').select('id,full_name,email,status').eq('role', 'client').in('status', ['active', 'pending']).order('full_name')),
+    q(supa.from('profiles').select('id,full_name,email,status,diet_preference').eq('role', 'client').in('status', ['active', 'pending']).order('full_name')),
     d.lead_id ? q(supa.from('leads').select('id,email,status').eq('id', d.lead_id).maybeSingle()) : null,
   ]);
   const mail = (a?.email || lead?.email || '').toLowerCase();
@@ -74,23 +74,31 @@ route('draft', async (view, id) => {
   const box = $('[data-editor-box]', view);
   if (box) await planEditor(box, d.plan, [
     { label: 'Save draft', run: async (plan) => { await q(supa.from('plan_drafts').update({ plan }).eq('id', id)); toast('Draft saved.'); } },
-    { label: 'Publish to client', primary: true, run: async (plan, lib) => {
+    { label: 'Publish to client', primary: true, run: async (plan, lib, notes) => {
       const client = $('[data-client]', view).value; if (!client) throw new Error('Choose the client\'s account first.');
       const name = clients.find((c) => c.id === client)?.full_name || 'this client';
-      if (!(await confirmDialog({ title: `Publish to ${name}?`, body: 'They get the animated page, targets, training and meals, and an email. This replaces their current plan.', confirm: 'Publish', danger: false }))) return;
+      if (!(await confirmDialog({ title: `Publish to ${name}?`, body: `${notes.length ? `Check first: ${notes.join(' ')} ` : ''}They get the animated page, targets, training and meals, and an email. This replaces their current plan.`, confirm: 'Publish', danger: false }))) return false;
       await publishPlan(client, plan, lib);
       await q(supa.from('plan_drafts').update({ plan, status: 'published', client_id: client }).eq('id', id));
-      toast(`Published to ${name}.`); refreshCounts(); go(`client/${client}/plan`);
-    } }]);
+      toast(`Published to ${name}.`); refreshCounts(); go(`client/${client}/plan`); return true;
+    } }], { diet: () => clients.find((c) => c.id === $('[data-client]', view).value)?.diet_preference });
+  $('[data-client]', view)?.addEventListener('change', () => box.refreshDiet?.());
 });
 
 // A new or existing animated page for one client: #plan-page/<client>/<page?>
 route('plan-page', async (view, clientId, pageId) => {
-  const [c, page] = await Promise.all([q(supa.from('profiles').select('id,full_name').eq('id', clientId).maybeSingle()), pageId ? q(supa.from('plan_pages').select('*').eq('id', pageId).maybeSingle()) : null]);
+  const [c, page, targets] = await Promise.all([q(supa.from('profiles').select('id,full_name,diet_preference').eq('id', clientId).maybeSingle()), pageId ? q(supa.from('plan_pages').select('*').eq('id', pageId).maybeSingle()) : null, q(supa.from('plans').select('daily_calories,protein_g,carbs_g,fat_g').eq('client_id', clientId).eq('is_active', true).maybeSingle())]);
   if (!c || (pageId && !page?.plan)) { setHTML(view, html`<div class="empty"><h3>Plan not found</h3><p><a href="#clients">Back to clients</a></p></div>`); return; }
-  const plan = page?.plan || { ...(await fetch('/plan-kit/sample-plan.json').then((r) => r.json())), title: `${(c.full_name || 'My').split(' ')[0]}'s 12-week plan` };
-  setHTML(view, html`<p class="small"><a href="#client/${clientId}/plan">${c.full_name || 'Client'}</a></p><div class="page-intro"><div><h2>${page ? 'Edit animated plan' : 'New animated plan'}</h2><p>${page ? 'Changes go live for them when you save.' : 'This starts from a sample. Change the days, meals and targets to fit them.'}</p></div></div><div data-editor-box></div>`);
-  await planEditor($('[data-editor-box]', view), plan, [{ label: page ? 'Save changes' : 'Publish to client', primary: true, run: async (p, lib) => { await publishPlan(clientId, p, lib, { pageId }); toast('Saved. They can see it now.'); go(`client/${clientId}/plan`); } }]);
+  const plan = page?.plan || starterPlan(await fetch('/plan-kit/sample-plan.json').then((r) => r.json()), { name: c.full_name || '', diet: c.diet_preference, targets });
+  const hidden = page && !page.is_active;
+  setHTML(view, html`<p class="small"><a href="#client/${clientId}/plan">${c.full_name || 'Client'}</a></p><div class="page-intro"><div><h2>${page ? 'Edit animated plan' : 'New animated plan'}</h2><p>${hidden ? 'This page is hidden. Their current plan stays as it is until you show this one.' : page ? 'Changes go live for them when you save.' : `This starts from a sample week${targets?.daily_calories ? ' and their saved targets' : ''}. Change the days, meals and targets to fit them.`}</p></div></div><div data-editor-box></div>`);
+  const publish = async (p, lib, notes) => {
+    if ((!page || hidden || notes.length) && !(await confirmDialog({ title: `${page && !hidden ? 'Save' : 'Publish'} to ${c.full_name || 'this client'}?`, body: `${notes.length ? `Check first: ${notes.join(' ')} ` : ''}Their targets, training and meals change to match this page.`, confirm: page && !hidden ? 'Save' : 'Publish', danger: false }))) return false;
+    await publishPlan(clientId, p, lib, { pageId }); toast('Saved. They can see it now.'); go(`client/${clientId}/plan`); return true;
+  };
+  await planEditor($('[data-editor-box]', view), plan, hidden
+    ? [{ label: 'Save, keep hidden', run: async (p) => { await q(supa.from('plan_pages').update({ title: p.title, plan: p }).eq('id', pageId)); toast('Saved. It is still hidden.'); go(`client/${clientId}/plan`); return true; } }, { label: 'Save and show', primary: true, run: publish }]
+    : [{ label: page ? 'Save changes' : 'Publish to client', primary: true, run: publish }], { diet: c.diet_preference });
 });
 
 // The animated pages block at the top of a client's Plan tab.
@@ -122,7 +130,13 @@ export async function planPagesPanel(el, c) {
     try {
       if (look) openPreview(await read(by(look)), by(look).title);
       if (save) downloadFile(`${by(save).title.replace(/[^\w -]+/g, '').trim() || 'plan'}.html`, await read(by(save)), 'text/html');
-      if (toggle) { await q(supa.from('plan_pages').update({ is_active: !by(toggle).is_active }).eq('id', toggle)); again(); }
+      if (toggle) {
+        const p = by(toggle);
+        if (p.is_active) await q(supa.from('plan_pages').update({ is_active: false }).eq('id', p.id));
+        else if (p.plan) { if (!(await confirmDialog({ title: `Show "${p.title}"?`, body: 'It replaces the page they see now, and their targets, training and meals change to match it.', confirm: 'Show it', danger: false }))) return; await publishPlan(c.id, p.plan, (await loadKit()).lib, { pageId: p.id }); go(`client/${c.id}/plan`); return; }
+        else { await q(supa.from('plan_pages').update({ is_active: false }).eq('client_id', c.id).eq('is_active', true)); await q(supa.from('plan_pages').update({ is_active: true }).eq('id', p.id)); }
+        again();
+      }
       if (del && await confirmDialog({ title: 'Delete this page?', body: `"${by(del).title}" is removed for good. Their targets, training and meals stay.`, confirm: 'Delete' })) { if (by(del).path) await supa.storage.from('plan-pages').remove([by(del).path]); await q(supa.from('plan_pages').delete().eq('id', del)); again(); }
     } catch (err) { toast(err.message, 'error'); }
   };

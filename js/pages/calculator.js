@@ -4,9 +4,12 @@ import { ACTIVITY, GOALS, calorieTargets, proteinRange, bmi, whtr, waterEstimate
 
 initSite();
 
+// When a number is changed to something impossible, the old result must not stay as if it still applied.
+const stale = (sel) => { const box = $(sel); if (box?.querySelector('.big-num')) setHTML(box, html`<p class="muted">Check the highlighted fields to see your result.</p>`); };
+
 // ---------- Units ----------
 let units = 'metric';
-try { units = localStorage.getItem('gfp-units') || 'metric'; } catch { /* ignore */ }
+try { units = localStorage.getItem('twp-units') || 'metric'; } catch { /* ignore */ }
 function applyUnits() {
   const imp = units === 'imperial';
   $$('[data-units]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.units === units)));
@@ -39,17 +42,20 @@ function convertEntered(toImperial) {
 $$('[data-units]').forEach((b) => b.addEventListener('click', () => {
   if (b.dataset.units === units) return;
   units = b.dataset.units;
-  try { localStorage.setItem('gfp-units', units); } catch { /* ignore */ }
+  try { localStorage.setItem('twp-units', units); } catch { /* ignore */ }
   convertEntered(units === 'imperial');
   applyUnits();
   recalcAll();
 }));
 applyUnits();
 
+// While typing, show what is wrong without moving the cursor.
+function showErrorsQuietly(form, errors, focus) { const at = document.activeElement; showErrors(form, errors); if (!focus && at && at !== document.activeElement) at.focus({ preventScroll: true }); }
+
 const val = (form, name) => { const v = form.elements[name]?.value; return v === '' || v == null ? null : Number(v); };
 const weightKg = (form) => { const w = val(form, 'weight'); return w == null ? null : units === 'imperial' ? kgFromLb(w) : w; };
 const heightCm = (form) => {
-  if (units === 'imperial') { const ft = val(form, 'height_ft'); const inch = val(form, 'height_in') || 0; return ft == null ? null : cmFromFtIn(ft, inch); }
+  if (units === 'imperial') { const ft = val(form, 'height_ft'); const inch = val(form, 'height_in') || 0; return ft == null ? null : inch > 11.99 || inch < 0 ? NaN : cmFromFtIn(ft, inch); }
   return val(form, 'height');
 };
 const lengthCm = (form, name) => { const v = val(form, name); return v == null ? null : units === 'imperial' ? v * CM_PER_IN : v; };
@@ -69,7 +75,7 @@ function renderCalories(showValidation) {
   };
   const r = calorieTargets(input);
   if (!r.ok) {
-    if (showValidation) showErrors(calcForm, r.errors);
+    showErrorsQuietly(calcForm, r.errors, showValidation); stale('[data-result]');
     return;
   }
   clearErrors(calcForm);
@@ -78,8 +84,9 @@ function renderCalories(showValidation) {
   const goal = GOALS[input.goal];
   const change = r.weeklyKg;
   setHTML($('[data-result]'), html`
-    <p class="muted small" style="margin:0 0 6px">Daily target to ${goal.label.toLowerCase()}</p>
+    <p class="muted small" style="margin:0 0 6px">${r.held ? 'Daily calories to stay at your weight' : `Daily target to ${goal.label.toLowerCase()}`}</p>
     <div class="big-num">${fmtNum(r.target)}<small>kcal / day</small></div>
+    ${r.held === 'underweight' ? html`<p class="notice warn" style="margin-top:12px">Your weight is below the healthy range for your height, so this shows maintenance, not fat loss. Losing more weight is not a good idea. Please talk to a doctor or dietitian first.</p>` : r.held === 'young' ? html`<p class="notice warn" style="margin-top:12px">Under 18, your body still needs energy to grow, so this shows maintenance, not fat loss. Talk to a parent and a doctor before trying to lose weight.</p>` : ''}
     ${r.floored ? html`<p class="small" style="color:var(--accent);margin-top:10px">We kept this at a safe minimum. Losing faster than this needs medical supervision.</p>` : ''}
     <div class="macro-bar" aria-hidden="true"><span class="mb-p" style="width:${(pK / tot) * 100}%"></span><span class="mb-c" style="width:${(cK / tot) * 100}%"></span><span class="mb-f" style="width:${(fK / tot) * 100}%"></span></div>
     <div class="macro-grid">
@@ -91,7 +98,7 @@ function renderCalories(showValidation) {
       <li><span>BMR (calories at rest)</span><span>${fmtNum(r.bmr)} kcal</span></li>
       ${r.bmrKatch ? html`<li><span>BMR with body fat (Katch-McArdle)</span><span>${fmtNum(r.bmrKatch)} kcal</span></li>` : ''}
       <li><span>Maintenance (TDEE, x${r.activityFactor})</span><span>${fmtNum(r.tdee)} kcal</span></li>
-      <li><span>Adjustment for your goal</span><span>${r.target - r.tdee > 0 ? '+' : ''}${fmtNum(r.target - r.tdee)} kcal</span></li>
+      <li><span>${r.held ? 'Adjustment' : 'Adjustment for your goal'}</span><span>${r.target - r.tdee > 0 ? '+' : ''}${fmtNum(r.target - r.tdee)} kcal</span></li>
       <li><span>Expected change</span><span>${change === 0 ? 'Weight stays steady' : html`about ${fmtNum(Math.abs(change), 2)} kg per week ${change < 0 ? 'down' : 'up'}`}</span></li>
       <li><span>Protein basis</span><span>${r.proteinPerKg} g per kg of ${fmtNum(r.refWeight, 1)} kg</span></li>
     </ul>
@@ -110,7 +117,7 @@ function renderCalories(showValidation) {
 function bookLink(input) {
   const p = new URLSearchParams({
     age: String(input.age), height_cm: String(Math.round(input.heightCm)), weight_kg: String(Math.round(input.weightKg * 10) / 10),
-    goal: input.goal.startsWith('lose') ? 'fat_loss' : input.goal === 'gain' ? 'muscle_gain' : 'general_fitness',
+    goal: lastCalc?.r.held ? 'general_fitness' : input.goal.startsWith('lose') ? 'fat_loss' : input.goal === 'gain' ? 'muscle_gain' : 'general_fitness',
   });
   return `/book?${p}`;
 }
@@ -134,7 +141,7 @@ function renderProtein(showValidation) {
   const w = weightKg(pForm); const h = heightCm(pForm);
   const errors = {};
   if (!(w >= 30 && w <= 300)) errors.weight = 'Enter a weight between 30 and 300 kg (66 to 661 lb).';
-  if (Object.keys(errors).length) { if (showValidation) showErrors(pForm, errors); return; }
+  if (Object.keys(errors).length) { showErrorsQuietly(pForm, errors, showValidation); stale('[data-protein-result]'); return; }
   clearErrors(pForm);
   const r = proteinRange({ weightKg: w, heightCm: h && h >= 120 && h <= 230 ? h : null, goal: radio(pForm, 'goal'), trains: pForm.elements.trains.checked });
   setHTML($('[data-protein-result]'), html`
@@ -160,7 +167,7 @@ function renderBmi(showValidation) {
   const errors = {};
   if (!(w >= 30 && w <= 300)) errors.weight = 'Enter a weight between 30 and 300 kg (66 to 661 lb).';
   if (!(h >= 120 && h <= 230)) errors.height = 'Enter a height between 120 and 230 cm.';
-  if (Object.keys(errors).length) { if (showValidation) showErrors(bForm, errors); return; }
+  if (Object.keys(errors).length) { showErrorsQuietly(bForm, errors, showValidation); stale('[data-bmi-result]'); return; }
   clearErrors(bForm);
   const r = bmi(w, h);
   const pos = Math.min(Math.max((r.value - 15) / (35 - 15), 0), 1) * 100;
@@ -192,7 +199,7 @@ function renderWhtr(showValidation) {
   const errors = {};
   if (!(waist >= 40 && waist <= 200)) errors.waist = 'Enter a waist between 40 and 200 cm (16 to 79 in).';
   if (!(h >= 120 && h <= 230)) errors.height = 'Enter a height between 120 and 230 cm.';
-  if (Object.keys(errors).length) { if (showValidation) showErrors(wForm, errors); return; }
+  if (Object.keys(errors).length) { showErrorsQuietly(wForm, errors, showValidation); stale('[data-whtr-result]'); return; }
   clearErrors(wForm);
   const r = whtr(waist, h);
   const target = units === 'imperial' ? `${fmtNum(r.targetWaist / CM_PER_IN, 1)} in` : `${r.targetWaist} cm`;
@@ -215,7 +222,8 @@ wForm.addEventListener('input', () => { if (wTouched) renderWhtr(false); });
 // ---------- Water ----------
 const waForm = $('#waterForm');
 function renderWater() {
-  const mins = Math.min(Math.max(val(waForm, 'exercise') || 0, 0), 300);
+  const field = waForm.elements.exercise; const mins = Math.min(Math.max(val(waForm, 'exercise') || 0, 0), 180);
+  if (field.value !== '' && Number(field.value) !== mins && document.activeElement !== field) field.value = String(mins);
   const r = waterEstimate({ sex: radio(waForm, 'sex'), exerciseMinutes: mins, hot: waForm.elements.hot.checked });
   setHTML($('[data-water-result]'), html`
     <p class="muted small" style="margin:0 0 6px">Drinks today</p>
@@ -241,6 +249,14 @@ function recalcAll() {
 }
 
 // ---------- Tabs with deep links (#protein, #bmi, ...) ----------
-const tabs = initTabs($('[data-tabs]'), (key) => { if (history.replaceState) history.replaceState(null, '', key === 'calories' ? location.pathname : `#${key}`); });
+// Weight, height and sex typed in one calculator fill the empty boxes of the others.
+function shareBody() {
+  for (const name of ['weight', 'height', 'height_ft', 'height_in']) {
+    const all = $$('form').map((f) => f.elements[name]).filter((x) => x && 'value' in x); const v = all.find((x) => x.value)?.value; if (v) all.forEach((x) => { if (!x.value) x.value = v; });
+  }
+  const sex = radio(calcForm, 'sex'); if (sex && !waForm.dataset.touched) { const x = waForm.querySelector(`input[name="sex"][value="${sex}"]`); if (x && !x.checked) { x.checked = true; renderWater(); } }
+}
+waForm.addEventListener('change', () => { waForm.dataset.touched = '1'; });
+const tabs = initTabs($('[data-tabs]'), (key) => { shareBody(); if (history.replaceState) history.replaceState(null, '', key === 'calories' ? location.pathname : `#${key}`); });
 const fromHash = location.hash.replace('#', '');
 if (['protein', 'bmi', 'whtr', 'water'].includes(fromHash)) tabs.select(fromHash);

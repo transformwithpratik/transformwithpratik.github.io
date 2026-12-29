@@ -1,6 +1,6 @@
 import { mountPortal, loadPlans } from '../lib/portal.js';
 import { supa, q, signedUrl } from '../lib/supabase.js';
-import { $, html, raw, setHTML, fmtNum, fmtDate, safeUrl, youtubeEmbed, toast, busy } from '../lib/util.js';
+import { $, html, raw, setHTML, fmtNum, fmtDate, safeUrl, youtubeEmbed, toast, busy, plural } from '../lib/util.js';
 import { icon } from '../lib/icons.js';
 import { targetsOf } from './data.js';
 import { loadKit, buildPlanPage, showInFrame } from '../lib/plan-page.js';
@@ -47,7 +47,7 @@ async function render({ user, content }) {
       <div class="panel-head"><h3 id="wp">${workout.title}</h3>${workout.starts_on ? html`<span class="small muted">From ${fmtDate(workout.starts_on)}</span>` : ''}</div>
       ${workout.notes ? html`<p class="pre-wrap muted">${workout.notes}</p>` : ''}
       ${(workout.days || []).map((d, i) => html`<details class="day" ${i === 0 ? raw('open') : ''}>
-        <summary>${d.name || `Day ${i + 1}`}<span>${d.focus ? `${d.focus} · ` : ''}${(d.exercises || []).length} exercises</span></summary>
+        <summary>${d.name || `Day ${i + 1}`}<span>${d.focus ? `${d.focus} · ` : ''}${plural((d.exercises || []).length, 'exercise')}</span></summary>
         <table class="ex-table"><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th></tr></thead>
         <tbody>${(d.exercises || []).map((x) => {
     const lib = exByName[(x.name || '').toLowerCase()];
@@ -57,7 +57,7 @@ async function render({ user, content }) {
             ${x.notes ? html`<div class="ex-note pre-wrap">${x.notes}</div>` : ''}
             ${x.substitutions ? html`<div class="ex-note">Swap: ${x.substitutions}</div>` : ''}
             ${video ? html`<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--accent)">Watch demo</summary>${embed ? html`<div class="video-wrap" style="margin-top:8px;max-width:420px"><iframe src="${embed}" title="${x.name} demo" loading="lazy" allowfullscreen></iframe></div>` : html`<a class="small" href="${video}" target="_blank" rel="noopener">Open video</a>`}</details>` : ''}</td>
-            <td>${x.sets || '-'}</td><td>${x.reps || '-'}</td><td>${x.rest || '-'}</td></tr>`;
+            <td data-l="Sets">${x.sets || '-'}</td><td data-l="Reps">${x.reps || '-'}</td><td data-l="Rest">${x.rest || '-'}</td></tr>`;
   })}</tbody></table></details>`)}
       <p class="no-print" style="margin-top:14px"><a class="btn btn-ghost btn-sm" href="/portal/logs/#workouts">Log today's session</a></p>
     </section>` : targets?.workout_split ? html`<section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Training</h3></div><p class="pre-wrap">${targets.workout_split}</p></section>` : ''}
@@ -92,7 +92,7 @@ async function render({ user, content }) {
   if (page && location.hash === '#animated') openBtn.click();
   const drawSwap = () => {
     const f = foods.find((x) => x.id === $('[data-sw-food]').value);
-    const n = Number($('[data-sw-qty]').value) || 1;
+    const n = Math.min(10, Math.max(0.25, Number($('[data-sw-qty]').value) || 1));
     if (!f) return;
     const p = f.protein_g * n; const kcal = f.calories * n;
     const alts = foods.filter((x) => x.id !== f.id && x.protein_g >= 3).map((x) => {
@@ -100,7 +100,7 @@ async function render({ user, content }) {
       return { x, grams: Math.round(servings * x.serving_g / 5) * 5, kcal: Math.round(servings * x.calories) };
     }).filter((a) => a.grams <= 600).sort((a, b) => a.kcal - b.kcal).slice(0, 8);
     setHTML($('[data-sw-out]'), html`<p class="small" style="margin:8px 0">${fmtNum(n, 2)} x ${f.serving_label} of ${f.name} = <b>${fmtNum(p, 1)} g protein</b>, ${fmtNum(kcal)} kcal. The same protein from:</p>
-      <div class="table-wrap"><table class="table"><thead><tr><th>Food</th><th class="num">Amount</th><th class="num">Calories</th><th class="num">Difference</th></tr></thead>
+      <div class="table-wrap"><table class="table swap-table"><thead><tr><th>Food</th><th class="num">Amount</th><th class="num">Calories</th><th class="num">Difference</th></tr></thead>
       <tbody>${alts.map((a) => html`<tr><td>${a.x.name}</td><td class="num">${a.grams} ${/ml/.test(a.x.serving_label) ? 'ml' : 'g'}</td><td class="num">${fmtNum(a.kcal)}</td><td class="num">${a.kcal - kcal > 0 ? '+' : ''}${fmtNum(a.kcal - kcal)}</td></tr>`)}</tbody></table></div>
       <p class="small muted" style="margin-top:8px">Estimates from standard food values. Your coach's plan takes priority.</p>`);
   };

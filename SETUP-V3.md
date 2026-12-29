@@ -16,10 +16,10 @@ Project `trerqtscrsrlcfsnfetn` (Singapore region).
 | Edge function `send-email` (transactional email from an outbox table) | Deployed. Sends nothing until you add an email provider key (step 3). |
 | Edge function `delete-account` (client self-service deletion) | Deployed |
 | Edge function `youtube-push` (latest videos) | Deployed, JWT check off (it checks YouTube's signature itself) |
-| Edge function `ai-coach` (meal photos, food chat, plan drafts) | **Not yet** (PR #2). JWT check on. Needs the secret `GEMINI_API_KEY` |
+| Edge function `ai-coach` (meal photos, food chat, plan drafts) | **Not yet** (PR #3). JWT check on. Needs the secret `GEMINI_API_KEY` |
 | Migrations `20261229000100` and `20261229000200` (reviews, YouTube) | Applied |
-| Migrations `20261229000300` and `20261229000400` (calls, plans, food helper) | **Not yet** (PR #2) |
-| Cron `daily-message` (every 30 min) | Arrives with PR #2. The daily message stays off until you switch it on |
+| Migrations `20261229000300` and `20261229000400` (calls, plans, food helper) | **Not yet** (PR #3) |
+| Cron `daily-message` (every 30 min) | Arrives with PR #3. The daily message stays off until you switch it on |
 | Cron `mailer-retry` (every 10 min) | Running. Retries queued emails. |
 | Cron `daily-reminders` (09:00 IST) | Running, but **reminders are switched off** in Site settings until you turn them on (step 6). |
 
@@ -27,13 +27,13 @@ Nothing in this repo contains a secret. `js/config.js` holds the public anon key
 designed to be public because every table is protected by row level security. The
 service-role key only exists inside Supabase's edge function environment.
 
-## Going live with booking, plans and the food helper (PR #2)
+## Going live with booking, plans and the food helper (PR #3)
 
 Built and tested on the branch `booking-ai-coach`, **not live yet**. In this order:
 
 1. Apply `supabase/migrations/20261229000300_calls_and_google_link.sql`, then `20261229000400_plans_ai_daily.sql`.
 2. Deploy `ai-coach` with the JWT check **on**, and redeploy `send-email` and `delete-account`.
-3. Merge PR #2, then open `/book/` and the dashboard's **Calls** page to check them.
+3. Merge PR #3, then open `/book/` and the dashboard's **Calls** page to check them.
 
 ## Your checklist (after that)
 
@@ -89,6 +89,25 @@ Business API and approved templates.
 
 Limits are per client per day and a monthly total, all editable. Health questions and signs of distress
 are passed to you and show on the client's Food tab. The rules live in `supabase/functions/ai-coach/coach.ts`.
+
+## How much it can handle (measured 29 December 2026)
+
+On the free plans of GitHub Pages and Supabase, with everything above switched on:
+
+| What | Limit | In practice |
+|---|---|---|
+| Website visits | 100 GB a month (GitHub, soft limit) | About 500,000 visits a month. A page sends 31 to 49 KB of our own files. |
+| Database traffic | 5 GB a month (Supabase) | About 250,000 visits, or roughly 500 active clients |
+| Photo and file storage | 1 GB | **First to fill up.** About 5 MB per client a month for three check-in photos a week, so 30 clients fill it in about 6 months |
+| Database size | 500 MB | 16 MB used. 200 clients logging 8 foods a day add about 100 MB a year |
+| Emails from Gmail | About 90 a day (our cap, under Google's 100) | The daily message for about 60 clients |
+| Calls | Your hours | 15 slots a day, 75 a week |
+| Food helper | 3,000 uses a month (your setting) | About 25 clients using it 4 times a day |
+
+These are calculations from measured sizes and published limits, not a load test. Two things to change before relying on it for paying clients:
+
+- **Supabase Pro ($25 a month).** The free plan has no backups, pauses a project after a week without activity, and stops at 1 GB of files. Pro includes 100 GB.
+- **Move the website off GitHub Pages.** GitHub does not allow Pages as free hosting for an online business or for sites that send passwords. Cloudflare Pages is free with unlimited bandwidth. Vercel's free plan is for non-commercial use only, so it would need Vercel Pro. The address changes unless you use your own domain, so buy the domain first.
 
 ## Collecting reviews and transformations
 
@@ -229,7 +248,7 @@ in the SQL editor, and update the privacy page to match.
 
 ```bash
 npm run serve            # http://localhost:8080
-npm test                 # calculator maths, facts, protein thali, YouTube feed
+npm test                 # calculator maths, plan wording, facts, protein thali, YouTube feed, AI rules, Google script
 node tests/db/access.mjs # who can read, upload and publish (npm i --no-save @electric-sql/pglite first)
 node tests/db/coaching.mjs # booking, Google link, drafts, AI limits, daily message
 node tests/e2e/run.mjs   # browser tests (Playwright + Chromium; uses a fake Supabase)

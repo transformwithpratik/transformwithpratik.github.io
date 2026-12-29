@@ -61,7 +61,7 @@ functions (live). Next: owner setup steps in SETUP-V3.md, then Vercel and analyt
 `/science` with 14 checked studies, latest YouTube videos, protein thali, before and after slider,
 rename to Transform with Pratik.
 
-**Booking and AI round (PR #2, not live yet):** slot booking, Google link, plan drafts and plan pages, food helper,
+**Booking and AI round (PR #3, not live yet):** slot booking, Google link, plan drafts and plan pages, food helper,
 daily message. Steps only Pratik can do are the checklist at the top of SETUP-V3.md.
 
 ## Log
@@ -70,3 +70,4 @@ daily message. Steps only Pratik can do are the checklist at the top of SETUP-V3
 - 2026-12-29 — review and transformation form, science page, YouTube updates, motion and mobile fixes built on PR #1; brand name decided; waiting for Pratik's OK to go live.
 - 2026-12-29 — correction from Pratik: black and yellow theme only. Whole site, portal, dashboard, emails, icons and share image recoloured on PR #1; browser tests now fail on hard-to-read text.
 - 2026-12-29 — black and yellow site put live (PR #1 merged). Booking, Google link, plan drafts, food helper and daily message built on branch `booking-ai-coach`.
+- 2026-12-29 — a client agent and an admin agent tested the new build on a private copy; all reported problems that block or annoy people fixed. Found that the phone menu on the live site opens only as a strip: fix in PR #4. Hosting decision needed: GitHub Pages does not allow business sites.

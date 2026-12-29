@@ -117,8 +117,9 @@ style, visuals, transitions, music mix, thumbnail, QA), `references/instagram-re
 - Google: one Apps Script (`google/Code.gs`) in transformwithpratik@gmail.com handles calendar, Meet links, Gmail drafts, website emails, the Sheets copy and form replies. No Gmail or Calendar connector is needed. The dashboard inserts its key; never commit a filled-in copy.
 - AI: only `supabase/functions/ai-coach` holds the Gemini key (secret `GEMINI_API_KEY`, paid tier only). Names, emails and phone numbers are never sent. Clients agree first and must be 18+. Rules and safety checks are in `coach.ts`; test them with `tests/coach.test.mjs`.
 - Daily message: email first, WhatsApp by one tap; automatic WhatsApp later (Pratik, 2026-12-29).
+- A plan page shows the client's real numbers. Never start a client from another client's page; use New plan (`starterPlan`), which takes their targets and diet.
 - `plan-kit/` is generated from the `fitness-plan-page` skill by `scripts/build-plan-kit.mjs`; change the skill, then rebuild.
-- Status: _review form, science page, videos and black and yellow theme live since 2026-12-29; booking, Google link, plan drafts, food helper and daily message are built on PR #2 and wait for Pratik's OK to go live. Owner steps are the checklist at the top of SETUP-V3.md_
+- Status: _review form, science page, videos and black and yellow theme live since 2026-12-29; booking, Google link, plan drafts, food helper and daily message are built on PR #3 and wait for Pratik's OK to go live. Owner steps are the checklist at the top of SETUP-V3.md_
 
 ### WS4 — YouTube launch
 - Decide: channel name (consistent with IG handle decision), positioning, format mix (long-form explainers + Shorts repurposed from reels), upload cadence, thumbnail style.
@@ -158,3 +159,4 @@ _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-12-29 — v0.9: website renamed to Transform with Pratik; YouTube channel added to the brand snapshot; WS3 updated for the review form, science page, latest videos and motion rules.
 - 2026-12-29 — v1.0: correction — website is black and yellow only; replaced the lime, charcoal and off-white palette across the site, portal, dashboard, emails, icons and share image.
 - 2026-12-29 — v1.1: correction — booking is Monday to Friday and editable from his login; free intro call now, paid clients later; daily message by email first. Added the booking-to-plan path, Google script, AI rules and daily message to WS1 and WS3. Old brand name removed from the setup guides.
+- 2026-12-29 — v1.2: two test agents (a client and Pratik himself) went through the site; about 40 problems fixed. New rules: text on a plan page must follow its targets (`syncWords`) and the client's diet (`dietClashes`); no fat-loss target for anyone underweight or under 18; unsaved work is never lost silently; every fix has a browser test in `tests/e2e/flows.mjs`. Capacity and hosting limits are in SETUP-V3.md.

@@ -1,5 +1,5 @@
 // Google link, message wording, daily message and the AI helper.
-import { route, go, q, supa, statusTag, store } from './shell.js';
+import { route, go, q, supa, statusTag, store, touch } from './shell.js';
 import { $, $$, html, raw, setHTML, toast, busy, timeAgo, confirmDialog, safeUrl, fmtNum } from '../lib/util.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
 import { callCoachAI } from './drafts.js';
@@ -59,6 +59,8 @@ route('automation', async (view) => {
   $$('form[data-save]', view).forEach((f) => f.addEventListener('submit', (e) => {
     e.preventDefault(); const key = f.dataset.save; const value = { ...(S[key] || {}) };
     for (const el of f.elements) if (el.name) value[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'number' || el.name === 'hour' ? Number(el.value) : el.value.trim();
+    const blank = key === 'ai' && ['photos_per_day', 'chats_per_day', 'per_month'].some((k) => f.elements[k].value === '' || Number(f.elements[k].value) < 0);
+    if (blank) { toast('Fill in all three limits. Use 0 to switch one off.', 'error'); touch(f); return; }
     if (key === 'messages' && !/^https:\/\//.test(value.form_url)) { toast('The form link must start with https://', 'error'); return; }
     busy(f.querySelector('[type=submit]'), async () => { try { await q(supa.from('coach_settings').upsert({ key, value, updated_at: new Date().toISOString() })); S[key] = value; toast('Saved.'); if (key === 'daily') go('automation'); } catch (err) { toast(err.message, 'error'); } });
   }));

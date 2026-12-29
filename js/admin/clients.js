@@ -1,5 +1,5 @@
 import { route, go, rowLinks, statusTag, refreshCounts, store, q, supa } from './shell.js';
-import { $, $$, html, raw, setHTML, fmtNum, fmtDate, fmtDateTime, fmtMoney, timeAgo, label, LABELS, waLink, toast, confirmDialog, busy, debounce, downloadFile, toCSV, ymd, addDays, numOrNull, initTabs } from '../lib/util.js';
+import { $, $$, html, raw, setHTML, fmtNum, fmtDate, fmtDateTime, fmtMoney, timeAgo, label, LABELS, waLink, toast, confirmDialog, busy, debounce, downloadFile, toCSV, ymd, addDays, numOrNull, initTabs, cleanPhone, plural } from '../lib/util.js';
 import { openModal } from '../lib/portal.js';
 import { signedUrls } from '../lib/supabase.js';
 import { lineChart } from '../lib/charts.js';
@@ -16,14 +16,14 @@ route('clients', async (view, filter = '') => {
     q(supa.from('profiles').select('*').eq('role', 'client').order('created_at', { ascending: false })),
     q(supa.from('client_invites').select('*').is('used_at', null).order('created_at', { ascending: false })),
   ]);
-  const state = { status: filter || (rows.some((r) => r.status === 'pending') ? 'pending' : 'active'), term: '' };
+  const state = { status: filter || (rows.some((r) => r.status === 'active') ? 'active' : 'pending'), term: '' };
   const counts = Object.fromEntries(STATUS_ORDER.map((s) => [s, rows.filter((r) => r.status === s).length]));
   setHTML(view, html`
     <div class="page-intro"><div><h2>Clients</h2><p>${counts.active} active, ${counts.pending} waiting for approval.</p></div>
       <div class="cluster"><button class="btn btn-primary btn-sm" type="button" data-add>Add client</button><button class="btn btn-quiet btn-sm" type="button" data-csv>Export CSV</button></div></div>
     <div class="toolbar">
       <div class="chip-row" role="group" aria-label="Status">${[...STATUS_ORDER, ''].map((s) => html`<button class="chip" type="button" data-s="${s}" aria-pressed="${state.status === s}">${s ? label('status', s) : 'All'}${s ? ` (${counts[s]})` : ''}</button>`)}</div>
-      <input class="input" type="search" placeholder="Search name or email" data-q aria-label="Search clients">
+      <input class="input" type="search" placeholder="Search all clients" data-q aria-label="Search clients">
     </div>
     <div data-list></div>
     ${invites.length ? html`<section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Pre-approved, not registered yet</h3></div>
@@ -33,22 +33,22 @@ route('clients', async (view, filter = '') => {
 
   const draw = () => {
     const t = state.term.toLowerCase();
-    const list = rows.filter((r) => (!state.status || r.status === state.status) && (!t || `${r.full_name || ''} ${r.email || ''} ${r.phone || ''}`.toLowerCase().includes(t)));
+    const list = rows.filter((r) => (t || !state.status || r.status === state.status) && (!t || `${r.full_name || ''} ${r.email || ''} ${r.phone || ''}`.toLowerCase().includes(t)));
     $$('[data-s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === state.status)));
-    setHTML($('[data-list]'), list.length ? html`<div class="table-wrap"><table class="table">
+    setHTML($('[data-list]'), list.length ? html`<div class="table-wrap"><table class="table cards-sm">
       <thead><tr><th>Client</th><th>Status</th><th>Plan</th><th>Ends</th><th>Goal</th><th>Joined</th></tr></thead>
       <tbody>${list.map((r) => html`<tr class="click-row" tabindex="0" data-href="client/${r.id}"><td><b>${r.full_name || '(no name)'}</b><div class="small muted">${r.email || ''}</div></td>
-        <td>${statusTag(r.status, label('status', r.status))}</td><td>${r.plan_name || '-'}</td>
-        <td>${r.plan_end ? html`<span class="${r.plan_end <= addDays(ymd(), 14) ? 'tag tag-warn' : ''}">${fmtDate(r.plan_end, { day: 'numeric', month: 'short', year: '2-digit' })}</span>` : '-'}</td>
-        <td>${label('goal', r.goal) || '-'}</td><td>${fmtDate(r.created_at, { day: 'numeric', month: 'short', year: '2-digit' })}</td></tr>`)}</tbody></table></div>`
-      : html`<div class="empty"><h3>No clients ${state.status ? `with status "${label('status', state.status)}"` : ''}</h3><p>${rows.length ? 'Try another filter.' : 'Share /portal/register with new clients, or add one here.'}</p></div>`);
+        <td data-l="Status">${statusTag(r.status, label('status', r.status))}</td><td data-l="Plan">${r.plan_name || '-'}</td>
+        <td data-l="Ends">${r.plan_end ? html`<span class="${r.plan_end <= addDays(ymd(), 14) ? 'tag tag-warn' : ''}">${fmtDate(r.plan_end, { day: 'numeric', month: 'short', year: '2-digit' })}</span>` : '-'}</td>
+        <td data-l="Goal">${label('goal', r.goal) || '-'}</td><td data-l="Joined">${fmtDate(r.created_at, { day: 'numeric', month: 'short', year: '2-digit' })}</td></tr>`)}</tbody></table></div>`
+      : html`<div class="empty"><h3>No clients ${t ? 'match that search' : state.status ? `with status "${label('status', state.status)}"` : ''}</h3><p>${rows.length ? 'Try another filter.' : 'Share /portal/register with new clients, or add one here.'}</p></div>`);
     rowLinks(view);
   };
   $$('[data-s]').forEach((b) => b.addEventListener('click', () => { state.status = b.dataset.s; draw(); }));
   $('[data-q]').addEventListener('input', debounce((e) => { state.term = e.target.value; draw(); }, 150));
   $('[data-csv]').addEventListener('click', () => downloadFile(`clients-${ymd()}.csv`, toCSV(rows), 'text/csv'));
   $$('[data-copy-link]').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(`${location.origin}/portal/register/`); toast('Sign-up link copied'); } catch { toast(`${location.origin}/portal/register/`); } }));
-  $$('[data-del-invite]').forEach((b) => b.addEventListener('click', async () => { await supa.from('client_invites').delete().eq('id', b.dataset.delInvite); go('clients'); }));
+  $$('[data-del-invite]').forEach((b) => b.addEventListener('click', async () => { if (!(await confirmDialog({ title: 'Remove this pre-approval?', body: 'If they sign up later, you approve them by hand.', confirm: 'Remove' }))) return; await supa.from('client_invites').delete().eq('id', b.dataset.delInvite); go('clients'); }));
   $('[data-add]').addEventListener('click', addClientModal);
   draw();
 });
@@ -222,7 +222,7 @@ async function food(el, c) {
 async function workouts(el, c) {
   const rows = await q(supa.from('workout_logs').select('*').eq('client_id', c.id).gte('log_date', addDays(ymd(), -41)).order('log_date', { ascending: false }).order('created_at'));
   const days = [...new Set(rows.map((r) => r.log_date))];
-  setHTML(el, days.length ? html`<p class="small muted">Last 6 weeks: ${days.length} sessions.</p>${days.map((d) => html`<details class="day" style="margin-bottom:10px"><summary>${fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}<span>${rows.filter((r) => r.log_date === d).length} exercises</span></summary>
+  setHTML(el, days.length ? html`<p class="small muted">Last 6 weeks: ${days.length} sessions.</p>${days.map((d) => html`<details class="day" style="margin-bottom:10px"><summary>${fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}<span>${plural(rows.filter((r) => r.log_date === d).length, 'exercise')}</span></summary>
     <table class="ex-table"><tbody>${rows.filter((r) => r.log_date === d).map((r) => html`<tr><td class="ex-name">${r.exercise}${r.notes ? html`<div class="ex-note">${r.notes}</div>` : ''}</td><td>${r.sets || '-'} x ${r.reps || '-'}</td><td>${r.weight_kg != null ? `${fmtNum(r.weight_kg, 1)} kg` : ''}${r.duration_min ? ` ${fmtNum(r.duration_min)} min` : ''}</td><td class="muted">${r.est_1rm ? `1RM ~${fmtNum(r.est_1rm, 1)}` : ''}</td></tr>`)}</tbody></table></details>`)}`
     : html`<div class="empty"><h3>No workouts logged in the last 6 weeks</h3></div>`);
 }
@@ -292,7 +292,7 @@ async function notes(el, c) {
   $('[data-add]', el).addEventListener('submit', async (e) => {
     e.preventDefault();
     const body = e.target.elements.body.value.trim(); if (!body) return;
-    try { await q(supa.from('coach_notes').insert({ client_id: c.id, body, pinned: e.target.elements.pinned.checked })); notes(el, c); } catch (err) { toast(err.message, 'error'); }
+    busy(e.target.querySelector('[type=submit]') || e.target.querySelector('button'), async () => { try { await q(supa.from('coach_notes').insert({ client_id: c.id, body, pinned: e.target.elements.pinned.checked })); notes(el, c); } catch (err) { toast(err.message, 'error'); } });
   });
   $$('[data-pin]', el).forEach((b) => b.addEventListener('click', async () => { const n = rows.find((x) => x.id === b.dataset.pin); await supa.from('coach_notes').update({ pinned: !n.pinned }).eq('id', n.id); notes(el, c); }));
   $$('[data-del]', el).forEach((b) => b.addEventListener('click', async () => { if (await confirmDialog({ title: 'Delete note?', body: 'This cannot be undone.' })) { await supa.from('coach_notes').delete().eq('id', b.dataset.del); notes(el, c); } }));
@@ -371,12 +371,15 @@ async function profileTab(el, c, isAdmin) {
     e.preventDefault();
     const f = e.target.elements;
     const row = { full_name: f.full_name.value.trim() || null, phone: f.phone.value.trim() || null, plan_name: f.plan_name.value.trim() || null, plan_start: f.plan_start.value || null, plan_end: f.plan_end.value || null, start_weight: numOrNull(f.start_weight.value), target_weight: numOrNull(f.target_weight.value), height_cm: numOrNull(f.height_cm.value), goal: f.goal.value || null, diet_preference: f.diet_preference.value || null, checkin_day: Number(f.checkin_day.value), notes: f.notes.value.trim() || null };
+    const phone = cleanPhone(f.phone.value); if (phone === null) { toast('The WhatsApp number needs 10 to 15 digits.', 'error'); f.phone.focus(); return; }
+    row.phone = phone || null; f.phone.value = phone;
+    if (row.plan_start && row.plan_end && row.plan_end < row.plan_start) { toast('The plan ends before it starts. Check the dates.', 'error'); f.plan_end.focus(); return; }
     busy(e.target.querySelector('button'), async () => { try { await q(supa.from('profiles').update(row).eq('id', c.id)); toast('Saved'); } catch (err) { toast(err.message, 'error'); } });
   });
   $('[data-save-role]', el)?.addEventListener('click', async () => {
     const role = $('[data-role]', el).value;
     if (role === c.role) return;
-    if (!(await confirmDialog({ title: `Make ${c.full_name || 'this user'} ${role === 'client' ? 'a client' : `a ${role}`}?`, body: role === 'client' ? 'They lose access to the coach dashboard.' : 'They will be able to see every client\'s data.', confirm: 'Change role', danger: role !== 'client' }))) return;
+    if (!(await confirmDialog({ title: `Make ${c.full_name || 'this user'} ${{ client: 'a client', coach: 'a coach', admin: 'an admin' }[role]}?`, body: role === 'client' ? 'They lose access to the coach dashboard.' : 'They will be able to see every client\'s data.', confirm: 'Change role', danger: role !== 'client' }))) return;
     try { await q(supa.from('profiles').update({ role, status: 'active' }).eq('id', c.id)); toast('Role changed'); go(`client/${c.id}/profile`); } catch (err) { toast(err.message, 'error'); }
   });
 }

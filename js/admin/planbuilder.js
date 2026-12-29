@@ -1,6 +1,6 @@
 // Plan tab in the client detail: targets, structured training plan and nutrition plan.
 // Everything is stored as data, so plans change without touching code.
-import { q, supa } from './shell.js';
+import { q, supa, touch } from './shell.js';
 import { $, $$, html, raw, setHTML, toast, busy, intOrNull, numOrNull, fmtDate, ymd, slugify, confirmDialog } from '../lib/util.js';
 import { openModal } from '../lib/portal.js';
 import { signedUrl } from '../lib/supabase.js';
@@ -8,7 +8,7 @@ import { calorieTargets, ACTIVITY, GOALS } from '../lib/calc.js';
 import { planPagesPanel } from './drafts.js';
 
 export async function renderPlanTab(el, c) {
-  const [targets, workout, nutrition, exercises, others, latestW] = await Promise.all([
+  let [targets, workout, nutrition, exercises, others, latestW] = await Promise.all([
     q(supa.from('plans').select('*').eq('client_id', c.id).eq('is_active', true).maybeSingle()),
     q(supa.from('workout_plans').select('*').eq('client_id', c.id).eq('is_active', true).maybeSingle()),
     q(supa.from('nutrition_plans').select('*').eq('client_id', c.id).eq('is_active', true).maybeSingle()),
@@ -44,13 +44,13 @@ export async function renderPlanTab(el, c) {
         </details>
         <fieldset><legend>Extra daily fields for this client <span class="muted small">(appear in their daily checklist)</span></legend><div data-custom></div>
           <button class="btn btn-quiet btn-sm" type="button" data-add-custom>Add field</button></fieldset>
-        <div class="field"><label for="pt-pdf">Plan PDF ${pdfUrl ? html`<a class="small" href="${pdfUrl}" target="_blank" rel="noopener">(current file)</a>` : ''}</label><input class="input" id="pt-pdf" name="pdf" type="file" accept="application/pdf"></div>
+        <div class="field"><label for="pt-pdf">Plan PDF <span data-pdf-link>${pdfUrl ? html`<a class="small" href="${pdfUrl}" target="_blank" rel="noopener">(current file)</a>` : ''}</span></label><input class="input" id="pt-pdf" name="pdf" type="file" accept="application/pdf"></div>
         <button class="btn btn-primary btn-sm" type="submit">Save targets</button>
       </form></section>
 
     <section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Training plan</h3>
       <div class="cluster"><select class="input" data-copy-w style="min-height:36px;width:auto" aria-label="Copy training plan from"><option value="">Copy from another client</option>${others.map((o) => html`<option value="${o.id}">${o.full_name || o.id.slice(0, 8)}</option>`)}</select>
-      ${workout ? html`<button class="btn btn-quiet btn-sm" type="button" data-archive-w>Archive</button>` : ''}</div></div>
+      <button class="btn btn-quiet btn-sm" type="button" data-archive-w ${workout ? '' : raw('hidden')}>Archive</button></div></div>
       <form class="form" data-wform>
         <div class="form-row"><div class="field"><label for="w-title">Title</label><input class="input" id="w-title" name="title" value="${W.title}" maxlength="120"></div>
           <div class="field"><label for="w-start">Starts on</label><input class="input" id="w-start" name="starts_on" type="date" value="${W.starts_on}"></div></div>
@@ -61,7 +61,7 @@ export async function renderPlanTab(el, c) {
 
     <section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Nutrition plan</h3>
       <div class="cluster"><select class="input" data-copy-n style="min-height:36px;width:auto" aria-label="Copy nutrition plan from"><option value="">Copy from another client</option>${others.map((o) => html`<option value="${o.id}">${o.full_name || o.id.slice(0, 8)}</option>`)}</select>
-      ${nutrition ? html`<button class="btn btn-quiet btn-sm" type="button" data-archive-n>Archive</button>` : ''}</div></div>
+      <button class="btn btn-quiet btn-sm" type="button" data-archive-n ${nutrition ? '' : raw('hidden')}>Archive</button></div></div>
       <form class="form" data-nform>
         <div class="form-row"><div class="field"><label for="n-title">Title</label><input class="input" id="n-title" name="title" value="${N.title}" maxlength="120"></div>
           <div class="field"><label for="n-res">Dietary restrictions</label><input class="input" id="n-res" name="restrictions" value="${N.restrictions}" maxlength="1000" placeholder="e.g. Jain, no onion or garlic; lactose intolerant"></div></div>
@@ -86,13 +86,14 @@ export async function renderPlanTab(el, c) {
     <input class="input" data-cf="${i}" data-k="label" value="${f.label}" placeholder="Label, e.g. Water (L)" style="flex:2;min-height:40px" aria-label="Field label">
     <select class="input" data-cf="${i}" data-k="type" style="flex:1;min-height:40px" aria-label="Field type"><option value="number" ${f.type === 'number' ? raw('selected') : ''}>Number</option><option value="text" ${f.type !== 'number' ? raw('selected') : ''}>Text</option></select>
     <button class="icon-btn" type="button" data-rm-cf="${i}"><span class="sr-only">Remove field</span>&times;</button></div>`));
-  const readCustom = () => { $$('[data-cf]', el).forEach((inp) => { custom[inp.dataset.cf][inp.dataset.k] = inp.value; }); custom = custom.filter((f) => f.label?.trim()).map((f) => ({ ...f, key: f.key || slugify(f.label).replace(/-/g, '_') || `field_${Date.now()}` })); };
+  const readCustom = () => { $$('[data-cf]', el).forEach((inp) => { custom[inp.dataset.cf][inp.dataset.k] = inp.value; }); };
+  const finalCustom = () => custom.filter((f) => f.label?.trim()).map((f, i) => ({ ...f, key: f.key || slugify(f.label).replace(/-/g, '_') || `field_${Date.now()}_${i}` }));
   drawCustom();
-  $('[data-add-custom]', el).addEventListener('click', () => { readCustom(); custom.push({ label: '', type: 'number' }); drawCustom(); });
-  el.addEventListener('click', (e) => { const b = e.target.closest('[data-rm-cf]'); if (b) { readCustom(); custom.splice(Number(b.dataset.rmCf), 1); drawCustom(); } });
+  $('[data-add-custom]', el).addEventListener('click', () => { readCustom(); custom.push({ label: '', type: 'number' }); drawCustom(); touch(tf); });
+  $('[data-custom]', el).addEventListener('click', (e) => { const b = e.target.closest('[data-rm-cf]'); if (b) { readCustom(); custom.splice(Number(b.dataset.rmCf), 1); drawCustom(); touch(tf); } });
   tf.addEventListener('submit', (e) => {
     e.preventDefault();
-    readCustom();
+    readCustom(); custom = finalCustom();
     const f = tf.elements;
     const row = {
       client_id: c.id, is_active: true, daily_calories: intOrNull(f.daily_calories.value), protein_g: intOrNull(f.protein_g.value), carbs_g: intOrNull(f.carbs_g.value), fat_g: intOrNull(f.fat_g.value), fiber_g: intOrNull(f.fiber_g.value),
@@ -112,9 +113,11 @@ export async function renderPlanTab(el, c) {
           row.pdf_url = path;
         }
         if (targets) await q(supa.from('plans').update(row).eq('id', targets.id));
-        else await q(supa.from('plans').insert(row));
+        else targets = await q(supa.from('plans').insert(row).select('id').single());
         toast('Targets saved. The client has been notified.');
-        renderPlanTab(el, c);
+        // Only this form is refreshed, so unsaved training and meals below stay as typed.
+        drawCustom(); f.pdf.value = '';
+        if (file) { const url = await signedUrl('client-plans', row.pdf_url); setHTML($('[data-pdf-link]', el), html`<a class="small" href="${url}" target="_blank" rel="noopener">(current file)</a>`); }
       } catch (err) { toast(err.message, 'error'); }
     });
   });
@@ -126,26 +129,26 @@ export async function renderPlanTab(el, c) {
     W.title = f.title.value; W.starts_on = f.starts_on.value; W.notes = f.notes.value;
     W.days = $$('[data-day]', el).map((d) => ({
       name: $('[data-dn]', d).value, focus: $('[data-df]', d).value, weekday: $('[data-dw]', d).value,
-      exercises: $$('[data-exrow]', d).map((r) => Object.fromEntries(['name', 'sets', 'reps', 'rest', 'notes', 'video_url', 'substitutions'].map((k) => [k, $(`[data-x="${k}"]`, r).value.trim()]))).filter((x) => x.name),
+      exercises: $$('[data-exrow]', d).map((r) => Object.fromEntries(['name', 'sets', 'reps', 'rest', 'notes', 'video_url', 'substitutions'].map((k) => [k, $(`[data-x="${k}"]`, r).value.trim()]))),
     }));
   };
   const drawW = () => setHTML($('[data-days]', el), W.days.length ? W.days.map((d, i) => html`<div class="builder-day" data-day="${i}">
     <div class="cluster"><input class="input" data-dn value="${d.name || `Day ${i + 1}`}" style="flex:1;min-height:40px" aria-label="Day name"><input class="input" data-df value="${d.focus || ''}" placeholder="Focus, e.g. Upper body" style="flex:1;min-height:40px" aria-label="Focus"><select class="input" data-dw style="flex:0 1 150px;min-height:40px" aria-label="Weekday"><option value="">Any day</option>${[['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']].map(([k, n]) => html`<option value="${k}" ${k === d.weekday ? raw('selected') : ''}>${n}</option>`)}</select>
       <button class="btn btn-quiet btn-sm" type="button" data-mv-day="${i}" data-dir="-1" ${i === 0 ? raw('disabled') : ''}>Up</button><button class="btn btn-quiet btn-sm" type="button" data-rm-day="${i}">Remove day</button></div>
     ${(d.exercises || []).map((x, j) => html`<div class="builder-row" data-exrow>
-      <input class="input" data-x="name" list="pb-ex" value="${x.name || ''}" placeholder="Exercise" aria-label="Exercise">
-      <input class="input" data-x="sets" value="${x.sets || ''}" placeholder="Sets" aria-label="Sets">
-      <input class="input" data-x="reps" value="${x.reps || ''}" placeholder="Reps, e.g. 8-12" aria-label="Reps">
-      <input class="input" data-x="rest" value="${x.rest || ''}" placeholder="Rest" aria-label="Rest">
-      <input class="input" data-x="notes" value="${x.notes || ''}" placeholder="Instructions or cues" aria-label="Instructions">
+      <label class="mini-field br-name"><span>Exercise</span><input class="input" data-x="name" list="pb-ex" value="${x.name || ''}" placeholder="Exercise" aria-label="Exercise"></label>
+      <label class="mini-field br-sets"><span>Sets</span><input class="input" data-x="sets" value="${x.sets || ''}" placeholder="Sets" aria-label="Sets"></label>
+      <label class="mini-field br-reps"><span>Reps</span><input class="input" data-x="reps" value="${x.reps || ''}" placeholder="Reps, e.g. 8-12" aria-label="Reps"></label>
+      <label class="mini-field br-rest"><span>Rest</span><input class="input" data-x="rest" value="${x.rest || ''}" placeholder="Rest" aria-label="Rest"></label>
+      <label class="mini-field br-notes"><span>Cues</span><input class="input" data-x="notes" value="${x.notes || ''}" placeholder="Instructions or cues" aria-label="Instructions"></label>
       <button class="icon-btn" type="button" data-rm-ex="${i}:${j}"><span class="sr-only">Remove exercise</span>&times;</button>
-      <input class="input" data-x="substitutions" value="${x.substitutions || ''}" placeholder="Substitutions" aria-label="Substitutions" style="grid-column:1/4">
-      <input class="input" data-x="video_url" value="${x.video_url || ''}" placeholder="Demo video URL (optional; library video is used if blank)" aria-label="Video URL" style="grid-column:4/-1">
+      <label class="mini-field br-substitutions" data-wide><span>Swap</span><input class="input" data-x="substitutions" value="${x.substitutions || ''}" placeholder="Substitutions" aria-label="Substitutions"></label>
+      <label class="mini-field br-video" data-wide><span>Video link</span><input class="input" data-x="video_url" value="${x.video_url || ''}" placeholder="Demo video URL (optional; library video is used if blank)" aria-label="Video URL"></label>
     </div>`)}
     <button class="btn btn-quiet btn-sm" type="button" data-add-ex="${i}" style="margin-top:8px">Add exercise</button></div>`)
     : html`<p class="muted small">No training days yet. Add a day, then its exercises.</p>`);
   drawW();
-  $('[data-add-day]', el).addEventListener('click', () => { readW(); W.days.push({ name: `Day ${W.days.length + 1}`, focus: '', exercises: [{ name: '', sets: '3', reps: '8-12', rest: '90 s' }] }); drawW(); });
+  $('[data-add-day]', el).addEventListener('click', () => { readW(); W.days.push({ name: `Day ${W.days.length + 1}`, focus: '', exercises: [{ name: '', sets: '3', reps: '8-12', rest: '90 s' }] }); drawW(); touch($('[data-wform]', el)); });
   $('[data-days]', el).addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     readW();
@@ -154,14 +157,17 @@ export async function renderPlanTab(el, c) {
     else if (b.dataset.rmDay) W.days.splice(Number(b.dataset.rmDay), 1);
     else if (b.dataset.mvDay) { const i = Number(b.dataset.mvDay); [W.days[i - 1], W.days[i]] = [W.days[i], W.days[i - 1]]; }
     else return;
-    drawW();
+    drawW(); touch($('[data-wform]', el));
   });
   $('[data-wform]', el).addEventListener('submit', (e) => {
     e.preventDefault(); readW();
-    if (!W.days.length) { toast('Add at least one training day.', 'error'); return; }
-    const row = { client_id: c.id, title: W.title.trim() || 'Training plan', starts_on: W.starts_on || null, notes: W.notes.trim() || null, days: W.days, is_active: true };
+    const days = W.days.map((d) => ({ ...d, exercises: d.exercises.filter((x) => x.name) }));
+    const twice = days.map((d) => d.weekday).filter((d, i, all) => d && all.indexOf(d) !== i)[0];
+    const bad = !days.length ? 'Add at least one training day.' : days.some((d) => !d.exercises.length) ? 'Every training day needs at least one exercise.' : twice ? `Two training days are on the same weekday (${twice}).` : '';
+    if (bad) { toast(bad, 'error'); touch(e.target); return; }
+    const row = { client_id: c.id, title: W.title.trim() || 'Training plan', starts_on: W.starts_on || null, notes: W.notes.trim() || null, days, is_active: true };
     busy(e.target.querySelector('[type="submit"]'), async () => {
-      try { if (workout) await q(supa.from('workout_plans').update(row).eq('id', workout.id)); else await q(supa.from('workout_plans').insert(row)); toast('Training plan saved. The client has been notified.'); renderPlanTab(el, c); } catch (err) { toast(err.message, 'error'); }
+      try { if (workout) await q(supa.from('workout_plans').update(row).eq('id', workout.id)); else { workout = await q(supa.from('workout_plans').insert(row).select('id').single()); $('[data-archive-w]', el).hidden = false; } W.days = structuredClone(days); drawW(); toast('Training plan saved. The client has been notified.'); } catch (err) { toast(err.message, 'error'); }
     });
   });
 
@@ -172,16 +178,16 @@ export async function renderPlanTab(el, c) {
     N.meals = $$('[data-meal]', el).map((m) => ({
       name: $('[data-m="name"]', m).value.trim(), time: $('[data-m="time"]', m).value.trim(),
       calories: intOrNull($('[data-m="calories"]', m).value), protein_g: intOrNull($('[data-m="protein_g"]', m).value), notes: $('[data-m="notes"]', m).value.trim(),
-      items: $$('[data-item]', m).map((it) => ({ food: $('[data-i="food"]', it).value.trim(), quantity: $('[data-i="quantity"]', it).value.trim() })).filter((x) => x.food),
+      items: $$('[data-item]', m).map((it) => ({ food: $('[data-i="food"]', it).value.trim(), quantity: $('[data-i="quantity"]', it).value.trim() })),
     }));
-    N.substitutions = $$('[data-sub]', el).map((s) => ({ swap: $('[data-s="swap"]', s).value.trim(), with: $('[data-s="with"]', s).value.trim() })).filter((s) => s.swap && s.with);
+    N.substitutions = $$('[data-sub]', el).map((s) => ({ swap: $('[data-s="swap"]', s).value.trim(), with: $('[data-s="with"]', s).value.trim() }));
   };
   const drawN = () => {
     setHTML($('[data-meals]', el), N.meals.length ? N.meals.map((m, i) => html`<div class="builder-day" data-meal="${i}">
-      <div class="form-row"><input class="input" data-m="name" value="${m.name || ''}" placeholder="Meal, e.g. Breakfast" aria-label="Meal name" style="min-height:40px">
-        <input class="input" data-m="time" value="${m.time || ''}" placeholder="Time, e.g. 8:30 am" aria-label="Time" style="min-height:40px">
-        <input class="input" data-m="calories" type="number" value="${m.calories ?? ''}" placeholder="kcal" aria-label="Calories" style="min-height:40px">
-        <input class="input" data-m="protein_g" type="number" value="${m.protein_g ?? ''}" placeholder="Protein g" aria-label="Protein" style="min-height:40px"></div>
+      <div class="form-row"><label class="mini-field"><span>Meal</span><input class="input" data-m="name" value="${m.name || ''}" placeholder="Meal, e.g. Breakfast" aria-label="Meal name" style="min-height:40px"></label>
+        <label class="mini-field"><span>Time</span><input class="input" data-m="time" value="${m.time || ''}" placeholder="Time, e.g. 8:30 am" aria-label="Time" style="min-height:40px"></label>
+        <label class="mini-field"><span>kcal</span><input class="input" data-m="calories" type="number" value="${m.calories ?? ''}" placeholder="kcal" aria-label="Calories" style="min-height:40px"></label>
+        <label class="mini-field"><span>Protein (g)</span><input class="input" data-m="protein_g" type="number" value="${m.protein_g ?? ''}" placeholder="Protein g" aria-label="Protein" style="min-height:40px"></label></div>
       ${(m.items || []).map((it, j) => html`<div class="cluster" data-item style="margin-top:8px"><input class="input" data-i="food" value="${it.food}" placeholder="Food" style="flex:2;min-height:40px" aria-label="Food"><input class="input" data-i="quantity" value="${it.quantity || ''}" placeholder="Quantity, e.g. 100 g" style="flex:1;min-height:40px" aria-label="Quantity"><button class="icon-btn" type="button" data-rm-item="${i}:${j}"><span class="sr-only">Remove food</span>&times;</button></div>`)}
       <input class="input" data-m="notes" value="${m.notes || ''}" placeholder="Notes or options" aria-label="Meal notes" style="margin-top:8px;min-height:40px">
       <div class="cluster" style="margin-top:8px"><button class="btn btn-quiet btn-sm" type="button" data-add-item="${i}">Add food</button><button class="btn btn-quiet btn-sm" type="button" data-rm-meal="${i}">Remove meal</button></div></div>`)
@@ -199,14 +205,15 @@ export async function renderPlanTab(el, c) {
     else if (b.dataset.rmItem) { const [i, j] = b.dataset.rmItem.split(':').map(Number); N.meals[i].items.splice(j, 1); }
     else if (b.dataset.rmMeal) N.meals.splice(Number(b.dataset.rmMeal), 1);
     else if (b.dataset.rmSub) N.substitutions.splice(Number(b.dataset.rmSub), 1);
-    drawN();
+    drawN(); touch($('[data-nform]', el));
   });
   $('[data-nform]', el).addEventListener('submit', (e) => {
     e.preventDefault(); readN();
-    if (!N.meals.length) { toast('Add at least one meal.', 'error'); return; }
+    if (!N.meals.length) { toast('Add at least one meal.', 'error'); touch(e.target); return; }
+    N.meals.forEach((m) => { m.items = m.items.filter((x) => x.food); }); N.substitutions = N.substitutions.filter((x) => x.swap && x.with);
     const row = { client_id: c.id, title: N.title.trim() || 'Nutrition plan', notes: N.notes.trim() || null, restrictions: N.restrictions.trim() || null, meals: N.meals, substitutions: N.substitutions, is_active: true };
     busy(e.target.querySelector('[type="submit"]'), async () => {
-      try { if (nutrition) await q(supa.from('nutrition_plans').update(row).eq('id', nutrition.id)); else await q(supa.from('nutrition_plans').insert(row)); toast('Nutrition plan saved. The client has been notified.'); renderPlanTab(el, c); } catch (err) { toast(err.message, 'error'); }
+      try { if (nutrition) await q(supa.from('nutrition_plans').update(row).eq('id', nutrition.id)); else { nutrition = await q(supa.from('nutrition_plans').insert(row).select('id').single()); $('[data-archive-n]', el).hidden = false; } drawN(); toast('Nutrition plan saved. The client has been notified.'); } catch (err) { toast(err.message, 'error'); }
     });
   });
 

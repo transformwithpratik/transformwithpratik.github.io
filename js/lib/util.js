@@ -138,6 +138,14 @@ export const LABELS = {
 };
 export const label = (group, key) => (LABELS[group] && LABELS[group][key]) || (key ? String(key).replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) : '');
 
+export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+// A phone number people can be reached on: 10 to 15 digits. Ten Indian digits get their country code. Returns null if it is not a number.
+export function cleanPhone(v) {
+  const s = String(v || '').trim(); if (!s) return '';
+  const d = s.replace(/\D/g, ''); if (/[a-z]/i.test(s) || d.length < 10 || d.length > 15) return null;
+  return d.length === 10 && /^[6-9]/.test(d) ? `91${d}` : d;
+}
+
 export function waLink(number, text = '') {
   const digits = String(number || '').replace(/\D/g, '');
   if (digits.length < 10) return '';
@@ -173,7 +181,7 @@ export function toCSV(rows) {
   return [cols.join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n');
 }
 
-export function confirmDialog({ title = 'Are you sure?', body = '', confirm = 'Delete', danger = true } = {}) {
+export function confirmDialog({ title = 'Are you sure?', body = '', confirm = 'Delete', cancel = 'Cancel', danger = true } = {}) {
   return new Promise((resolve) => {
     const d = document.createElement('dialog');
     d.className = 'modal';
@@ -181,7 +189,7 @@ export function confirmDialog({ title = 'Are you sure?', body = '', confirm = 'D
       <div class="modal-head"><h2>${title}</h2></div>
       <div class="modal-body"><p>${body}</p></div>
       <div class="modal-foot">
-        <button class="btn btn-ghost btn-sm" value="cancel">Cancel</button>
+        <button class="btn btn-ghost btn-sm" value="cancel">${cancel}</button>
         <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-sm" value="ok">${confirm}</button>
       </div></form>`);
     document.body.appendChild(d);
@@ -194,6 +202,9 @@ export function confirmDialog({ title = 'Are you sure?', body = '', confirm = 'D
 // Wire up an accessible tab list. Panels are found by aria-controls.
 export function initTabs(tablist, onChange) {
   const tabs = $$('[role="tab"]', tablist);
+  // Keeps the chosen tab in sight when the row scrolls sideways on a phone.
+  const reveal = (t) => { tablist.scrollLeft = t.offsetLeft - (tablist.clientWidth - t.offsetWidth) / 2; };
+  const now = tabs.find((t) => t.getAttribute('aria-selected') === 'true'); if (now) reveal(now);
   const select = (tab, focus = false) => {
     tabs.forEach((t) => {
       const on = t === tab;
@@ -203,6 +214,7 @@ export function initTabs(tablist, onChange) {
       if (panel) panel.hidden = !on;
     });
     if (focus) tab.focus();
+    reveal(tab);
     onChange?.(tab.dataset.tab || tab.id);
   };
   tabs.forEach((t, i) => {

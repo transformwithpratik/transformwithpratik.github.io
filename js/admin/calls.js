@@ -1,5 +1,5 @@
 // Calls: upcoming bookings, replies ready to send, opening hours and blocked times. Plus today's messages for clients.
-import { route, go, q, supa, statusTag, refreshCounts } from './shell.js';
+import { route, go, q, supa, statusTag, refreshCounts, touch } from './shell.js';
 import { $, $$, html, raw, setHTML, toast, busy, confirmDialog, waLink, fmtDateTime, ymd, safeUrl } from '../lib/util.js';
 import { icon } from '../lib/icons.js';
 
@@ -8,6 +8,7 @@ const when = (s) => `${new Date(s).toLocaleDateString('en-IN', { ...IST, weekday
 const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const STATE = { booked: ['active', 'Booked'], cancelled: ['rejected', 'Cancelled'], done: ['reviewed', 'Done'], no_show: ['failed', 'Did not join'] };
 
+let kept = null; // hours typed but not saved, while another part of the page is saved
 route('calls', async (view) => {
   const [calls, drafts, setting, busyRows] = await Promise.all([
     q(supa.from('calls').select('*').order('start_at', { ascending: false }).limit(200)),
@@ -15,7 +16,7 @@ route('calls', async (view) => {
     q(supa.from('site_settings').select('value').eq('key', 'booking').maybeSingle()),
     q(supa.from('busy_times').select('*').eq('source', 'manual').gte('end_at', new Date().toISOString()).order('start_at')),
   ]);
-  const now = Date.now(); const B = structuredClone(setting?.value || {}); B.windows ||= [];
+  const now = Date.now(); const draft = kept; kept = null; const B = structuredClone(draft || setting?.value || {}); B.windows ||= [];
   const up = calls.filter((c) => c.status === 'booked' && new Date(c.end_at) > now).reverse();
   const open = calls.filter((c) => c.status === 'booked' && !up.includes(c));
   const past = calls.filter((c) => !up.includes(c) && !open.includes(c)).slice(0, 25);
@@ -23,7 +24,7 @@ route('calls', async (view) => {
   const row = (c, live) => html`<div class="row call-row"><div class="grow"><b>${when(c.start_at)}</b><span>${c.name} · ${c.title}</span></div><div class="cluster">
     ${live ? html`${safeUrl(c.meet_url) ? html`<a class="btn btn-primary btn-sm" href="${safeUrl(c.meet_url)}" target="_blank" rel="noopener">Join</a>` : ''}${waLink(c.whatsapp) ? html`<a class="btn btn-ghost btn-sm" href="${waLink(c.whatsapp, `Hi ${c.name.split(' ')[0]}, this is Pratik. Looking forward to our call on ${when(c.start_at)}.`)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}` : ''}
     ${c.lead_id ? html`<a class="btn btn-quiet btn-sm" href="#lead/${c.lead_id}">Details</a>` : ''}
-    ${live ? html`<button class="btn btn-quiet btn-sm" type="button" data-cancel="${c.id}">Cancel</button>` : c.status === 'booked' ? html`<button class="btn btn-ghost btn-sm" type="button" data-mark="done" data-id="${c.id}">We spoke</button><button class="btn btn-quiet btn-sm" type="button" data-mark="no_show" data-id="${c.id}">Did not join</button>` : statusTag(...STATE[c.status])}</div></div>`;
+    ${live ? html`<button class="btn btn-quiet btn-sm" type="button" data-cancel="${c.id}">Cancel</button>` : c.status === 'booked' ? html`<button class="btn btn-ghost btn-sm" type="button" data-mark="done" data-id="${c.id}">We spoke</button><button class="btn btn-quiet btn-sm" type="button" data-mark="no_show" data-id="${c.id}">Did not join</button>` : html`${statusTag(...STATE[c.status])}${c.status === 'cancelled' ? '' : html`<button class="btn btn-quiet btn-sm" type="button" data-mark="booked" data-id="${c.id}">Undo</button>`}`}</div></div>`;
 
   setHTML(view, html`<div class="page-intro"><div><h2>Calls</h2><p>${up.length ? `${up.length} coming up` : 'Nothing booked yet'}</p></div><div class="cluster"><button class="btn btn-ghost btn-sm" type="button" data-copy="${link}">${raw(icon('copy'))} Copy booking link</button><a class="btn btn-quiet btn-sm" href="/book/" target="_blank" rel="noopener">See the page</a></div></div>
     <section class="panel"><div class="panel-head"><h3>Coming up</h3></div>${up.length ? html`<div class="rows">${up.map((c) => row(c, true))}</div>` : html`<p class="muted" style="margin:0">Share your booking link in your Instagram bio and DMs. New calls show up here and in your calendar.</p>`}</section>
@@ -41,7 +42,7 @@ route('calls', async (view) => {
       <p class="field-error" data-hours-error role="alert"></p><div><button class="btn btn-primary btn-sm" type="submit">Save</button></div></form>
 
     <section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Block a time</h3></div><p class="muted small">For a holiday, a trip or a busy evening. Events in your Google Calendar block times by themselves once the Google link is on.</p>
-      <form class="form-row block-form" data-block novalidate><div class="field"><label for="bl-day">Day</label><input class="input" id="bl-day" name="day" type="date" min="${ymd()}" required></div><div class="field"><label for="bl-to">Until (day)</label><input class="input" id="bl-to" name="to" type="date" min="${ymd()}"></div><div class="field"><label for="bl-a">From</label><input class="input" id="bl-a" name="a" type="time" value="00:00"></div><div class="field"><label for="bl-b">To</label><input class="input" id="bl-b" name="b" type="time" value="23:59"></div><div class="field"><span class="label" aria-hidden="true">&nbsp;</span><button class="btn btn-ghost" type="submit">Block</button></div></form>
+      <form class="form-row block-form" data-block data-noguard novalidate><div class="field"><label for="bl-day">Day</label><input class="input" id="bl-day" name="day" type="date" min="${ymd()}" required></div><div class="field"><label for="bl-to">Until (day)</label><input class="input" id="bl-to" name="to" type="date" min="${ymd()}"></div><div class="field"><label for="bl-a">From</label><input class="input" id="bl-a" name="a" type="time" value="00:00"></div><div class="field"><label for="bl-b">To</label><input class="input" id="bl-b" name="b" type="time" value="23:59"></div><div class="field"><span class="label" aria-hidden="true">&nbsp;</span><button class="btn btn-ghost" type="submit">Block</button></div></form>
       ${busyRows.length ? html`<div class="rows" style="margin-top:14px">${busyRows.map((b) => html`<div class="row"><div class="grow"><b>${when(b.start_at)}</b><span>until ${when(b.end_at)}</span></div><button class="btn btn-quiet btn-sm" type="button" data-unblock="${b.id}">Open again</button></div>`)}</div>` : ''}</section>
     ${past.length ? html`<details class="panel" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Earlier and cancelled</summary><div class="rows" style="margin-top:14px">${past.map((c) => row(c, false))}</div></details>` : ''}`);
 
@@ -55,13 +56,18 @@ route('calls', async (view) => {
   const loadMode = () => { const m = { ...defaults[mode], ...(B[mode] || {}) }; E.title.value = m.title; E.price.value = m.price; E.note.value = m.note; $('[data-mode-hint]', f).textContent = mode === 'paid' ? 'After booking, your "Welcome aboard" message is drafted. The page asks for payment only through the note below, so add how to pay.' : 'After booking, a short note with your form link is drafted. "Welcome aboard" is drafted when you convert them to a client.'; };
   const keepMode = () => { B[mode] = { title: E.title.value.trim() || defaults[mode].title, price: E.price.value.trim(), note: E.note.value.trim() }; };
   drawWindows(); loadMode();
-  $('[data-add-window]', f).addEventListener('click', () => { readWindows(); B.windows.push({ days: [1, 2, 3, 4, 5], start: '18:00', end: '19:00' }); drawWindows(); });
-  f.addEventListener('click', (e) => { const b = e.target.closest('[data-rm-w]'); if (b) { readWindows(); B.windows.splice(b.dataset.rmW, 1); drawWindows(); } });
+  if (draft) touch(f);
+  // Other buttons on this page redraw it, so anything typed here is carried over.
+  const keep = () => { if (f.dataset.unsaved) { readWindows(); keepMode(); kept = { ...B, enabled: E.enabled.checked, mode, slot_minutes: Number(E.slot_minutes.value), notice_hours: Number(E.notice_hours.value), days_ahead: Number(E.days_ahead.value) }; delete f.dataset.unsaved; } };
+  const again = () => { keep(); go('calls'); };
+  $('[data-add-window]', f).addEventListener('click', () => { readWindows(); B.windows.push({ days: [1, 2, 3, 4, 5], start: '18:00', end: '19:00' }); drawWindows(); touch(f); });
+  f.addEventListener('click', (e) => { const b = e.target.closest('[data-rm-w]'); if (b) { readWindows(); B.windows.splice(b.dataset.rmW, 1); drawWindows(); touch(f); } });
   $$('[name=mode]', f).forEach((r) => r.addEventListener('change', () => { keepMode(); mode = r.value; loadMode(); }));
   f.addEventListener('submit', (e) => {
     e.preventDefault(); readWindows(); keepMode();
-    const bad = B.windows.find((w) => !w.days.length || !w.start || !w.end || w.end <= w.start);
-    $('[data-hours-error]', f).textContent = bad ? 'Each row needs at least one day, and an end time after the start.' : ''; if (bad) return;
+    const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)); const len = Number(E.slot_minutes.value);
+    const bad = B.windows.some((w) => !w.days.length || !w.start || !w.end || w.end <= w.start) ? 'Each row needs at least one day, and an end time after the start.' : B.windows.some((w) => mins(w.end) - mins(w.start) < len) ? `A ${len}-minute call does not fit in one of your rows. Make the row longer or the calls shorter.` : E.enabled.checked && !B.windows.length ? 'Add at least one row of hours, or untick "Booking is open".' : '';
+    $('[data-hours-error]', f).textContent = bad; if (bad) { touch(f); return; }
     const value = { ...B, enabled: E.enabled.checked, mode, slot_minutes: Number(E.slot_minutes.value), notice_hours: Number(E.notice_hours.value), days_ahead: Number(E.days_ahead.value) };
     busy(f.querySelector('[type=submit]'), async () => { try { await q(supa.from('site_settings').upsert({ key: 'booking', value, updated_at: new Date().toISOString() })); toast('Saved. The booking page uses these hours now.'); } catch (err) { toast(err.message, 'error'); } });
   });
@@ -71,7 +77,7 @@ route('calls', async (view) => {
     e.preventDefault(); const x = e.target.elements; if (!x.day.value) { toast('Choose a day.', 'error'); return; }
     const start = new Date(`${x.day.value}T${x.a.value || '00:00'}:00+05:30`); const end = new Date(`${x.to.value || x.day.value}T${x.b.value || '23:59'}:00+05:30`);
     if (!(end > start)) { toast('The end must be after the start.', 'error'); return; }
-    busy(e.target.querySelector('button'), async () => { try { await q(supa.from('busy_times').insert({ start_at: start.toISOString(), end_at: end.toISOString(), source: 'manual' })); const hit = up.filter((c) => new Date(c.start_at) < end && new Date(c.end_at) > start); toast(hit.length ? `Blocked. You still have ${hit.length} call${hit.length > 1 ? 's' : ''} booked in that time.` : 'Blocked.'); go('calls'); } catch (err) { toast(err.message, 'error'); } });
+    busy(e.target.querySelector('button'), async () => { try { await q(supa.from('busy_times').insert({ start_at: start.toISOString(), end_at: end.toISOString(), source: 'manual' })); const hit = up.filter((c) => new Date(c.start_at) < end && new Date(c.end_at) > start); toast(hit.length ? `Blocked. You still have ${hit.length} call${hit.length > 1 ? 's' : ''} booked in that time.` : 'Blocked.'); again(); } catch (err) { toast(err.message, 'error'); } });
   });
 
   // ---- buttons
@@ -80,10 +86,10 @@ route('calls', async (view) => {
     try {
       if (D.copy) { await navigator.clipboard.writeText(D.copy); toast('Booking link copied.'); }
       if (D.copyDraft) { await navigator.clipboard.writeText(drafts.find((d) => d.id === D.copyDraft).body); toast('Copied.'); }
-      if (D.dismiss) { await q(supa.from('message_drafts').update({ status: 'dismissed' }).eq('id', D.dismiss)); go('calls'); }
-      if (D.unblock) { await q(supa.from('busy_times').delete().eq('id', D.unblock)); go('calls'); }
-      if (D.mark) { await q(supa.from('calls').update({ status: D.mark }).eq('id', D.id)); refreshCounts(); go('calls'); }
-      if (D.cancel) { const c = calls.find((x) => x.id === D.cancel); if (!(await confirmDialog({ title: `Cancel the call with ${c.name}?`, body: `${when(c.start_at)}. They get an email and can pick another time.`, confirm: 'Cancel the call' }))) return; await q(supa.from('calls').update({ status: 'cancelled', cancelled_by: 'coach' }).eq('id', c.id)); toast('Cancelled.'); refreshCounts(); go('calls'); }
+      if (D.dismiss) { await q(supa.from('message_drafts').update({ status: 'dismissed' }).eq('id', D.dismiss)); again(); }
+      if (D.unblock) { await q(supa.from('busy_times').delete().eq('id', D.unblock)); again(); }
+      if (D.mark) { await q(supa.from('calls').update({ status: D.mark }).eq('id', D.id)); refreshCounts(); again(); }
+      if (D.cancel) { const c = calls.find((x) => x.id === D.cancel); if (!(await confirmDialog({ title: `Cancel the call with ${c.name}?`, body: `${when(c.start_at)}. They get an email and can pick another time.`, confirm: 'Cancel the call', cancel: 'Keep it' }))) return; await q(supa.from('calls').update({ status: 'cancelled', cancelled_by: 'coach' }).eq('id', c.id)); toast('Cancelled.'); refreshCounts(); again(); }
     } catch (err) { toast(err.message, 'error'); }
   };
 });

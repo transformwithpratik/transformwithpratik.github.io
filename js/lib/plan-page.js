@@ -85,3 +85,47 @@ export function toStructured(plan, lib) {
   const meals = (plan.food?.meals || []).map((m) => { const o = m.options[0]; return { name: m.name, time: /\d/.test(m.about || '') && !/kcal/.test(m.about) ? m.about : '', calories: o.kcal, protein_g: o.p, notes: m.options[1] ? `Or: ${m.options[1].items.join(', ')}` : '', items: o.items.map((x) => ({ food: x, quantity: '' })) }; });
   return { days, meals };
 }
+
+// ---------- Words that must agree with the numbers
+const eachText = (plan, fn) => {
+  if (plan.food) for (const k of ['heading', 'lead']) if (plan.food[k]) plan.food[k] = fn(plan.food[k]);
+  for (const r of plan.rules || []) r.p = fn(r.p);
+  for (const x of plan.guidance?.points || []) x.p = fn(x.p);
+  for (const b of plan.guidance?.boxes || []) b.items = b.items.map(([t, d]) => [t, fn(d)]);
+};
+export const liftingDays = (plan) => plan.days.filter((d) => d.items.filter((x) => x.sets && x.reps).length >= 3).length;
+// Changes the page text to match the targets and training days. was: the protein target the text was written for.
+export function syncWords(plan, was = {}) {
+  const t = plan.food?.targets; if (!t) return plan;
+  const kcal = plan.targetKcal || Math.round((t.kcal[0] + t.kcal[1]) / 2);
+  if (/\d/.test(plan.food.heading || '') && /calor|kcal/i.test(plan.food.heading)) plan.food.heading = plan.food.heading.replace(/\d[\d,]{2,}(\s*[–-]\s*\d[\d,]{2,})?/, kcal.toLocaleString('en-IN'));
+  if (was.protein && was.protein !== t.protein) eachText(plan, (x) => String(x).replace(new RegExp(`\\b${was.protein} ?g\\b`, 'g'), `${t.protein} g`));
+  plan.stats = (plan.stats || []).map(([b, s]) => (/protein/i.test(s) && /^\d+ ?g$/.test(b) ? [`${t.protein} g`, s] : /lift|train/i.test(s) && /^\d+ days?$/.test(b) ? [`${liftingDays(plan)} days`, s] : [b, s]));
+  return plan;
+}
+
+const CLASH = {
+  meat: [/\b(chicken|mutton|fish|prawns?|egg whites?|eggs?|omelette|meat|keema|tuna|salmon)\b/i, 'eggs or meat'],
+  flesh: [/\b(chicken|mutton|fish|prawns?|meat|keema|tuna|salmon)\b/i, 'meat or fish'],
+  dairy: [/\b(paneer|dahi|curd|milk|ghee|butter|cheese|whey|raita|lassi|buttermilk|chaas|yogurt|honey)\b/i, 'dairy or honey'],
+  root: [/\b(onions?|garlic|potato(es)?|aloo|ginger|carrots?|beetroot|radish|sweet potato)\b/i, 'onion, garlic or root vegetables'],
+};
+const RULES = { vegetarian: ['meat'], eggetarian: ['flesh'], vegan: ['meat', 'dairy'], jain: ['meat', 'root'] };
+const PLANT = /\b(soya?|almond|oat|coconut|vegan|plant|peanut|tofu)\b/i;
+// Foods in the plan that do not fit the client's diet, as sentences for the coach.
+export function dietClashes(plan, diet) {
+  return (RULES[diet] || []).flatMap((k) => (plan.food?.meals || []).flatMap((m) => m.options.filter((o) => (o.items || []).some((x) => CLASH[k][0].test(x) && !(k === 'dairy' && PLANT.test(x)))).map((o) => `${m.name || 'A meal'}: "${o.name || 'option'}" has ${CLASH[k][1]}.`)));
+}
+
+// A clean start for a new client: the sample's training, their own targets, and nothing that belongs to someone else.
+export function starterPlan(sample, { name = '', diet = '', targets } = {}) {
+  const p = structuredClone(sample); const first = name.trim().split(/\s+/)[0] || ''; const was = { protein: p.food.targets.protein };
+  Object.assign(p, { title: `${first ? `${first}'s ` : ''}12-week plan`, headline: 'Your 12-week plan' });
+  p.food.lead = 'Each meal has two options. Pick either one and mix them through the week. Tap a meal to see your day add up.';
+  if (targets?.daily_calories) p.food.targets = { kcal: [Math.round(targets.daily_calories * 0.97), Math.round(targets.daily_calories * 1.03)], protein: targets.protein_g || p.food.targets.protein, carbs: targets.carbs_g || p.food.targets.carbs, fat: targets.fat_g || p.food.targets.fat };
+  p.targetKcal = targets?.daily_calories || Math.round((p.food.targets.kcal[0] + p.food.targets.kcal[1]) / 20) * 10;
+  p.guidance = { nav: 'Food tips', heading: 'Make the food easy', points: p.guidance.points.filter((x) => /^(Cook light|Protein at every meal)$/.test(x.h)) };
+  for (const d of p.days) if (d.checklist) d.checklist.items = d.checklist.items.filter((x) => !/grocer/i.test(x));
+  for (const m of p.food.meals) m.options = m.options.filter((o) => !dietClashes({ food: { meals: [{ name: m.name, options: [o] }] } }, diet).length);
+  return syncWords(p, was);
+}

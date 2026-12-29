@@ -78,7 +78,7 @@ async function manage(k) {
     }); });
     $('[data-cancel]', view)?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
-      if (!(await confirmDialog({ title: 'Cancel this call?', body: `${c.when}. The time opens up for someone else. You can book again whenever you like.`, confirm: 'Cancel the call' }))) return;
+      if (!(await confirmDialog({ title: 'Cancel this call?', body: `${c.when}. The time opens up for someone else. You can book again whenever you like.`, confirm: 'Cancel the call', cancel: 'Keep my call' }))) return;
       busy(btn, async () => { try { const r = await rpc('cancel_call', { p_key: k }); if (r.ok) { c = r.call; draw('Your call is cancelled.'); } else draw(r.error); } catch (err) { draw(err.message); } });
     });
   };
@@ -103,9 +103,12 @@ function startBooking() {
   fill({ age: params.get('age'), height_cm: params.get('height_cm'), weight_kg: params.get('weight_kg'), goal: params.get('goal'), plan_interest: params.get('plan') });
   form.addEventListener('input', () => { try { const d = formToObject(form); delete d.consent; delete d.slot; sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch { /* ignore */ } });
 
-  $('[data-next]').addEventListener('click', () => { if (!state.slot) { showErrors(form, { slot: 'Pick a time to continue.' }); return; } goTo(2); });
-  $('[data-no-slot]').addEventListener('click', () => { state.slot = ''; state.enquiry = true; $$('[name="slot"]', form).forEach((x) => { x.checked = false; }); clearErrors(form); goTo(2); });
-  $$('[data-back]', form).forEach((x) => x.addEventListener('click', () => { clearErrors(form); goTo(1); }));
+  // The phone's Back button goes back one step, not off the page.
+  const forward = () => { goTo(2); history.pushState({ step: 2 }, ''); };
+  window.addEventListener('popstate', () => { if ($('[data-form-view]').hidden) return; clearErrors(form); goTo(1); });
+  $('[data-next]').addEventListener('click', () => { if (!state.slot) { showErrors(form, { slot: 'Pick a time to continue.' }); return; } forward(); });
+  $('[data-no-slot]').addEventListener('click', () => { state.slot = ''; state.enquiry = true; $$('[name="slot"]', form).forEach((x) => { x.checked = false; }); clearErrors(form); forward(); });
+  $$('[data-back]', form).forEach((x) => x.addEventListener('click', () => { if (history.state?.step === 2) history.back(); else { clearErrors(form); goTo(1); } }));
   form.addEventListener('submit', onSubmit);
 }
 
@@ -207,5 +210,7 @@ function success(d, res) {
     <div class="cluster" style="margin-top:28px">${c ? html`<a class="btn btn-primary" href="${cal}" target="_blank" rel="noopener">Add to my calendar</a>` : ''}${link ? html`<a class="btn ${c ? 'btn-ghost' : 'btn-primary'}" href="${link}" target="_blank" rel="noopener">Message me on WhatsApp</a>` : ''}
       <a class="btn btn-ghost" href="/calculator">Try the calorie calculator</a>${res.key ? html`<a class="btn btn-quiet" href="/book/?call=${res.key}">Move or cancel</a>` : ''}</div>`);
   $('[data-form-view]').hidden = true; view.hidden = false; view.focus();
+  // After a reload they still see their call instead of an empty form.
+  if (res.key) history.replaceState(null, '', `/book/?call=${res.key}`);
   window.scrollTo({ top: 0 });
 }

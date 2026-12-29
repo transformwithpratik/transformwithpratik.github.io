@@ -87,3 +87,13 @@ test('moving average smooths daily weights', () => {
   const pts = [{ date: '2026-11-01', value: 80 }, { date: '2026-11-02', value: 81 }, { date: '2026-11-03', value: 79 }];
   assert.deepEqual(movingAverage(pts).map((p) => p.value), [80, 80.5, 80]);
 });
+
+test('no fat-loss target for people who are underweight or under 18', () => {
+  const body = { sex: 'female', heightCm: 165, activity: 'light', goal: 'lose' };
+  const thin = calorieTargets({ ...body, age: 25, weightKg: 45 });
+  assert.equal(thin.held, 'underweight'); assert.ok(Math.abs(thin.target - thin.tdee) <= 5); assert.ok(Math.abs(thin.weeklyKg) < 0.02);
+  assert.equal(calorieTargets({ ...body, age: 17, weightKg: 70 }).held, 'young');
+  const usual = calorieTargets({ ...body, age: 25, weightKg: 72 });
+  assert.equal(usual.held, null); assert.ok(usual.target < usual.tdee);
+  assert.equal(calorieTargets({ ...body, goal: 'gain', age: 25, weightKg: 45 }).held, null);
+});

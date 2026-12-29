@@ -1,7 +1,7 @@
 // Client portal shell: sidebar on desktop, tab bar on mobile, notifications, sign-out.
 import { supa } from './supabase.js';
 import { requireUser, signOut, isStaff } from './auth.js';
-import { $, $$, html, raw, setHTML, timeAgo, safeUrl } from './util.js';
+import { $, $$, html, raw, setHTML, timeAgo, safeUrl, confirmDialog } from './util.js';
 import { icon } from './icons.js';
 
 const NAV = [
@@ -142,8 +142,11 @@ export function openModal({ title, body, submit = 'Save', wide = false, onSubmit
   (document.querySelector('.app') || document.body).appendChild(d);
   const form = d.querySelector('form');
   const close = () => { d.close(); d.remove(); };
-  d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-  d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  // Escape and the X ask first when something was typed. Cancel means cancel.
+  let typed = false; form.addEventListener('input', () => { typed = true; });
+  const leave = async () => { if (!typed || await confirmDialog({ title: 'Discard what you typed?', confirm: 'Discard', cancel: 'Keep editing' })) close(); };
+  d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => (b.classList.contains('icon-btn') ? leave() : close())));
+  d.addEventListener('cancel', (e) => { if (e.target !== d) return; e.preventDefault(); leave(); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!onSubmit) { close(); return; }

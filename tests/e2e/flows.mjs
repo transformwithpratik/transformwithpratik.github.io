@@ -271,6 +271,106 @@ export default async function flows(t) {
     expect(/health question/.test(await ap.textContent('.chat-log')), where, 'coach does not see the flagged question'); await a.close();
   });
 
+  // Everything the two test agents reported, so it cannot come back.
+  await suite('flow: reported problems, client side', async () => {
+    const { ctx, page } = await page390(); const where = 'reported'; const n = page.__issues.length;
+    await page.goto(`${BASE}/book/`); await settle(page);
+    await page.click('.slots .choice'); await page.click('[data-next]'); await page.fill('#l-name', 'Back Tester'); await page.goBack(); await page.waitForTimeout(300);
+    expect(new URL(page.url()).pathname === '/book/' && await page.isVisible('[data-slots]') && await page.$eval('[name=slot]:checked', () => true).catch(() => false), where, 'Back left the booking page or lost the time');
+    await page.click('[data-next]'); expect((await page.inputValue('#l-name')) === 'Back Tester', where, 'typed name lost after Back');
+    await page.goto(`${BASE}/calculator/`); await settle(page);
+    const fill = async (o) => { for (const [k, v] of Object.entries(o)) await page.fill(`#calcForm input[name=${k}]`, v); };
+    await page.check('#calcForm input[name=sex][value=female]', { force: true }); await fill({ age: '17', height: '165', weight: '45' }); await page.selectOption('#c-activity', 'sedentary'); await page.check('#calcForm input[name=goal][value=lose]', { force: true });
+    await page.click('#calcForm [type=submit]'); let res = await page.textContent('[data-result]');
+    expect(/below the healthy range/.test(res) && /stay at your weight/.test(res) && !/down/.test(res), where, `underweight fat loss: ${res.slice(0, 200)}`);
+    await fill({ age: '17', weight: '70' }); res = await page.textContent('[data-result]'); expect(/Under 18/.test(res), where, 'no note for under 18');
+    await fill({ age: '29' }); res = await page.textContent('[data-result]'); expect(/Daily target to lose fat/.test(res) && /1,4\d0/.test(res), where, `normal result wrong: ${res.slice(0, 120)}`);
+    await fill({ age: '9' }); expect(!(await page.$('[data-result] .big-num')), where, 'old result stays after an impossible age');
+    await fill({ age: '29' }); await page.click('[data-tabs] [data-tab=bmi]'); expect((await page.inputValue('#bmiForm input[name=weight]')) === '70', where, 'weight not carried to the BMI tab');
+    await page.goto(`${BASE}/nutrition/`); await settle(page); await page.selectOption('[data-diet]', 'eggetarian');
+    const egg = Number((await page.textContent('[data-count]')).match(/\d+/)[0]); await page.selectOption('[data-diet]', 'vegetarian'); const veg = Number((await page.textContent('[data-count]')).match(/\d+/)[0]);
+    expect(egg >= veg && veg > 5, where, `eggetarian shows ${egg}, vegetarian ${veg}`);
+    issuesSince(page, n, where);
+    await t.login(page, CLIENT); const m = page.__issues.length;
+    await page.goto(`${BASE}/portal/logs/#workouts`); await settle(page); await page.click('[data-from-plan]'); await page.waitForSelector('[data-ps-row]');
+    expect(await page.$eval('dialog .modal-body', (b) => b.scrollWidth <= b.clientWidth + 1), where, 'plan session form is wider than the phone');
+    await page.uncheck('[data-ps-row]:nth-of-type(2) [name=did]').catch(() => {}); const total = (await page.$$('[data-ps-row]')).length; const before = count('workout_logs'); await page.click('dialog [data-submit]'); await page.waitForTimeout(500);
+    expect(count('workout_logs') - before === total - 1, where, `unticked exercise was logged: ${count('workout_logs') - before} of ${total}`);
+    await page.goto(`${BASE}/portal/logs/#food`); await settle(page);
+    db.table('food_logs').push({ id: 'cp1', client_id: CLIENT.id, log_date: new Date(Date.now() - 864e5).toISOString().slice(0, 10), meal: 'snack', food_name: 'Roasted chana', calories: 120, created_at: new Date().toISOString() });
+    await page.click('[data-copy-day]'); await page.waitForTimeout(400); if (await page.isVisible('dialog .btn-primary').catch(() => false)) await page.click('dialog .btn-primary'); await page.waitForTimeout(500);
+    const k = count('food_logs', (r) => r.client_id === CLIENT.id && r.food_name === 'Roasted chana'); await page.click('[data-copy-day]'); await page.waitForTimeout(400);
+    expect(await page.isVisible('dialog'), where, 'copying yesterday twice does not ask'); await page.click('dialog [value=cancel]'); await page.waitForTimeout(200); expect(count('food_logs', (r) => r.client_id === CLIENT.id && r.food_name === 'Roasted chana') === k, where, 'copied twice');
+    expect(await page.isDisabled('[data-day="1"]'), where, 'next day not greyed out on today');
+    // A tall pop-up must cover what scrolls under its title.
+    await page.click('[data-add-food]'); expect(!/rgba\(0, 0, 0, 0\)/.test(await page.$eval('dialog .modal-head', (h) => getComputedStyle(h).backgroundColor)), where, 'pop-up title is see-through');
+    await page.fill('#f-name', 'Half typed'); await page.keyboard.press('Escape'); await page.waitForTimeout(200); expect((await page.$$('dialog[open]')).length === 2, where, 'Escape threw away typed text'); await page.click('dialog:last-of-type [value=ok]'); await page.waitForTimeout(200);
+    await page.goto(`${BASE}/portal/plan/`); await settle(page);
+    expect(/Sets/.test(await page.$eval('.ex-table td[data-l]', (c) => getComputedStyle(c, '::before').content)), where, 'plan table has no labels on a phone');
+    await page.goto(`${BASE}/portal/profile/`); await settle(page); await page.fill('#pf-phone', '12'); await page.click('#pf [type=submit]'); await page.waitForTimeout(300);
+    expect(db.table('profiles').find((p) => p.id === CLIENT.id).phone !== '12', where, 'phone number "12" saved');
+    issuesSince(page, m, where);
+    await page.click('[data-content] [data-signout]'); await page.waitForTimeout(700); expect(/\/portal\/login/.test(page.url()), where, `Sign out in Profile did nothing: ${page.url()}`);
+    await ctx.close();
+    const small = await newContext(320); const sp = await small.newPage(); watch(sp); await t.login(sp, CLIENT);
+    for (const p of ['/portal/logs/#food', '/portal/logs/#workouts', '/portal/plan/', '/portal/ask/', '/portal/dashboard/', '/portal/profile/']) { await sp.goto(BASE + p); await sp.reload(); await settle(sp); await checkLayout(sp, `[320] ${p}`); }
+    await small.close();
+    const sa = await newContext(320); const ap = await sa.newPage(); watch(ap); await t.login(ap, ADMIN);
+    for (const v of ['leads', 'clients', 'calls', 'drafts', 'automation', 'today', `plan-page/${CLIENT.id}`, `client/${CLIENT.id}/plan`, 'settings', 'reviews', 'checkins']) { await ap.goto(`${BASE}/admin/#${v}`); await settle(ap); await checkLayout(ap, `[320] admin #${v}`); }
+    await sa.close();
+  });
+
+  await suite('flow: reported problems, dashboard', async () => {
+    const { ctx, page } = await page390(); const where = 'reported admin';
+    await t.login(page, ADMIN); const n = page.__issues.length; const go = async (h) => { await page.goto(`${BASE}/admin/#${h}`); await settle(page); };
+    // Published words must match the targets.
+    await go(`plan-page/${CLIENT.id}`);
+    expect((await page.$$('[data-clash] li')).length === 0, where, 'starter plan does not fit the client\'s diet');
+    expect(!/egg/i.test(await page.$eval('[data-w=guide]', (x) => x.value)), where, 'egg advice left in a vegetarian starter');
+    await page.fill('#pe-t-kcal', '1700'); await page.fill('#pe-t-protein', '110');
+    await page.click('[data-preview]'); const problem = await page.textContent('[data-err]');
+    if (/meal/i.test(problem)) { for (const k of [...Array((await page.$$('[data-meal]')).length).keys()]) { const box = `[data-meal="${k}"] [data-opt="0"]`; if (!(await page.inputValue(`${box} [data-o=items]`))) { await page.fill(`${box} [data-o=items]`, '2 moong chilla\n1 katori dahi'); await page.fill(`${box} [data-o=p]`, '25'); await page.fill(`${box} [data-o=c]`, '45'); await page.fill(`${box} [data-o=f]`, '12'); } } await page.click('[data-preview]'); }
+    await page.waitForSelector('.plan-preview iframe'); const fr = await (await page.$('.plan-preview iframe')).contentFrame(); await fr.waitForSelector('.cards canvas'); const text = await fr.evaluate(() => document.body.innerText);
+    expect(/1,700/.test(text) && /110 g/.test(text) && !/160 g|2,150|2,200/.test(text), where, `page text does not match the targets: ${text.match(/.{20}(160 g|2,150|2,200).{20}/)?.[0]}`);
+    expect(/weekly reset/i.test(await fr.evaluate(() => JSON.stringify(PLAN.days))), where, 'weekly checklist lost in the editor');
+    await page.click('.plan-preview [data-close]');
+    // Leaving with unsaved work asks first.
+    await page.click('[data-menu]'); expect(await page.evaluate(() => !!document.activeElement.closest('.more-sheet')), where, 'menu does not take focus'); await page.keyboard.press('Escape'); expect(!(await page.$('.more-sheet')), where, 'Escape does not close the menu');
+    await page.evaluate(() => { location.hash = '#leads'; }); await page.waitForTimeout(300); expect(await page.isVisible('dialog'), where, 'left the editor without asking'); await page.click('dialog [value=cancel]'); await page.waitForTimeout(200);
+    expect(/plan-page/.test(page.url()) && (await page.inputValue('#pe-t-kcal')) === '1700', where, 'staying lost the edits');
+    await page.fill('[data-day="1"] [data-x=sets]', '-5'); await page.click('[data-act="0"]'); await page.waitForTimeout(200); expect(/1 to 10 sets/.test(await page.textContent('[data-err]')), where, '-5 sets accepted');
+    await page.fill('[data-day="1"] [data-x=sets]', '3'); await page.click('[data-act="0"]'); await page.click('dialog .btn-primary'); await page.waitForTimeout(800);
+    const live = () => db.table('plans').find((p) => p.client_id === CLIENT.id && p.is_active);
+    expect(live().daily_calories === 1700 && db.table('nutrition_plans').find((p) => p.client_id === CLIENT.id && p.is_active).notes == null, where, 'publish left old numbers or notes behind');
+    // A hidden page can be edited without touching the live plan.
+    const pg = db.table('plan_pages').find((x) => x.client_id === CLIENT.id && x.is_active && x.plan); pg.is_active = false;
+    await go(`plan-page/${CLIENT.id}/${pg.id}`); await page.fill('#pe-t-kcal', '2500'); await page.click('[data-act="0"]'); await page.waitForTimeout(700);
+    expect(live().daily_calories === 1700 && pg.plan.targetKcal === 2500 && !pg.is_active, where, 'editing a hidden page changed the live plan');
+    // Plan builder on a phone: readable boxes, and one save keeps the other edits.
+    await go(`client/${CLIENT.id}/plan`);
+    const widths = await page.$$eval('.builder-row [data-x]', (x) => x.map((i) => i.getBoundingClientRect().width)); expect(Math.min(...widths) > 60, where, `builder boxes only ${Math.min(...widths)}px wide`);
+    await page.fill('#w-notes', 'Unsaved training note'); await page.fill('#pt-protein_g', '125'); await page.click('[data-targets] [type=submit]'); await page.waitForTimeout(500);
+    expect(live().protein_g === 125 && (await page.inputValue('#w-notes')) === 'Unsaved training note', where, 'saving targets wiped the training notes');
+    const rows = await page.$$('[data-day="0"] [data-exrow]'); await page.fill('[data-day="0"] [data-exrow] [data-x=name]', ''); await page.click('[data-rm-ex="0:0"]');
+    expect((await page.$$('[data-day="0"] [data-exrow]')).length === rows.length - 1, where, 'removing a blank exercise removed two');
+    await page.click('[data-wform] [type=submit]'); await page.waitForTimeout(400);
+    // Settings: listeners do not pile up, and bad numbers are refused.
+    const plans = () => db.table('site_settings').find((x) => x.key === 'plans').value.length; const had = plans();
+    await go('settings'); await go('emails'); await go('settings'); await page.click('[data-rm-plan="0"]'); expect((await page.$$('[data-plan]')).length === had - 1, where, 'one Remove deleted more than one plan');
+    await page.fill('#s-wa', 'hello'); await page.click('form[data-key=contact] [type=submit]'); await page.waitForTimeout(300); expect(db.table('site_settings').find((x) => x.key === 'contact').value.whatsapp !== 'hello', where, 'WhatsApp "hello" saved');
+    await page.evaluate(() => document.querySelectorAll('[data-unsaved]').forEach((f) => delete f.dataset.unsaved));
+    // Calls: typed hours survive another button, and calls must fit.
+    await go('calls'); await page.fill('[data-w="0"] [data-b]', '07:15'); await page.click('[data-hours] [type=submit]'); expect(/does not fit/.test(await page.textContent('[data-hours-error]')), where, 'a row too short for a call was saved');
+    await page.fill('[data-w="0"] [data-b]', '09:00'); await page.fill('#bl-day', '2027-03-01'); await page.click('[data-block] button'); await page.waitForTimeout(600);
+    expect((await page.inputValue('[data-w="0"] [data-b]')) === '09:00' && db.table('busy_times').some((x) => /^2027-0[23]/.test(x.start_at)), where, 'blocking a day lost the typed hours');
+    db.table('busy_times').length = 0; await page.evaluate(() => document.querySelectorAll('[data-unsaved]').forEach((f) => delete f.dataset.unsaved));
+    // Double tap on Add note.
+    await go('lead/ld2'); await page.fill('[data-note] [name=note]', 'Called twice'); await page.evaluate(() => { const f = document.querySelector('[data-note]'); f.requestSubmit(); f.requestSubmit(); }); await page.waitForTimeout(500);
+    expect(count('lead_events', (x) => x.note === 'Called twice') === 1, where, 'double tap saved the note twice');
+    await go('clients'); await page.fill('[data-q]', 'pending'); await page.waitForTimeout(300); expect(/Pending Fixture/.test(await page.textContent('[data-list]')), where, 'search does not look at every client');
+    issuesSince(page, n, where); await ctx.close();
+  });
+
   await suite('flow: review form', async () => {
     const { ctx, page } = await page390();
     const where = 'review';

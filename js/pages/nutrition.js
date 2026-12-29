@@ -16,6 +16,8 @@ $('[data-q]').value = state.q;
 $('[data-diet]').value = state.diet;
 $('[data-sort]').value = state.sort;
 
+// Someone who eats eggs can also eat every vegetarian recipe.
+const FITS = { eggetarian: ['eggetarian', 'vegetarian', 'vegan'], vegetarian: ['vegetarian', 'vegan'] };
 function syncUrl() {
   const u = new URL(location.href);
   for (const k of ['q', 'cat', 'diet', 'sort']) { if (state[k]) u.searchParams.set(k, state[k]); else u.searchParams.delete(k); }
@@ -27,7 +29,7 @@ function render() {
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   let list = recipes.filter((r) => {
     if (state.cat && !r.categories.includes(state.cat)) return false;
-    if (state.diet && !r.diet_tags.includes(state.diet)) return false;
+    if (state.diet && !(FITS[state.diet] || [state.diet]).some((d) => r.diet_tags.includes(d))) return false;
     if (state.favs && !favIds.has(r.id)) return false;
     if (!words.length) return true;
     const hay = `${r.title} ${r.summary} ${(r.ingredients || []).map((i) => i.item).join(' ')}`.toLowerCase();
