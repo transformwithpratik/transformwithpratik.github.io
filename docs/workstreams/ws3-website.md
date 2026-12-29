@@ -65,3 +65,4 @@ rename to Transform with Pratik. Go-live steps are at the top of SETUP-V3.md.
 - 2026-10-20 — workstream created; initial audit recorded.
 - 2026-11-01 — platform upgrade: Supabase security hotfix and new schema applied live; site rebuilt; browser tests added; see SETUP-V3.md.
 - 2026-12-29 — review and transformation form, science page, YouTube updates, motion and mobile fixes built on PR #1; brand name decided; waiting for Pratik's OK to go live.
+- 2026-12-29 — correction from Pratik: black and yellow theme only. Whole site, portal, dashboard, emails, icons and share image recoloured on PR #1; browser tests now fail on hard-to-read text.

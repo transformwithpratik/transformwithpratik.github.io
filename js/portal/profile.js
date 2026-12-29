@@ -14,7 +14,7 @@ async function render({ user, profile: p, content }) {
   const google = (user.app_metadata?.providers || []).includes('google');
 
   setHTML(content, html`
-    <div class="page-intro"><div><h2>Profile</h2><p>${user.email}</p></div><span class="tag tag-lime">${label('status', p.status)}</span></div>
+    <div class="page-intro"><div><h2>Profile</h2><p>${user.email}</p></div><span class="tag tag-yellow">${label('status', p.status)}</span></div>
     <div class="panel-grid">
       <section class="panel"><div class="panel-head"><h3>Your details</h3></div>
         <form class="form" id="pf" novalidate>

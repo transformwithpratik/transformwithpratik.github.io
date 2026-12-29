@@ -62,7 +62,7 @@ export function photoPicker(root, { label, name }) {
       c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
       c.imageSmoothingEnabled = false;
       c.drawImage(tiny, 0, 0, 4, 4, cx - r, cy - r, r * 2, r * 2);
-      c.fillStyle = 'rgba(23,26,24,.55)'; c.fillRect(cx - r, cy - r, r * 2, r * 2);
+      c.fillStyle = 'rgba(10,10,10,.6)'; c.fillRect(cx - r, cy - r, r * 2, r * 2);
       c.restore();
     }
     $('[data-undo]', root).hidden = !covers.length;

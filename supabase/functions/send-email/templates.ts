@@ -17,18 +17,18 @@ const fmtDate = (v: unknown) => (v ? new Date(String(v)).toLocaleDateString('en-
 
 function layout(site: string, title: string, body: string, cta?: { href: string; label: string }) {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
-<body style="margin:0;padding:0;background:#ECECE4;font-family:Arial,Helvetica,sans-serif;color:#171A18">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ECECE4;padding:24px 12px"><tr><td align="center">
+<body style="margin:0;padding:0;background:#0A0A0A;font-family:Arial,Helvetica,sans-serif;color:#0A0A0A">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0A0A0A;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:14px;overflow:hidden">
-<tr><td style="background:#171A18;padding:18px 24px"><span style="font-size:18px;font-weight:800;color:#F5F5F0">Transform with <span style="color:#B8F36B">Pratik</span></span></td></tr>
-<tr><td style="padding:28px 24px 8px"><h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:#171A18">${esc(title)}</h1>${body}</td></tr>
-${cta ? `<tr><td style="padding:8px 24px 28px"><a href="${esc(cta.href)}" style="display:inline-block;background:#B8F36B;color:#171A18;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:10px">${esc(cta.label)}</a></td></tr>` : '<tr><td style="padding:0 24px 20px"></td></tr>'}
-<tr><td style="padding:16px 24px;border-top:1px solid #E2E3D9;font-size:12px;color:#5E645C">Transform with Pratik · <a href="${esc(site)}" style="color:#55622B">${esc(site.replace(/^https?:\/\//, ''))}</a><br>You get this email because of your account or enquiry. Clients can turn off notification emails in their portal profile.</td></tr>
+<tr><td style="background:#0A0A0A;padding:18px 24px"><span style="font-size:18px;font-weight:800;color:#FFFFFF">Transform with <span style="color:#FFD400">Pratik</span></span></td></tr>
+<tr><td style="padding:28px 24px 8px"><h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:#0A0A0A">${esc(title)}</h1>${body}</td></tr>
+${cta ? `<tr><td style="padding:8px 24px 28px"><a href="${esc(cta.href)}" style="display:inline-block;background:#FFD400;color:#0A0A0A;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:10px">${esc(cta.label)}</a></td></tr>` : '<tr><td style="padding:0 24px 20px"></td></tr>'}
+<tr><td style="padding:16px 24px;border-top:1px solid #DDDDDD;font-size:12px;color:#555555">Transform with Pratik · <a href="${esc(site)}" style="color:#0A0A0A">${esc(site.replace(/^https?:\/\//, ''))}</a><br>You get this email because of your account or enquiry. Clients can turn off notification emails in their portal profile.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 const p = (s: string) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6">${s}</p>`;
 function rows(pairs: [string, unknown][]) {
-  const r = pairs.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `<tr><td style="padding:6px 10px 6px 0;color:#5E645C;font-size:13px;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;font-size:14px;white-space:pre-wrap">${v && typeof v === 'object' && '__html' in (v as object) ? (v as { __html: string }).__html : esc(v)}</td></tr>`).join('');
+  const r = pairs.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `<tr><td style="padding:6px 10px 6px 0;color:#555555;font-size:13px;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;font-size:14px;white-space:pre-wrap">${v && typeof v === 'object' && '__html' in (v as object) ? (v as { __html: string }).__html : esc(v)}</td></tr>`).join('');
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 16px;border-collapse:collapse">${r}</table>`;
 }
 function wa(num: unknown, text: string) {
@@ -59,7 +59,7 @@ export function render(template: string, d: Data, site: string): { html: string;
       title = `Thanks, ${firstRaw(d.name)}. I have your details.`;
       body = p('I read every enquiry myself and will reply within 24 hours on WhatsApp or email to set up a short consult call.')
         + p('On the call we will talk about your goal, your weekly schedule, the food you like and anything that has got in the way before. There is no pressure to sign up.')
-        + p(`While you wait, you can work out your starting numbers with the <a href="${site}/calculator" style="color:#55622B">calorie calculator</a> or try a few <a href="${site}/nutrition" style="color:#55622B">high-protein recipes</a>.`)
+        + p(`While you wait, you can work out your starting numbers with the <a href="${site}/calculator" style="color:#0A0A0A">calorie calculator</a> or try a few <a href="${site}/nutrition" style="color:#0A0A0A">high-protein recipes</a>.`)
         + p('Talk soon,<br>Pratik');
       break;
     case 'coach_new_registration':
@@ -91,7 +91,7 @@ export function render(template: string, d: Data, site: string): { html: string;
       break;
     case 'client_coach_feedback':
       title = `New feedback on your check-in, ${firstRaw(d.name)}`;
-      body = `<div style="margin:0 0 16px;padding:14px 16px;background:#F5F5F0;border-left:4px solid #B8F36B;border-radius:6px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(d.body)}</div>`;
+      body = `<div style="margin:0 0 16px;padding:14px 16px;background:#FFF8D1;border-left:4px solid #FFD400;border-radius:6px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(d.body)}</div>`;
       cta = { href: `${portal}checkins/`, label: 'Read in the portal' };
       break;
     case 'client_plan_updated':
@@ -132,7 +132,7 @@ export function render(template: string, d: Data, site: string): { html: string;
     case 'coach_new_review':
       title = d.name ? `New review from ${str(d.name)}` : 'New anonymous review';
       body = p(`${'★'.repeat(Number(d.rating) || 0)}${'☆'.repeat(5 - (Number(d.rating) || 0))}`)
-        + `<div style="margin:0 0 16px;padding:14px 16px;background:#F5F5F0;border-left:4px solid #B8F36B;border-radius:6px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(d.feedback)}</div>`
+        + `<div style="margin:0 0 16px;padding:14px 16px;background:#FFF8D1;border-left:4px solid #FFD400;border-radius:6px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(d.feedback)}</div>`
         + p(d.consent_public ? 'They agreed to have it published. It goes live only after you check it.' : 'They asked to keep it private.');
       cta = { href: `${admin}#reviews`, label: d.consent_public ? 'Check and publish' : 'Open reviews' };
       break;

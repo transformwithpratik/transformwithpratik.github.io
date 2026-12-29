@@ -98,7 +98,7 @@ route('client', async (view, id, tab = 'overview') => {
     <p class="small"><a href="#clients">Clients</a></p>
     <div class="page-intro">
       <div><h2>${c.full_name || c.email}</h2><p>${c.email}${c.phone ? ` · ${c.phone}` : ''}${c.plan_name ? ` · ${c.plan_name}` : ''}</p></div>
-      <div class="cluster">${statusTag(c.status, label('status', c.status))}${c.role !== 'client' ? html`<span class="tag tag-olive">${c.role}</span>` : ''}
+      <div class="cluster">${statusTag(c.status, label('status', c.status))}${c.role !== 'client' ? html`<span class="tag tag-soft">${c.role}</span>` : ''}
         ${wa ? html`<a class="btn btn-ghost btn-sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${ask ? html`<a class="btn btn-ghost btn-sm" href="${ask}" target="_blank" rel="noopener">Ask for a review</a>` : ''}
         ${actions.map(([s, l, cls]) => html`<button class="btn ${cls} btn-sm" type="button" data-set-status="${s}">${l}</button>`)}</div>
     </div>
@@ -185,9 +185,10 @@ async function exportClient(c) {
 function printReport(c, w) {
   const win = window.open('', '_blank');
   if (!win) { toast('Allow pop-ups to open the report.', 'error'); return; }
+  const safe = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const first = w[0]; const last = w.at(-1);
-  win.document.write(`<!doctype html><title>${c.full_name} progress report</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;color:#171A18}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}</style>
-    <h1>${String(c.full_name || '').replace(/</g, '&lt;')}: progress report</h1><p>${new Date().toLocaleDateString('en-IN')} · ${c.plan_name || ''}</p>
+  win.document.write(`<!doctype html><title>${safe(c.full_name)} progress report</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;color:#0A0A0A}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}</style>
+    <h1>${safe(c.full_name)}: progress report</h1><p>${new Date().toLocaleDateString('en-IN')} · ${safe(c.plan_name)}</p>
     <p>Weight: ${first ? `${first.weight_kg} kg on ${first.record_date}` : '-'} to ${last ? `${last.weight_kg} kg on ${last.record_date}` : '-'}${c.target_weight ? `, target ${c.target_weight} kg` : ''}</p>
     <table><tr><th>Date</th><th>Weight (kg)</th><th>Waist (cm)</th></tr>${w.slice(-20).map((x) => `<tr><td>${x.record_date}</td><td>${x.weight_kg ?? ''}</td><td>${x.waist_cm ?? ''}</td></tr>`).join('')}</table>
     <script>window.print()<\/script>`);
@@ -233,7 +234,7 @@ async function progress(el, c) {
   setHTML(el, html`
     <section class="panel"><div class="panel-head"><h3>Measurements</h3></div>
       ${recs.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Date</th>${M.map(([, l]) => html`<th class="num">${l}</th>`)}<th>Source</th></tr></thead>
-      <tbody>${recs.map((r) => html`<tr><td>${fmtDate(r.record_date)}</td>${M.map(([k]) => html`<td class="num">${r[k] != null ? fmtNum(r[k], 1) : '-'}</td>`)}<td>${r.source}</td></tr>`)}</tbody></table></div>` : html`<p class="muted small">No measurements yet.</p>`}
+      <tbody>${recs.map((r) => html`<tr><td class="nowrap">${fmtDate(r.record_date)}</td>${M.map(([k]) => html`<td class="num">${r[k] != null ? fmtNum(r[k], 1) : '-'}</td>`)}<td>${r.source}</td></tr>`)}</tbody></table></div>` : html`<p class="muted small">No measurements yet.</p>`}
     </section>
     <section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Progress photos</h3><span class="small muted">Private. Links expire after an hour.</span></div>
       ${photos.length ? html`<div class="photo-grid">${photos.map((p) => html`<figure class="photo">${urls[p.path] ? html`<a href="${urls[p.path]}" target="_blank" rel="noopener"><img src="${urls[p.path]}" alt="${p.pose}, ${fmtDate(p.taken_on)}" loading="lazy"></a>` : ''}<figcaption><span>${p.pose}</span><span>${fmtDate(p.taken_on, { day: 'numeric', month: 'short' })}</span></figcaption></figure>`)}</div>` : html`<p class="muted small">No photos uploaded.</p>`}
@@ -299,7 +300,7 @@ export async function paymentsTab(el, c, isAdmin) {
   const total = rows.reduce((s, r) => s + Number(r.amount), 0);
   setHTML(el, html`<section class="panel"><div class="panel-head"><h3>Payments</h3>${isAdmin ? html`<button class="btn btn-primary btn-sm" type="button" data-add>Record payment</button>` : ''}</div>
     ${rows.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Paid on</th><th class="num">Amount</th><th>Plan</th><th>Covers</th><th>Method</th><th>Reference</th>${isAdmin ? html`<th></th>` : ''}</tr></thead>
-      <tbody>${rows.map((r) => html`<tr><td>${fmtDate(r.paid_on)}</td><td class="num">${fmtMoney(r.amount, r.currency)}</td><td>${r.plan_name || '-'}</td><td>${r.period_start ? `${fmtDate(r.period_start, { day: 'numeric', month: 'short' })} to ${fmtDate(r.period_end)}` : '-'}</td><td>${r.method || '-'}</td><td>${r.reference || ''}</td>${isAdmin ? html`<td><button class="btn btn-quiet btn-sm" type="button" data-edit="${r.id}">Edit</button></td>` : ''}</tr>`)}</tbody></table></div>
+      <tbody>${rows.map((r) => html`<tr><td class="nowrap">${fmtDate(r.paid_on)}</td><td class="num">${fmtMoney(r.amount, r.currency)}</td><td>${r.plan_name || '-'}</td><td>${r.period_start ? `${fmtDate(r.period_start, { day: 'numeric', month: 'short' })} to ${fmtDate(r.period_end)}` : '-'}</td><td>${r.method || '-'}</td><td>${r.reference || ''}</td>${isAdmin ? html`<td><button class="btn btn-quiet btn-sm" type="button" data-edit="${r.id}">Edit</button></td>` : ''}</tr>`)}</tbody></table></div>
       <p class="small muted" style="margin-top:8px">Total ${fmtMoney(total)}. The latest "covers until" date becomes the client's plan end date, which drives renewal reminders.</p>`
     : html`<p class="muted small">No payments recorded. Payments are taken outside the site (UPI, bank transfer); record them here to track renewals.</p>`}</section>`);
   const modal = async (r = {}) => {

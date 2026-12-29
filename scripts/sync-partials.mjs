@@ -51,7 +51,7 @@ function headBlock(html, rel) {
   const lines = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-    '<meta name="theme-color" content="#171A18">',
+    '<meta name="theme-color" content="#0A0A0A">',
   ];
   if (isApp || isStub || isNoindex || url === '/404') lines.push('<meta name="robots" content="noindex">');
   if (!isApp && !isStub && !isNoindex && url !== '/404') {

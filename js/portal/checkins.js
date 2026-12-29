@@ -37,7 +37,7 @@ async function render({ user, profile, content }) {
 
   setHTML(content, html`
     <div class="page-intro"><div><h2>Weekly check-in</h2><p>Week of ${fmtDate(week)}. Due every ${weekdayName(profile.checkin_day ?? 0)}. Takes about 5 minutes.</p></div>
-      ${current ? html`<span class="tag ${current.status === 'reviewed' ? 'tag-lime' : 'tag-warn'}">${current.status === 'reviewed' ? 'Reviewed' : 'Submitted, pending review'}</span>` : ''}</div>
+      ${current ? html`<span class="tag ${current.status === 'reviewed' ? 'tag-yellow' : 'tag-warn'}">${current.status === 'reviewed' ? 'Reviewed' : 'Submitted, pending review'}</span>` : ''}</div>
     <div class="panel-grid">
       <section class="panel">
         ${editable ? html`
@@ -141,7 +141,7 @@ function checkinSummary(c) {
 function feedbackList(items, checkins) {
   if (!items.length) return html`<p class="muted small">${checkins.length ? 'No feedback yet. Your coach replies after reviewing your check-in.' : ''}</p>`;
   return html`<div class="rows">${items.map((f) => html`<div class="row" style="align-items:flex-start;flex-direction:column;gap:6px">
-    <span class="small muted">${fmtDateTime(f.created_at)}${f.checkin_id && checkins.length ? ` · on week of ${fmtDate(checkins.find((c) => c.id === f.checkin_id)?.week_of)}` : ''}${!f.read_at ? raw(' <span class="tag tag-lime">New</span>') : ''}</span>
+    <span class="small muted">${fmtDateTime(f.created_at)}${f.checkin_id && checkins.length ? ` · on week of ${fmtDate(checkins.find((c) => c.id === f.checkin_id)?.week_of)}` : ''}${!f.read_at ? raw(' <span class="tag tag-yellow">New</span>') : ''}</span>
     <div class="pre-wrap">${f.body}</div></div>`)}</div>`;
 }
 void signedUrls;

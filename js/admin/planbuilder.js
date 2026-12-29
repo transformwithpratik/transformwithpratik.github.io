@@ -35,7 +35,7 @@ export async function renderPlanTab(el, c) {
         </div>
         <p class="small muted" data-macro-check></p>
         <div class="field"><label for="pt-notes">Note to client (shown with their targets)</label><textarea class="input" id="pt-notes" name="coach_notes" maxlength="2000">${t.coach_notes || ''}</textarea></div>
-        <details><summary class="small" style="cursor:pointer;color:var(--lime)">Free-text plan sections (from the original portal)</summary>
+        <details><summary class="small" style="cursor:pointer;color:var(--accent)">Free-text plan sections (from the original portal)</summary>
           <div class="field" style="margin-top:10px"><label for="pt-ws">Workout split</label><textarea class="input" id="pt-ws" name="workout_split">${t.workout_split || ''}</textarea></div>
           <div class="field"><label for="pt-do">Diet overview</label><textarea class="input" id="pt-do" name="diet_overview">${t.diet_overview || ''}</textarea></div>
           <div class="field"><label for="pt-sup">Supplements</label><textarea class="input" id="pt-sup" name="supplements">${t.supplements || ''}</textarea></div>

@@ -49,7 +49,7 @@ export function reviewCard(r) {
 export function planCards(plans) {
   if (!plans?.length) return html`<div class="empty"><h3>Plans are being updated</h3><p>Tell me about your goal and I will suggest the right length on our call.</p><p><a class="btn btn-primary btn-sm" href="/book">Start your transformation</a></p></div>`;
   return plans.map((p) => html`<article class="plan ${p.highlight ? 'highlight' : ''}">
-    ${p.highlight ? html`<span class="tag tag-lime" style="align-self:flex-start">Most chosen</span>` : ''}
+    ${p.highlight ? html`<span class="tag tag-yellow" style="align-self:flex-start">Most chosen</span>` : ''}
     <h3>${p.name}</h3>
     <div class="price">${p.price ? p.price : html`<span style="font-size:1.05rem">Price on your consult call</span>`}${p.duration ? html` <small>${p.duration}</small>` : ''}</div>
     ${p.summary ? html`<p class="muted" style="margin:0">${p.summary}</p>` : ''}
@@ -73,7 +73,7 @@ export function coachPhoto(coach) {
 }
 
 // Generated artwork for recipes without a photo: two tones plus the protein number.
-const ART = [['#B8F36B', '#55622B'], ['#E9E2C7', '#171A18'], ['#DCE6C3', '#3D4A1F'], ['#F2D9B8', '#5E3E15'], ['#CFE3D9', '#1F4A3A']];
+const ART = [['#FFD400', '#0A0A0A'], ['#0A0A0A', '#FFD400'], ['#FFE04A', '#0A0A0A'], ['#2A2A2A', '#FFD400'], ['#EDC000', '#0A0A0A']];
 export function recipeArt(r) {
   const img = safeUrl(r.image_url) || (r.image_url ? publicFileUrl('site-media', r.image_url) : '');
   if (img) return html`<img src="${img}" alt="${r.title}" loading="lazy">`;

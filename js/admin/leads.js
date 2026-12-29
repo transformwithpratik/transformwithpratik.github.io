@@ -116,7 +116,7 @@ route('lead', async (view, id) => {
             <div class="field"><label for="lc-wa">WhatsApp</label><input class="input" id="lc-wa" name="whatsapp" value="${lead.whatsapp || ''}" maxlength="20"></div>
             <button class="btn btn-ghost btn-sm" type="submit">Save contact details</button>
           </form>
-          <hr><button class="btn btn-quiet btn-sm" type="button" data-delete style="color:#F4A08D">Delete lead</button>
+          <hr><button class="btn btn-quiet btn-sm" type="button" data-delete style="color:var(--danger)">Delete lead</button>
         </section>
       </div>
     </div>`);

@@ -109,13 +109,30 @@ async function checkLayout(page, where) {
       if (el.closest('[hidden]') || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.closest('label')) return false;
       return !(el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`));
     }).map((el) => el.name || el.id || el.outerHTML.slice(0, 80));
-    return { over, offenders, h1, skel, dangers, imgsNoAlt, unlabeled, title: document.title };
+    // Text contrast (WCAG AA) against the nearest solid background.
+    const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] ?? 1]; };
+    const over2 = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]));
+    const lum = (c) => { const f = c.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+    const lowContrast = [];
+    for (const el of document.querySelectorAll('body *')) {
+      if (el.closest('svg, script, style, noscript, [disabled], .compare, .vid') || !el.offsetParent) continue;
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      const cs = getComputedStyle(el); const layers = [];
+      for (let n = el; n; n = n.parentElement) { const b = rgba(getComputedStyle(n).backgroundColor); if (b[3] > 0) { layers.push(b); if (b[3] === 1) break; } }
+      let bg = [255, 255, 255]; for (const l of layers.reverse()) bg = over2(l, bg);
+      const [hi, lo] = [lum(over2(rgba(cs.color), bg)), lum(bg)].sort((a, b) => b - a);
+      const size = parseFloat(cs.fontSize); const need = size >= 24 || (size >= 18.6 && cs.fontWeight >= 700) ? 3 : 4.5;
+      const ratio = (hi + 0.05) / (lo + 0.05);
+      if (ratio < need) lowContrast.push(`"${el.textContent.trim().slice(0, 30)}" ${el.tagName.toLowerCase()}.${el.className} ${ratio.toFixed(1)}`);
+    }
+    return { over, offenders, h1, skel, dangers, imgsNoAlt, unlabeled, lowContrast, title: document.title };
   });
   if (r.over > 1) fail(where, `horizontal overflow ${r.over}px: ${r.offenders.join(', ')}`);
   if (r.h1 !== 1) notes.push(`${where}: ${r.h1} h1 elements`);
   if (r.skel) fail(where, `${r.skel} loading skeletons still visible`);
   if (r.dangers.length) fail(where, `error notice: ${r.dangers.join(' | ')}`);
   if (r.imgsNoAlt) fail(where, `${r.imgsNoAlt} images without alt`);
+  if (r.lowContrast.length) fail(where, `hard-to-read text: ${r.lowContrast.slice(0, 5).join(', ')}`);
   if (r.unlabeled.length) fail(where, `unlabeled fields: ${r.unlabeled.slice(0, 6).join(', ')}`);
   return r;
 }

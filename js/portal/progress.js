@@ -66,7 +66,7 @@ async function renderBody() {
     <section class="panel" style="margin-top:16px"><div class="panel-head"><h3>History</h3>
       <button class="btn btn-quiet btn-sm" type="button" data-csv>${raw(icon('download'))} Download CSV</button></div>
       ${S.records.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Date</th>${MEAS.map(([, n, u]) => html`<th class="num">${n} (${u})</th>`)}<th>Notes</th><th><span class="sr-only">Actions</span></th></tr></thead>
-        <tbody>${[...S.records].reverse().map((r) => html`<tr><td>${fmtDate(r.record_date)}${r.source === 'checkin' ? raw(' <span class="tag">check-in</span>') : ''}</td>${MEAS.map(([k]) => html`<td class="num">${r[k] != null ? fmtNum(r[k], 1) : '-'}</td>`)}<td>${r.notes || ''}</td>
+        <tbody>${[...S.records].reverse().map((r) => html`<tr><td class="nowrap">${fmtDate(r.record_date)}${r.source === 'checkin' ? raw(' <span class="tag">check-in</span>') : ''}</td>${MEAS.map(([k]) => html`<td class="num">${r[k] != null ? fmtNum(r[k], 1) : '-'}</td>`)}<td>${r.notes || ''}</td>
           <td><div class="actions" style="display:flex"><button class="icon-btn" type="button" data-edit="${r.id}"><span class="sr-only">Edit ${fmtDate(r.record_date)}</span>${raw(icon('edit'))}</button><button class="icon-btn" type="button" data-del="${r.id}"><span class="sr-only">Delete ${fmtDate(r.record_date)}</span>${raw(icon('trash'))}</button></div></td></tr>`)}</tbody></table></div>`
     : html`<div class="empty"><h3>No measurements yet</h3><p>Weigh yourself first thing in the morning, after the toilet and before eating, 3 or more times a week. Measure your waist every 2 weeks.</p></div>`}
     </section>`);
@@ -152,7 +152,7 @@ async function renderPhotos() {
             <div class="field"><label for="c-a">Before</label><select class="input" id="c-a" data-ca>${dates.map((d, i) => html`<option value="${d}" ${i === dates.length - 1 ? raw('selected') : ''}>${fmtDate(d)}</option>`)}</select></div>
             <div class="field"><label for="c-b">After</label><select class="input" id="c-b" data-cb>${dates.map((d) => html`<option value="${d}">${fmtDate(d)}</option>`)}</select></div>
             <div class="field"><label for="c-p">Pose</label><select class="input" id="c-p" data-cp><option value="front">Front</option><option value="side">Side</option><option value="back">Back</option><option value="other">Other</option></select></div>
-          </div><div class="compare" data-compare></div>`
+          </div><div class="photo-compare" data-compare></div>`
     : html`<div class="empty"><h3>Two dates needed</h3><p>Upload photos on two different dates to compare them side by side.</p></div>`}
       </section>
     </div>

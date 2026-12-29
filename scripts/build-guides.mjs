@@ -72,7 +72,7 @@ const index = `  <header class="page-head container">
   </header>
   <section class="container" style="padding-bottom:64px" aria-label="Guides">
     <div class="lib-grid">
-${cards.map((c) => `      <a class="card card-link lib-card" href="${c.href}"><span class="tag ${c.tag === 'Download' ? 'tag-lime' : ''}">${esc(c.tag)}</span><h2 style="font-size:1.2rem;margin:0">${esc(c.title)}</h2><p class="muted small" style="margin:0">${esc(c.desc)}</p></a>`).join('\n')}
+${cards.map((c) => `      <a class="card card-link lib-card" href="${c.href}"><span class="tag ${c.tag === 'Download' ? 'tag-yellow' : ''}">${esc(c.tag)}</span><h2 style="font-size:1.2rem;margin:0">${esc(c.title)}</h2><p class="muted small" style="margin:0">${esc(c.desc)}</p></a>`).join('\n')}
     </div>
     <div class="notice" style="margin-top:32px"><span>Coaching clients also get client-only downloads in their portal library.</span></div>
   </section>`;

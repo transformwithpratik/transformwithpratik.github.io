@@ -52,7 +52,7 @@ async function render({ user, content }) {
     return html`<tr><td><div class="ex-name">${lib ? html`<a href="/workouts#${lib.slug}" target="_blank">${x.name}</a>` : x.name}</div>
             ${x.notes ? html`<div class="ex-note pre-wrap">${x.notes}</div>` : ''}
             ${x.substitutions ? html`<div class="ex-note">Swap: ${x.substitutions}</div>` : ''}
-            ${video ? html`<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--lime)">Watch demo</summary>${embed ? html`<div class="video-wrap" style="margin-top:8px;max-width:420px"><iframe src="${embed}" title="${x.name} demo" loading="lazy" allowfullscreen></iframe></div>` : html`<a class="small" href="${video}" target="_blank" rel="noopener">Open video</a>`}</details>` : ''}</td>
+            ${video ? html`<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--accent)">Watch demo</summary>${embed ? html`<div class="video-wrap" style="margin-top:8px;max-width:420px"><iframe src="${embed}" title="${x.name} demo" loading="lazy" allowfullscreen></iframe></div>` : html`<a class="small" href="${video}" target="_blank" rel="noopener">Open video</a>`}</details>` : ''}</td>
             <td>${x.sets || '-'}</td><td>${x.reps || '-'}</td><td>${x.rest || '-'}</td></tr>`;
   })}</tbody></table></details>`)}
       <p class="no-print" style="margin-top:14px"><a class="btn btn-ghost btn-sm" href="/portal/logs/#workouts">Log today's session</a></p>
@@ -64,7 +64,7 @@ async function render({ user, content }) {
       ${nutrition.notes ? html`<p class="pre-wrap muted">${nutrition.notes}</p>` : ''}
       ${(nutrition.meals || []).map((m) => html`<div class="card card-flat meal-card">
         <div class="panel-head" style="margin-bottom:8px"><h4 style="margin:0;font-size:1.05rem">${m.name}${m.time ? html` <span class="muted small">· ${m.time}</span>` : ''}</h4>${m.calories || m.protein_g ? html`<span class="small muted">${m.calories ? `${fmtNum(m.calories)} kcal` : ''}${m.calories && m.protein_g ? ' · ' : ''}${m.protein_g ? `${fmtNum(m.protein_g)} g protein` : ''}</span>` : ''}</div>
-        ${(m.items || []).length ? html`<ul class="ing-list" style="margin:0">${m.items.map((it) => html`<li style="border-color:var(--ink-line);display:flex;justify-content:space-between;gap:12px"><span>${it.food}</span><span class="muted">${it.quantity || ''}</span></li>`)}</ul>` : ''}
+        ${(m.items || []).length ? html`<ul class="ing-list" style="margin:0">${m.items.map((it) => html`<li style="border-color:var(--line);display:flex;justify-content:space-between;gap:12px"><span>${it.food}</span><span class="muted">${it.quantity || ''}</span></li>`)}</ul>` : ''}
         ${m.notes ? html`<p class="small muted pre-wrap" style="margin:8px 0 0">${m.notes}</p>` : ''}
       </div>`)}
       ${(nutrition.substitutions || []).length ? html`<h4 style="margin-top:20px">Swaps</h4><div class="table-wrap"><table class="table"><thead><tr><th>Instead of</th><th>You can have</th></tr></thead><tbody>${nutrition.substitutions.map((s) => html`<tr><td>${s.swap}</td><td>${s.with}</td></tr>`)}</tbody></table></div>` : ''}

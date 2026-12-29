@@ -49,7 +49,7 @@ export async function checkinCard(c, { showName = true, onDone } = {}) {
     ${feedback.length ? html`<h4 style="font-size:1rem;margin:18px 0 8px">Your feedback</h4><div class="rows">${feedback.map((f) => html`<div class="row" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="small muted">${fmtDateTime(f.created_at)}${f.read_at ? ' · read' : ' · not read yet'}</span><div class="pre-wrap">${f.body}</div></div>`)}</div>` : ''}
     <form class="form" data-fb style="margin-top:16px">
       <div class="field"><label for="fb-${c.id}">Feedback for ${showName ? (c.profiles?.full_name || 'the client').split(' ')[0] : 'the client'}</label><textarea class="input" id="fb-${c.id}" name="body" maxlength="5000" placeholder="What went well, what to focus on next week, any changes to the plan"></textarea></div>
-      <details><summary class="small" style="cursor:pointer;color:var(--lime)">Adjust targets</summary>
+      <details><summary class="small" style="cursor:pointer;color:var(--accent)">Adjust targets</summary>
         <div class="form-row" style="margin-top:10px">
           <div class="field"><label for="t-daily_calories-${c.id}">Calories</label><input class="input" id="t-daily_calories-${c.id}" name="daily_calories" type="number" min="800" max="6000" value="${plan?.daily_calories ?? ''}"></div>
           <div class="field"><label for="t-protein_g-${c.id}">Protein (g)</label><input class="input" id="t-protein_g-${c.id}" name="protein_g" type="number" min="0" max="400" value="${plan?.protein_g ?? ''}"></div>

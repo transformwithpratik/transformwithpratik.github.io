@@ -62,7 +62,7 @@ async function render({ user, profile, content }) {
         <p>${fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}${profile.plan_name ? html` · ${profile.plan_name}` : ''}${profile.plan_end ? html`, until ${fmtDate(profile.plan_end)}` : ''}</p>
       </div>
       <div class="cluster">
-        <span class="tag tag-lime">${label('status', profile.status)}</span>
+        <span class="tag tag-yellow">${label('status', profile.status)}</span>
         ${streakDays > 1 ? html`<span class="tag">${streakDays}-day logging streak</span>` : ''}
       </div>
     </div>

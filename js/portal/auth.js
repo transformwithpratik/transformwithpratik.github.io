@@ -165,7 +165,7 @@ async function registerPage() {
       if (res.session) { await goHome(res.session); return; }
       const exists = res.user && Array.isArray(res.user.identities) && res.user.identities.length === 0;
       setHTML(box, html`${raw(brand)}
-        <span class="tag tag-lime">One more step</span>
+        <span class="tag tag-yellow">One more step</span>
         <h1 style="margin-top:14px">Check your email</h1>
         <p class="muted">${exists ? 'If an account already exists for this email, log in or reset your password. Otherwise, we have sent you a confirmation link.' : html`We sent a confirmation link to <b>${d.email}</b>. Open it to finish creating your account. It can take a couple of minutes, and sometimes lands in spam.`}</p>
         <div class="cluster" style="margin-top:20px"><a class="btn btn-primary" href="/portal/login/">Go to log in</a><button class="btn btn-ghost" type="button" data-resend>Resend email</button></div>`);

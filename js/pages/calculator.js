@@ -80,12 +80,12 @@ function renderCalories(showValidation) {
   setHTML($('[data-result]'), html`
     <p class="muted small" style="margin:0 0 6px">Daily target to ${goal.label.toLowerCase()}</p>
     <div class="big-num">${fmtNum(r.target)}<small>kcal / day</small></div>
-    ${r.floored ? html`<p class="small" style="color:var(--lime);margin-top:10px">We kept this at a safe minimum. Losing faster than this needs medical supervision.</p>` : ''}
+    ${r.floored ? html`<p class="small" style="color:var(--accent);margin-top:10px">We kept this at a safe minimum. Losing faster than this needs medical supervision.</p>` : ''}
     <div class="macro-bar" aria-hidden="true"><span class="mb-p" style="width:${(pK / tot) * 100}%"></span><span class="mb-c" style="width:${(cK / tot) * 100}%"></span><span class="mb-f" style="width:${(fK / tot) * 100}%"></span></div>
     <div class="macro-grid">
-      <div class="macro"><b>${r.protein} g</b><span><i style="background:var(--lime)"></i>Protein</span></div>
-      <div class="macro"><b>${r.carbs} g</b><span><i style="background:var(--olive-2)"></i>Carbs</span></div>
-      <div class="macro"><b>${r.fat} g</b><span><i style="background:#E9E2C7"></i>Fat</span></div>
+      <div class="macro"><b>${r.protein} g</b><span><i style="background:var(--accent)"></i>Protein</span></div>
+      <div class="macro"><b>${r.carbs} g</b><span><i style="background:var(--shade)"></i>Carbs</span></div>
+      <div class="macro"><b>${r.fat} g</b><span><i style="background:var(--pale)"></i>Fat</span></div>
     </div>
     <ul class="kv" style="margin-top:20px">
       <li><span>BMR (calories at rest)</span><span>${fmtNum(r.bmr)} kcal</span></li>
@@ -169,7 +169,7 @@ function renderBmi(showValidation) {
     <p class="muted small" style="margin:0 0 6px">Your BMI</p>
     <div class="big-num">${fmtNum(r.value, 1)}</div>
     <div class="scale-wrap">
-      <div class="scale" aria-hidden="true"><span style="background:#8FB3C9;flex:3.5"></span><span style="background:var(--lime);flex:4.5"></span><span style="background:#E8C766;flex:2"></span><span style="background:#E58E6D;flex:10"></span></div>
+      <div class="scale" aria-hidden="true"><span style="background:var(--line-2);flex:3.5"></span><span style="background:var(--accent);flex:4.5"></span><span style="background:var(--shade);flex:2"></span><span style="background:#5C4D00;flex:10"></span></div>
       <span class="scale-marker" style="left:${pos}%" aria-hidden="true"></span>
       <div class="scale-labels"><span>15</span><span>18.5</span><span>23</span><span>25</span><span>35</span></div>
     </div>
@@ -199,7 +199,7 @@ function renderWhtr(showValidation) {
   setHTML($('[data-whtr-result]'), html`
     <p class="muted small" style="margin:0 0 6px">Waist-to-height ratio</p>
     <div class="big-num">${r.value.toFixed(2)}</div>
-    <p style="margin-top:12px"><span class="tag ${r.level === 'healthy' ? 'tag-lime' : r.level === 'high' ? 'tag-danger' : 'tag-warn'}">${r.band}</span></p>
+    <p style="margin-top:12px"><span class="tag ${r.level === 'healthy' ? 'tag-yellow' : r.level === 'high' ? 'tag-danger' : 'tag-warn'}">${r.band}</span></p>
     <ul class="kv" style="margin-top:14px">
       <li><span>Below 0.5</span><span>Healthy</span></li>
       <li><span>0.5 to 0.59</span><span>Increased risk</span></li>
