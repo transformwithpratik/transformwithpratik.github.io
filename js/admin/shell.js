@@ -6,8 +6,11 @@ import { icon } from '../lib/icons.js';
 
 export const NAV = [
   { key: 'overview', label: 'Overview', icon: 'home' },
+  { key: 'calls', label: 'Calls', icon: 'phone', count: 'calls_upcoming' },
   { key: 'leads', label: 'Leads', icon: 'inbox', count: 'leads_new' },
   { key: 'clients', label: 'Clients', icon: 'users', count: 'clients_pending' },
+  { key: 'drafts', label: 'Plan drafts', icon: 'plan', count: 'drafts_ready' },
+  { key: 'today', label: 'Today\'s messages', icon: 'chat' },
   { key: 'checkins', label: 'Check-ins', icon: 'calendar', count: 'checkins_pending' },
   { key: 'payments', label: 'Payments and renewals', icon: 'money', count: 'renewals_due' },
   { section: 'Content' },
@@ -18,6 +21,7 @@ export const NAV = [
   { key: 'reviews', label: 'Reviews', icon: 'star', count: 'reviews_pending' },
   { section: 'Settings' },
   { key: 'settings', label: 'Site settings', icon: 'settings' },
+  { key: 'automation', label: 'Google and AI', icon: 'link' },
   { key: 'emails', label: 'Email log', icon: 'mail', count: 'emails_failed' },
   { key: 'audit', label: 'Activity log', icon: 'shield', admin: true },
 ];
@@ -81,8 +85,8 @@ function openMobileNav() {
 
 export async function refreshCounts() {
   try {
-    const { data } = await supa.rpc('admin_overview');
-    store.stats = data || {};
+    const [{ data }, { data: more }] = await Promise.all([supa.rpc('admin_overview'), supa.rpc('coach_counts')]);
+    store.stats = { ...(data || {}), ...(more || {}) };
     $$('[data-count]').forEach((el) => { const n = store.stats[el.dataset.count] || 0; el.hidden = !n; el.textContent = String(n); });
   } catch { /* counts are optional */ }
   return store.stats;
@@ -116,7 +120,7 @@ export async function render() {
   const [name = 'overview', ...args] = location.hash.slice(1).split('/').map(decodeURIComponent);
   const view = $('[data-view]');
   const fn = routes[name] || routes.overview;
-  const navKey = { lead: 'leads', client: 'clients', recipe: 'recipes' }[name] || name;
+  const navKey = { lead: 'leads', client: 'clients', recipe: 'recipes', draft: 'drafts', 'plan-page': 'clients' }[name] || name;
   $$('[data-nav]').forEach((a) => (a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const item = NAV.find((n) => n.key === navKey);
   $('[data-title]').textContent = item?.label || 'Coach dashboard';

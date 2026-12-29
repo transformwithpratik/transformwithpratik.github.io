@@ -7,6 +7,7 @@ import { icon } from './icons.js';
 const NAV = [
   { key: 'dashboard', href: '/portal/dashboard/', label: 'Dashboard', icon: 'home' },
   { key: 'logs', href: '/portal/logs/', label: 'Food and workouts', icon: 'log' },
+  { key: 'ask', href: '/portal/ask/', label: 'Food helper', icon: 'chat' },
   { key: 'progress', href: '/portal/progress/', label: 'Progress', icon: 'chart' },
   { key: 'checkins', href: '/portal/checkins/', label: 'Weekly check-in', icon: 'calendar' },
   { key: 'plan', href: '/portal/plan/', label: 'My plan', icon: 'plan' },
@@ -53,7 +54,7 @@ export async function mountPortal({ active, title, mode = 'client' }) {
     </div>
     <nav class="tabbar" aria-label="Portal">
       ${TABBAR.map((k) => { const n = NAV.find((x) => x.key === k); return html`<a href="${n.href}" ${k === active ? raw('aria-current="page"') : ''}>${raw(icon(n.icon))}<span>${k === 'logs' ? 'Log' : k === 'checkins' ? 'Check-in' : n.label.split(' ')[0]}</span></a>`; })}
-      <button type="button" data-more ${['plan', 'library', 'profile'].includes(active) ? raw('aria-current="page"') : ''}>${raw(icon('more'))}<span>More</span></button>
+      <button type="button" data-more ${['plan', 'ask', 'library', 'profile'].includes(active) ? raw('aria-current="page"') : ''}>${raw(icon('more'))}<span>More</span></button>
     </nav>
     <div class="toasts" aria-live="polite" data-toasts></div>
   `);
@@ -69,6 +70,7 @@ function openMore() {
   const sheet = document.createElement('div'); sheet.className = 'more-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'More');
   sheet.innerHTML = String(html`<ul>
     <li><a href="/portal/plan/">My plan</a></li>
+    <li><a href="/portal/ask/">Food helper</a></li>
     <li><a href="/portal/library/">Library</a></li>
     <li><a href="/portal/profile/">Profile</a></li>
     <li><a href="/">Website</a></li>

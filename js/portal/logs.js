@@ -5,6 +5,7 @@ import { sumMacros } from '../lib/calc.js';
 import { icon } from '../lib/icons.js';
 import { targetsOf, loadDays } from './data.js';
 import { openQuickLog } from './quicklog.js';
+import { helperReady, photoLog } from './ai.js';
 
 
 const MEALS = Object.keys(LABELS.meal);
@@ -88,6 +89,7 @@ async function renderFood() {
     </div>
     <div class="cluster" style="margin-bottom:18px">
       <button class="btn btn-primary btn-sm" type="button" data-add-food>${raw(icon('plus'))} Add food</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-photo-food hidden>${raw(icon('camera'))} From a photo</button>
       <button class="btn btn-ghost btn-sm" type="button" data-copy-day>Copy yesterday</button>
     </div>
     <div class="panel-grid">
@@ -134,6 +136,9 @@ async function renderFood() {
     </div>`);
 
   $('[data-add-food]').addEventListener('click', () => foodModal({}));
+  const ph = $('[data-photo-food]');
+  helperReady().then((ok) => { ph.hidden = !ok; });
+  ph.addEventListener('click', () => photoLog({ uid: state.uid, date: state.date, onSaved: renderFood }).catch((err) => toast(err.message, 'error')));
   $$('[data-edit-food]').forEach((b) => b.addEventListener('click', () => foodModal(rows.find((r) => r.id === b.dataset.editFood))));
   $$('[data-dup-food]').forEach((b) => b.addEventListener('click', () => duplicate([rows.find((r) => r.id === b.dataset.dupFood)])));
   $$('[data-copy-meal]').forEach((b) => b.addEventListener('click', () => duplicate(rows.filter((r) => r.meal === b.dataset.copyMeal))));

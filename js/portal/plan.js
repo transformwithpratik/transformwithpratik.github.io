@@ -1,28 +1,32 @@
 import { mountPortal, loadPlans } from '../lib/portal.js';
 import { supa, q, signedUrl } from '../lib/supabase.js';
-import { $, html, raw, setHTML, fmtNum, fmtDate, safeUrl, youtubeEmbed } from '../lib/util.js';
+import { $, html, raw, setHTML, fmtNum, fmtDate, safeUrl, youtubeEmbed, toast, busy } from '../lib/util.js';
 import { icon } from '../lib/icons.js';
 import { targetsOf } from './data.js';
+import { loadKit, buildPlanPage, showInFrame } from '../lib/plan-page.js';
 
 const ctx = await mountPortal({ active: 'plan', title: 'My plan' });
 if (ctx) render(ctx).catch((err) => setHTML(ctx.content, html`<div class="notice danger">Could not load your plan. ${err.message}</div>`));
 
 async function render({ user, content }) {
-  const [plans, exercises, foods] = await Promise.all([
+  const [plans, exercises, foods, page] = await Promise.all([
     loadPlans(user.id),
     q(supa.from('exercises').select('name,slug,video_url,summary')),
     q(supa.from('foods').select('*').order('name')),
+    q(supa.from('plan_pages').select('id,title,plan,path,updated_at').eq('client_id', user.id).eq('is_active', true).order('created_at', { ascending: false }).limit(1).maybeSingle()),
   ]);
   const { targets, workout, nutrition } = plans;
   const t = targetsOf(targets);
   const pdf = targets?.pdf_url ? await signedUrl('client-plans', targets.pdf_url) : '';
   const exByName = Object.fromEntries(exercises.map((x) => [x.name.toLowerCase(), x]));
-  const nothing = !targets && !workout && !nutrition;
+  const nothing = !targets && !workout && !nutrition && !page;
 
   setHTML(content, html`
     <div class="page-intro"><div><h2>My plan</h2><p>${targets?.updated_at || workout?.updated_at ? `Last updated ${fmtDate([targets?.updated_at, workout?.updated_at, nutrition?.updated_at].filter(Boolean).sort().at(-1))}` : 'Set by your coach'}</p></div>
       <div class="cluster no-print">${pdf ? html`<a class="btn btn-primary btn-sm" href="${pdf}" target="_blank" rel="noopener">${raw(icon('download'))} Plan PDF</a>` : ''}<button class="btn btn-ghost btn-sm" type="button" data-print>Save as PDF</button></div></div>
     ${nothing ? html`<div class="empty"><h3>Your plan is being prepared</h3><p>Your coach will add your targets, training and meals here. You will get a notification and an email when it is ready.</p></div>` : ''}
+
+    ${page ? html`<section class="plan-open no-print"><div><h3>${page.title}</h3><p>Every lift moving, with form points and videos.</p></div><button class="btn btn-primary" type="button" data-open-plan>${raw(icon('play'))} Open my animated plan</button></section>` : ''}
 
     ${targets ? html`<section class="panel" aria-labelledby="tg">
       <div class="panel-head"><h3 id="tg">Daily targets</h3></div>
@@ -83,6 +87,9 @@ async function render({ user, content }) {
     </section>`);
 
   $('[data-print]').addEventListener('click', () => window.print());
+  const openBtn = $('[data-open-plan]');
+  openBtn?.addEventListener('click', () => busy(openBtn, () => openPlanPage(page).catch((err) => toast(err.message, 'error'))));
+  if (page && location.hash === '#animated') openBtn.click();
   const drawSwap = () => {
     const f = foods.find((x) => x.id === $('[data-sw-food]').value);
     const n = Number($('[data-sw-qty]').value) || 1;
@@ -100,4 +107,18 @@ async function render({ user, content }) {
   $('[data-sw-food]').addEventListener('change', drawSwap);
   $('[data-sw-qty]').addEventListener('input', drawSwap);
   drawSwap();
+}
+
+// Fills the screen with the animated page. It runs in a sealed frame, so it cannot reach the login or the site.
+async function openPlanPage(page) {
+  let text;
+  if (page.plan) text = buildPlanPage(page.plan, await loadKit());
+  else { const { data, error } = await supa.storage.from('plan-pages').download(page.path); if (error) throw new Error('Could not load your plan page. Please try again.'); text = await data.text(); }
+  const d = document.createElement('dialog'); d.className = 'plan-full';
+  d.innerHTML = String(html`<div class="plan-bar"><b>${page.title}</b><button class="btn btn-ghost btn-sm" type="button" data-close autofocus>${raw(icon('x'))} Close</button></div><iframe class="plan-frame" title="${page.title}" allowfullscreen></iframe>`);
+  document.body.appendChild(d);
+  const free = showInFrame($('iframe', d), text);
+  const close = () => { free(); d.close(); d.remove(); };
+  $('[data-close]', d).addEventListener('click', close); d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  d.showModal();
 }

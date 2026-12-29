@@ -38,8 +38,10 @@ works on WhatsApp/IG DMs and the website, and plugs into the existing client por
 > the open questions first.
 
 ## Status
-Plan page format done (see `.claude/skills/fitness-plan-page/`). Deliverables 1–3, 5 and 6 not started.
+Plan page format done (see `.claude/skills/fitness-plan-page/`). Booking, intro and welcome messages, form-to-draft and
+publishing are built (see SETUP-V3.md). Deliverables 3 and 5 not started.
 
 ## Log
 - 2026-10-20 — workstream created.
 - 2026-12-29 — client plans now use the animated `fitness-plan-page` format; built and tested on the first plan.
+- 2026-12-29 — path from booking to published plan built: free intro call first, Google Form answers become a draft plan Pratik checks.

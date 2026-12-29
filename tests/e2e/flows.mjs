@@ -18,7 +18,7 @@ export default async function flows(t) {
     watch(page);
     return { ctx, page };
   }
-  const issuesSince = (page, n, where) => page.__issues.slice(n).forEach((i) => fail(where, i));
+  const issuesSince = (page, n, where, ok = null) => page.__issues.slice(n).filter((i) => !ok?.test(i)).forEach((i) => fail(where, i));
 
   await suite('flow: mobile menu', async () => {
     const { ctx, page } = await page390();
@@ -65,46 +65,208 @@ export default async function flows(t) {
     await ctx.close();
   });
 
-  await suite('flow: booking form', async () => {
+  await suite('flow: booking', async () => {
     const { ctx, page } = await page390();
     const where = 'book';
-    const before = count('leads');
     const n = page.__issues.length;
     await page.goto(`${BASE}/book/`); await settle(page);
-    const step2Visible = () => page.isVisible('[data-back]');
-    expect(!(await step2Visible()), where, 'step 2 visible before step 1 is done');
+    const onStep2 = () => page.isVisible('#l-name');
+    expect(!(await onStep2()), where, 'step 2 visible before a time is picked');
     await page.click('[data-next]');
-    expect((await errorsOf(page)).length >= 4, where, 'Continue with empty step 1 did not show errors');
-    expect(!(await step2Visible()), where, 'moved to step 2 with invalid step 1');
-    await page.fill('input[name=name]', 'Test Booker');
-    await page.fill('input[name=email]', 'Booker@Example.com');
-    await page.fill('input[name=whatsapp]', '+91 98765 43210');
-    await page.fill('input[name=age]', '29');
-    await page.fill('input[name=height_cm]', '172');
-    await page.fill('input[name=weight_kg]', '78');
+    expect((await errorsOf(page)).some((x) => /Pick a time/.test(x)) && !(await onStep2()), where, 'could continue without a time');
+    const days = await page.$$eval('.day-chip', (b) => b.map((x) => x.dataset.day));
+    expect(days.length >= 5 && days.every((d) => ![0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay())), where, `weekend or missing days: ${days}`);
+    await page.click('.day-chip:nth-child(2)');
+    const times = await page.$$eval('.slots .choice', (x) => x.map((y) => y.textContent.trim()));
+    expect(times.length === 15 && /^7:00/.test(times[0]) && /10:30/.test(times.at(-1)), where, `unexpected times: ${times}`);
+    await page.screenshot({ path: join(shots, 'flow-book-times-390.png'), fullPage: true });
+    await page.click('.slots .choice:nth-child(2)');
+    await page.click('[data-next]'); await page.waitForTimeout(250);
+    expect(await onStep2(), where, 'did not move to step 2');
+    expect(/7:30/.test(await page.textContent('[data-picked]')), where, 'picked time not shown on step 2');
+    await page.click('form button[type=submit]'); await page.waitForTimeout(200);
+    expect((await errorsOf(page)).length >= 7, where, 'empty details accepted');
+    for (const [k, v] of Object.entries({ name: 'Test Booker', email: 'Booker@Example.com', whatsapp: '+91 98765 43210', age: '29', height_cm: '172', weight_kg: '78' })) await page.fill(`#leadForm input[name=${k}]`, v);
     await page.check('input[name=goal][value=fat_loss]', { force: true });
-    await page.click('[data-next]');
-    await page.waitForTimeout(200);
-    expect(await step2Visible(), where, 'did not move to step 2');
+    await page.click('.more-details summary');
     await page.click('.choice:has([name=workout_location][value=gym])');
-    await page.click('.choice:has([name=diet_preference][value=vegetarian])');
     await page.fill('textarea[name=biggest_challenge]', 'Late meetings');
+    await page.check('input[name=consent]', { force: true });
+    await page.screenshot({ path: join(shots, 'flow-book-details-390.png'), fullPage: true });
     await page.click('form button[type=submit]');
-    await page.waitForTimeout(300);
-    if (count('leads') === before) {
-      expect((await errorsOf(page)).length > 0, where, 'submit without consent neither saved nor showed an error');
-      await page.check('input[name=consent]', { force: true });
-      await page.click('form button[type=submit]');
-    }
     await page.waitForSelector('[data-success-view]:not([hidden])', { timeout: 4000 }).catch(() => {});
-    expect(await page.isVisible('[data-success-view]'), where, 'success view not shown');
-    const lead = db.table('leads').find((l) => l.email === 'booker@example.com');
-    expect(lead && lead.goal === 'fat_loss' && lead.workout_location === 'gym' && lead.biggest_challenge === 'Late meetings', where, `lead not stored correctly: ${JSON.stringify(lead)?.slice(0, 200)}`);
-    const wa = await page.$('[data-success-view] a[href*="wa.me"]');
-    expect(!!wa, where, 'no WhatsApp shortcut on success view (WhatsApp number is set in fixtures)');
+    expect(await page.isVisible('[data-success-view]'), where, `success view not shown: ${await errorsOf(page)}`);
+    const lead = db.table('leads').find((l) => l.email === 'booker@example.com'); const call = db.table('calls').find((c) => c.email === 'booker@example.com');
+    expect(lead?.goal === 'fat_loss' && lead.workout_location === 'gym' && lead.biggest_challenge === 'Late meetings' && lead.status === 'consult_booked', where, `lead not stored correctly: ${JSON.stringify(lead)?.slice(0, 200)}`);
+    expect(call?.lead_id === lead?.id && new Date(call.start_at).getUTCHours() === 2, where, `call not stored: ${JSON.stringify(call)}`);
+    expect(!!(await page.$('[data-success-view] a[href*="wa.me"]')) && !!(await page.$('[data-success-view] a[href*="calendar.google.com"]')), where, 'WhatsApp or calendar button missing');
+    await checkLayout(page, where);
     await page.screenshot({ path: join(shots, 'flow-book-success-390.png'), fullPage: true });
+
+    // The private link: move, then cancel.
+    await page.click('[data-success-view] a[href*="?call="]'); await settle(page);
+    expect(/Hi Test, here is your call/.test(await page.textContent('[data-manage-view]')), where, 'manage page did not load');
+    await page.click('[data-move]');
+    expect(!(await page.$(`[data-move-slots] input[value="${call.start_at}"]`)), where, 'own booked time offered again');
+    await page.click('.slots .choice:nth-child(1)');
+    await page.click('[data-move-form] [type=submit]'); await page.waitForTimeout(400);
+    expect(new Date(call.start_at).getUTCMinutes() === 30 && new Date(call.start_at).getUTCHours() === 1 || !/7:30/.test(await page.textContent('.call-when')), where, 'call did not move');
+    await page.screenshot({ path: join(shots, 'flow-book-manage-390.png'), fullPage: true });
+    await page.click('[data-cancel]'); await page.click('dialog .btn-danger'); await page.waitForTimeout(400);
+    expect(call.status === 'cancelled' && /cancelled/.test(await page.textContent('[data-manage-view]')), where, 'call not cancelled');
+    await page.goto(`${BASE}/book/?call=99999999-9999-4999-8999-999999999999`); await settle(page);
+    expect(/does not work/.test(await page.textContent('[data-manage-view]')), where, 'unknown link not explained');
+
+    // No time suits: a plain enquiry.
+    await page.goto(`${BASE}/book/?goal=muscle_gain&age=33`); await settle(page);
+    await page.click('[data-no-slot]'); await page.waitForTimeout(200);
+    expect((await page.inputValue('#leadForm input[name=age]')) === '33' && await page.isChecked('input[name=goal][value=muscle_gain]'), where, 'calculator values not carried over');
+    for (const [k, v] of Object.entries({ name: 'No Slot', email: 'noslot@example.com', whatsapp: '9876500000', height_cm: '180', weight_kg: '70' })) await page.fill(`#leadForm input[name=${k}]`, v);
+    await page.check('input[name=consent]', { force: true }); await page.click('form button[type=submit]'); await page.waitForTimeout(500);
+    expect(db.table('leads').some((l) => l.email === 'noslot@example.com') && !db.table('calls').some((c) => c.email === 'noslot@example.com'), where, 'enquiry without a time failed');
+    // Booking switched off: straight to the enquiry form.
+    const b = db.table('site_settings').find((x) => x.key === 'booking').value; b.enabled = false;
+    await page.goto(`${BASE}/book/`); await settle(page);
+    expect(await onStep2() && !(await page.isVisible('[data-slots]')) && /Start your transformation/.test(await page.textContent('h1')), where, 'closed booking does not fall back to the enquiry form');
+    b.enabled = true; b.mode = 'paid';
+    await page.goto(`${BASE}/book/`); await settle(page);
+    expect(/₹999/.test(await page.textContent('[data-book-note]')) && /coaching call/.test(await page.textContent('h1')), where, 'paid mode does not show the price');
+    b.mode = 'intro';
     issuesSince(page, n, where);
     await ctx.close();
+  });
+
+  await suite('flow: calls and hours', async () => {
+    const ctx = await newContext(1280); const page = await ctx.newPage(); watch(page); const where = 'calls';
+    await t.login(page, ADMIN); const n = page.__issues.length;
+    const setting = () => db.table('site_settings').find((x) => x.key === 'booking').value;
+    await page.goto(`${BASE}/admin/#calls`); await settle(page);
+    await page.click('[data-mark=done]'); await page.waitForTimeout(400);
+    expect(db.table('calls').find((c) => c.id === 'ca2').status === 'done', where, 'past call not marked done');
+    await page.click('[data-add-window]');
+    await page.click('[data-w="4"] .choice:nth-child(6)'); // add Saturday
+    await page.fill('[data-w="4"] [data-a]', '18:00'); await page.fill('[data-w="4"] [data-b]', '17:00');
+    await page.click('[data-hours] [type=submit]'); await page.waitForTimeout(200);
+    expect(setting().windows.length === 4 && /end time/.test(await page.textContent('[data-hours-error]')), where, 'backwards hours accepted');
+    await page.fill('[data-w="4"] [data-b]', '19:00');
+    await page.click('.choice:has([name=mode][value=paid])'); await page.fill('#bk-price', '₹1,499');
+    await page.selectOption('#bk-notice', '12'); await page.click('[data-hours] [type=submit]'); await page.waitForTimeout(400);
+    const v = setting();
+    expect(v.windows.length === 5 && v.windows[4].days.includes(6) && v.mode === 'paid' && v.paid.price === '₹1,499' && v.intro.title === 'Free intro call' && v.notice_hours === 12, where, `hours not saved: ${JSON.stringify(v).slice(0, 400)}`);
+    Object.assign(v, { mode: 'intro', notice_hours: 4 }); v.windows.pop();
+    const day = backend.rpc.get_booking().slots[0].slice(0, 10); const before = backend.rpc.get_booking().slots.length;
+    await page.fill('#bl-day', day); await page.click('[data-block] button'); await page.waitForTimeout(500);
+    expect(backend.rpc.get_booking().slots.length < before, where, 'blocked day still bookable');
+    await page.click('[data-unblock]'); await page.waitForTimeout(400);
+    expect(backend.rpc.get_booking().slots.length === before, where, 'day not opened again');
+    await page.click('.draft-row:has([data-dismiss=md1]) summary'); await page.click('[data-dismiss=md1]'); await page.waitForTimeout(400);
+    expect(db.table('message_drafts').find((d) => d.id === 'md1').status === 'dismissed', where, 'reply not hidden');
+    await page.click('[data-cancel="ca1"]'); await page.click('dialog .btn-danger'); await page.waitForTimeout(400);
+    expect(db.table('calls').find((c) => c.id === 'ca1').status === 'cancelled', where, 'coach could not cancel');
+    // Google and AI settings
+    await page.goto(`${BASE}/admin/#automation`); await settle(page);
+    await page.click('[data-see=welcome]');
+    expect(/Hi Asha/.test(await page.textContent('[data-seen=welcome]')), where, 'message preview does not fill in the name');
+    await page.fill('#ms-welcome-s', 'Welcome to the team'); await page.click('[data-save=messages] [type=submit]'); await page.waitForTimeout(300);
+    await page.fill('#ai-p', '5'); await page.click('[data-save=ai] [type=submit]'); await page.waitForTimeout(300);
+    await page.check('[data-save=daily] [name=enabled]'); await page.selectOption('#dl-h', '7'); await page.click('[data-save=daily] [type=submit]'); await page.waitForTimeout(500);
+    const cs = (k) => db.table('coach_settings').find((x) => x.key === k).value;
+    expect(cs('messages').welcome_subject === 'Welcome to the team' && /Welcome aboard!/.test(cs('messages').welcome_body) && cs('ai').photos_per_day === 5 && cs('ai').enabled === true && cs('daily').enabled && cs('daily').hour === 7, where, `settings not saved: ${JSON.stringify(db.table('coach_settings')).slice(0, 300)}`);
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.click('[data-copy-script]'); await page.waitForTimeout(500);
+    const script = await page.evaluate(() => navigator.clipboard.readText());
+    expect(/test-link-key/.test(script) && !/@@/.test(script) && /function setup/.test(script), where, 'script copied without the key');
+    await page.goto(`${BASE}/admin/#today`); await settle(page);
+    await page.click('.draft-row summary');
+    const wa = await page.getAttribute('.draft-row a[href*="wa.me"]', 'href');
+    expect(/Workout/.test(decodeURIComponent(wa)) && /Moong dal chilla/.test(decodeURIComponent(wa)), where, `WhatsApp text is wrong: ${wa?.slice(0, 200)}`);
+    issuesSince(page, n, where); await ctx.close();
+  });
+
+  await suite('flow: plan drafts', async () => {
+    const ctx = await newContext(1280); const page = await ctx.newPage(); watch(page); const where = 'plans';
+    await t.login(page, ADMIN); const n = page.__issues.length;
+    await page.goto(`${BASE}/admin/#draft/dr2`); await settle(page);
+    expect(/under 18/.test(await page.textContent('[data-view], main')) && !(await page.$('[data-editor]')), where, 'stopped draft shows an editor');
+    await page.goto(`${BASE}/admin/#draft/dr1`); await settle(page);
+    expect(!(await page.$('.dl b')), where, 'form answers are not escaped');
+    expect((await page.inputValue('[data-client]')) === CLIENT.id, where, 'client not matched by email');
+    await page.fill('#pe-t-kcal', '1900'); await page.fill('#pe-title', 'Lead 12 week plan <script>');
+    await page.click('[data-preview]'); await page.waitForSelector('.plan-preview iframe');
+    const frame = await (await page.$('.plan-preview iframe')).contentFrame(); await frame.waitForSelector('.cards canvas', { timeout: 5000 }).catch(() => {});
+    expect((await frame.$$('.cards canvas')).length >= 4, where, 'preview has no moving exercises');
+    expect((await frame.title()) === 'Lead 12 week plan <script>', where, `title not escaped: ${await frame.title()}`);
+    expect(await frame.evaluate(() => { try { return !parent.document; } catch { return true; } }), where, 'plan frame can reach the site');
+    await page.waitForTimeout(500); await page.screenshot({ path: join(shots, 'flow-plan-preview-1280.png') });
+    await page.click('.plan-preview [data-close]');
+    const items = await page.$$('[data-day="0"] [data-item]'); await page.click('[data-rm-ex="0:0"]');
+    expect((await page.$$('[data-day="0"] [data-item]')).length === items.length - 1, where, 'exercise not removed');
+    expect((await page.inputValue('#pe-t-kcal')) === '1900', where, 'edit lost when a row was removed');
+    await page.click('[data-act="1"]'); await page.click('dialog .btn-primary'); await page.waitForTimeout(900);
+    const pp = db.table('plan_pages').find((x) => x.client_id === CLIENT.id && x.is_active);
+    const live = db.table('plans').find((x) => x.client_id === CLIENT.id && x.is_active); const wp = db.table('workout_plans').find((x) => x.client_id === CLIENT.id && x.is_active);
+    expect(pp?.plan && live.daily_calories === 1900 && wp.days.every((d) => d.weekday) && wp.days[0].exercises.length === items.length - 1 && db.table('plan_drafts').find((d) => d.id === 'dr1').status === 'published', where, `publish incomplete: ${JSON.stringify({ kcal: live.daily_calories, days: wp.days.map((d) => d.weekday) })}`);
+    // Upload a page made elsewhere.
+    await page.goto(`${BASE}/admin/#client/${CLIENT.id}/plan`); await settle(page);
+    await page.setInputFiles('[data-upload]', { name: 'plan.html', mimeType: 'text/html', buffer: Buffer.from('<!doctype html><html><head><title>Uploaded plan</title></head><body><h1 id="x">Hello</h1><script>try{parent.document.body.innerHTML="hacked"}catch(e){document.getElementById("x").textContent="Sealed"}</script></body></html>') });
+    await page.waitForTimeout(700);
+    const act = db.table('plan_pages').filter((x) => x.client_id === CLIENT.id && x.is_active);
+    expect(act.length === 1 && act[0].title === 'Uploaded plan' && act[0].path.startsWith(`${CLIENT.id}/`), where, `upload wrong: ${JSON.stringify(act).slice(0, 200)}`);
+    await page.setInputFiles('[data-upload]', { name: 'x.html', mimeType: 'text/html', buffer: Buffer.from('just words') }); await page.waitForTimeout(300);
+    expect(db.table('plan_pages').length === 2, where, 'a non-page file was accepted');
+    // The weekday survives an edit in the plan builder.
+    const sel = await page.$('[data-dw]'); expect(sel && (await sel.inputValue()) === wp.days[0].weekday, where, 'weekday not shown in the plan builder');
+    issuesSince(page, n, where); await ctx.close();
+
+    const { ctx: c2, page: p2 } = await page390(); await t.login(p2, CLIENT); const m = p2.__issues.length;
+    await p2.goto(`${BASE}/portal/plan/`); await settle(p2);
+    await p2.click('[data-open-plan]'); await p2.waitForSelector('.plan-full iframe');
+    const f2 = await (await p2.$('.plan-full iframe')).contentFrame(); await f2.waitForSelector('#x'); await p2.waitForTimeout(200);
+    expect((await f2.textContent('#x')) === 'Sealed' && !(await p2.textContent('body')).startsWith('hacked'), where, 'uploaded page is not sealed off');
+    await p2.keyboard.press('Escape'); expect(!(await p2.$('.plan-full')), where, 'Escape does not close the plan');
+    db.table('plan_pages').forEach((x) => { x.is_active = !!x.plan; });
+    await p2.goto(`${BASE}/portal/plan/#animated`); await p2.reload(); await settle(p2); await p2.waitForSelector('.plan-full iframe', { timeout: 4000 }).catch(() => fail(where, 'link to the animated plan did not open it'));
+    const f3 = await (await p2.$('.plan-full iframe')).contentFrame(); await f3.waitForSelector('.cards canvas'); await p2.waitForTimeout(600);
+    expect((await f3.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1, where, 'animated plan is wider than the phone');
+    await p2.screenshot({ path: join(shots, 'flow-plan-client-390.png') });
+    await f3.evaluate(() => document.querySelector('#train').scrollIntoView()); await p2.waitForTimeout(500); await p2.screenshot({ path: join(shots, 'flow-plan-client-train-390.png') });
+    issuesSince(p2, m, where); await c2.close();
+  });
+
+  await suite('flow: food helper', async () => {
+    const { ctx, page } = await page390(); const where = 'helper';
+    await t.login(page, CLIENT); const n = page.__issues.length;
+    await page.goto(`${BASE}/portal/ask/`); await settle(page);
+    await page.click('[data-agree] button'); expect(/Tick the box/.test(await page.textContent('[data-err]')), where, 'agreement not required');
+    await page.screenshot({ path: join(shots, 'flow-ask-agree-390.png'), fullPage: true });
+    await page.check('[data-agree] [name=agree]'); await page.click('[data-agree] button'); await settle(page);
+    expect(db.table('ai_consents').some((c) => c.client_id === CLIENT.id && c.version), where, 'agreement not saved');
+    await page.screenshot({ path: join(shots, 'flow-ask-empty-390.png') });
+    await page.click('[data-idea]'); await page.waitForTimeout(600);
+    expect((await page.$$('.msg')).length === 2 && !(await page.$('.msg img')) && (await page.$$('.msg li')).length === 2, where, 'answer missing or not escaped');
+    await page.fill('[data-ask] textarea', 'What about my blood report?'); await page.click('[data-ask] .send'); await page.waitForTimeout(500);
+    await page.fill('[data-ask] textarea', 'fail please'); await page.click('[data-ask] .send'); await page.waitForTimeout(500);
+    expect((await page.inputValue('[data-ask] textarea')) === 'fail please' && (await page.$$('.msg')).length === 4, where, 'a failed question is lost');
+    await checkLayout(page, where); await page.screenshot({ path: join(shots, 'flow-ask-390.png') });
+    // Photo to macros
+    await page.goto(`${BASE}/portal/logs/#food`); await settle(page);
+    const before = count('food_logs', (r) => r.client_id === CLIENT.id && r.log_date === today);
+    await page.click('[data-photo-food]'); await page.click('dialog [data-submit]'); await page.waitForTimeout(200);
+    expect(/Choose a photo/.test(await page.textContent('dialog')), where, 'could send without a photo');
+    await page.setInputFiles('#ph-file', join(here, 'photo-with-gps.jpg')); await page.waitForSelector('[data-ph-img]:not([hidden])');
+    await page.click('dialog [data-submit]'); await page.waitForSelector('[data-pi]');
+    expect(backend.log.ai.at(-1).jpeg && !backend.log.ai.at(-1).exif, where, 'photo was sent with its hidden details');
+    await page.screenshot({ path: join(shots, 'flow-photo-390.png') });
+    await page.fill('[data-pi="0"] [name=calories]', '180'); await page.click('dialog [data-submit]'); await page.waitForTimeout(600);
+    const added = db.table('food_logs').filter((r) => r.client_id === CLIENT.id && r.notes === 'Estimated from a photo');
+    expect(added.length === 2 && added[0].calories === 180 && count('food_logs', (r) => r.client_id === CLIENT.id && r.log_date === today) === before + 2, where, `photo foods not saved: ${JSON.stringify(added).slice(0, 200)}`);
+    // Daily message switch
+    await page.goto(`${BASE}/portal/profile/`); await settle(page); await page.uncheck('[data-daily]'); await page.waitForTimeout(300);
+    expect(db.table('profiles').find((p) => p.id === CLIENT.id).daily_message === false, where, 'daily message switch not saved');
+    issuesSince(page, n + 0, where, /429/); await ctx.close();
+    const a = await newContext(1280); const ap = await a.newPage(); watch(ap); await t.login(ap, ADMIN);
+    await ap.goto(`${BASE}/admin/#client/${CLIENT.id}/food`); await settle(ap);
+    expect(/health question/.test(await ap.textContent('.chat-log')), where, 'coach does not see the flagged question'); await a.close();
   });
 
   await suite('flow: review form', async () => {

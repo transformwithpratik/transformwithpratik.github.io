@@ -5,6 +5,7 @@ import { lineChart, barChart } from '../lib/charts.js';
 import { movingAverage } from '../lib/calc.js';
 import { loadDays, targetsOf, habitsMet, streak, nextCheckin, weekdayName } from './data.js';
 import { openQuickLog } from './quicklog.js';
+import { helperReady } from './ai.js';
 
 const ctx = await mountPortal({ active: 'dashboard', title: 'Dashboard' });
 if (ctx) render(ctx).catch((err) => setHTML(ctx.content, html`<div class="notice danger">Could not load your dashboard. ${err.message}</div>`));
@@ -90,6 +91,7 @@ async function render({ user, profile, content }) {
           <button class="btn btn-primary btn-sm" type="button" data-quicklog>Update checklist</button>
           <a class="btn btn-ghost btn-sm" href="/portal/logs/#food">Log food</a>
           <a class="btn btn-ghost btn-sm" href="/portal/logs/#workouts">Log workout</a>
+          <a class="btn btn-ghost btn-sm" href="/portal/ask/" data-ask-link hidden>What should I eat next?</a>
         </div>
       </section>
 
@@ -147,6 +149,7 @@ async function render({ user, profile, content }) {
   barChart($('[data-cal-chart]'), days.slice(-14).map((d) => ({ x: d.date, y: d.calories || 0 })), { target: t.calories, unit: ' kcal', label: 'Calories per day', emptyText: 'Log food or daily totals to see your calories here.' });
   renderHabits($('[data-habits]'), days, t);
 
+  helperReady().then((ok) => { const a = $('[data-ask-link]'); if (a) a.hidden = !ok; });
   $('[data-quicklog]').addEventListener('click', () => openQuickLog({
     clientId: user.id, date: today, targets: t, plan: plans.targets, foodEntries: todayData.foodEntries,
     onSaved: () => render({ user, profile, content }),

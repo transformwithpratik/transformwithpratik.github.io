@@ -10,8 +10,33 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 export function createFakeBackend(seed) {
   const state = structuredClone(seed);
   const db = createDB(state);
-  const log = { storage: [], rpc: [], auth: [] };
+  const log = { storage: [], rpc: [], auth: [], ai: [] }; const files = {};
   const shortName = (n) => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p.at(-1)[0]}.` : p[0] || 'Client'; };
+
+  const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  function freeSlots(b) {
+    const out = []; const taken = [...db.table('calls').filter((c) => c.status === 'booked'), ...db.table('busy_times')];
+    for (let d = 0; d <= b.days_ahead; d += 1) {
+      const day = new Date(Date.now() + 5.5 * 36e5 + d * 864e5).toISOString().slice(0, 10); const iso = DAYS.indexOf(DAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]) || 7;
+      for (const w of b.windows) if (w.days.includes(iso)) for (let t = +new Date(`${day}T${w.start}:00+05:30`); t + b.slot_minutes * 6e4 <= +new Date(`${day}T${w.end}:00+05:30`); t += b.slot_minutes * 6e4) if (t >= Date.now() + b.notice_hours * 36e5 && !taken.some((c) => t < +new Date(c.end_at) && t + b.slot_minutes * 6e4 > +new Date(c.start_at))) out.push(new Date(t).toISOString());
+    }
+    return out.sort();
+  }
+  const callJson = (c) => ({ name: c.name.split(' ')[0], title: c.title, status: c.status, start_at: c.start_at, end_at: c.end_at, when: `${new Date(c.start_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true })} IST`, meet_url: c.meet_url || null, can_change: c.status === 'booked' && new Date(c.start_at) > new Date(), manage_url: `/book/?call=${c.manage_key}` });
+
+  // Food helper stand-in: fixed answers, same shapes and limits as the real function.
+  const ai = (body, uid) => {
+    const me = db.table('profiles').find((p) => p.id === uid);
+    if (body.action === 'models') return { configured: true, models: [{ id: 'gemini-flash-latest', name: 'Gemini Flash Latest' }] };
+    if (body.action === 'draft') { const d = db.table('plan_drafts').find((x) => x.assessment_id === body.assessment_id); Object.assign(d, { status: 'ready', error: null }); return { ok: true, status: 'ready' }; }
+    if (!me) return { __status: 401, error: 'Please log in again.' };
+    if (me.role === 'client' && !db.table('ai_consents').some((c) => c.client_id === uid)) return { __status: 403, error: 'Please agree to the AI notice first.' };
+    if (body.action === 'photo') { log.ai.push({ kind: 'photo', jpeg: Buffer.from(body.image, 'base64').subarray(0, 2).toString('hex') === 'ffd8', exif: Buffer.from(body.image, 'base64').includes('Exif') }); return { items: [{ name: 'Roti', quantity: '2 rotis', grams: 80, calories: 200, protein_g: 6, carbs_g: 36, fat_g: 3, fiber_g: 5 }, { name: 'Paneer sabzi', quantity: '1 katori', grams: 150, calories: 290, protein_g: 15, carbs_g: 8, fat_g: 22, fiber_g: 2 }], confidence: 'medium', notes: 'The oil is a guess.', left: 7 }; }
+    if (/fail/.test(body.message)) return { __status: 429, error: 'The AI is busy right now. Try again in a minute.' };
+    const flag = /blood report/.test(body.message) ? 'medical' : null; const reply = flag ? 'A doctor should answer that one. Pratik has been told.' : 'You have about 60 g protein left.\n- 150 g paneer bhurji with 2 rotis\n- 1 katori dal and a bowl of dahi\n<img src=x onerror=alert(1)>';
+    db.insert('ai_messages', { client_id: uid, role: 'user', body: body.message, flag }); db.insert('ai_messages', { client_id: uid, role: 'assistant', body: reply, flag });
+    return { reply, flag, left: 20 };
+  };
 
   const rpc = {
     submit_lead({ p }) {
@@ -67,6 +92,30 @@ export function createFakeBackend(seed) {
     get_public_reviews({ p_limit = 12 }) {
       return db.select({ table: 'feedback', filters: [{ col: 'status', op: 'eq', val: 'approved' }, { col: 'consent_public', op: 'eq', val: true }], order: [{ col: 'featured', ascending: false }, { col: 'created_at', ascending: false }], limit: p_limit }).rows
         .map((f) => ({ id: f.id, display_name: f.is_anonymous ? 'Anonymous' : f.display_name || shortName(f.name), rating: f.rating, relationship: f.relationship, body: f.feedback, created_at: f.created_at, featured: f.featured }));
+    },
+    // Booking: the same rules as private.free_slots, in a few lines.
+    get_booking() {
+      const b = db.table('site_settings').find((s) => s.key === 'booking')?.value || {}; const m = b[b.mode] || {};
+      return { enabled: b.enabled, mode: b.mode, minutes: b.slot_minutes, title: m.title, price: m.price || null, note: m.note || null, slots: b.enabled ? freeSlots(b) : [] };
+    },
+    book_call({ p }) {
+      const b = rpc.get_booking(); if (!b.slots.includes(p.slot)) return { ok: false, errors: { slot: 'Someone just took that time. Please pick another.' } };
+      const r = rpc.submit_lead({ p }); if (!r.ok) return r;
+      const start = new Date(p.slot); const [c] = db.insert('calls', { lead_id: r.id, name: p.name.trim(), email: p.email.toLowerCase(), whatsapp: p.whatsapp, kind: b.mode, title: b.title, start_at: start.toISOString(), end_at: new Date(+start + b.minutes * 6e4).toISOString(), status: 'booked', manage_key: crypto.randomUUID(), meet_url: null });
+      db.table('leads').find((l) => l.id === r.id).status = 'consult_booked';
+      db.insert('message_drafts', { lead_id: r.id, kind: 'intro', to_email: c.email, subject: 'Your call with me', body: `Hi ${c.name.split(' ')[0]},\n\nForm: https://forms.gle/x`, status: 'queued' });
+      return { ok: true, call: callJson(c), key: c.manage_key };
+    },
+    get_call({ p_key }) { const c = db.table('calls').find((x) => x.manage_key === p_key); return c ? callJson(c) : null; },
+    move_call({ p_key, p_slot }) { const c = db.table('calls').find((x) => x.manage_key === p_key); const b = rpc.get_booking(); if (!b.slots.includes(p_slot)) return { ok: false, error: 'That time has just been taken. Pick another.' }; Object.assign(c, { start_at: new Date(p_slot).toISOString(), end_at: new Date(+new Date(p_slot) + b.minutes * 6e4).toISOString() }); return { ok: true, call: callJson(c) }; },
+    cancel_call({ p_key }) { const c = db.table('calls').find((x) => x.manage_key === p_key); Object.assign(c, { status: 'cancelled', cancelled_by: 'client' }); return { ok: true, call: callJson(c) }; },
+    coach_counts() { return { calls_upcoming: db.table('calls').filter((c) => c.status === 'booked' && new Date(c.end_at) > new Date()).length, drafts_ready: db.table('plan_drafts').filter((d) => d.status === 'ready').length }; },
+    google_link_info() { return { key: 'test-link-key', last_seen: null, account: null, sheet_url: null }; },
+    daily_messages() {
+      return db.table('profiles').filter((p) => p.role === 'client' && p.status === 'active').map((p) => {
+        const w = db.table('workout_plans').find((x) => x.client_id === p.id && x.is_active); const n = db.table('nutrition_plans').find((x) => x.client_id === p.id && x.is_active); const t = db.table('plans').find((x) => x.client_id === p.id && x.is_active);
+        return { id: p.id, name: p.full_name, phone: p.phone || null, daily_message: p.daily_message !== false, plan: w || n ? { day: 'Tuesday 29 December', has_workouts: !!w, dated: true, session: w?.days[0], meals: n?.meals || [], calories: t?.daily_calories, protein_g: t?.protein_g, steps: t?.steps_target || 8000 } : null };
+      });
     },
     admin_overview() {
       const prof = db.table('profiles').filter((p) => p.role === 'client');
@@ -128,7 +177,7 @@ export function createFakeBackend(seed) {
   }
 
   return {
-    state, db, log, rpc,
+    state, db, log, rpc, ai,
     handle(kind, body) {
       try {
         if (kind === 'db') return runQuery(body);
@@ -138,7 +187,7 @@ export function createFakeBackend(seed) {
           return fn ? { data: fn(body.args || {}, body.uid), error: null } : { data: null, error: { message: `Could not find the function public.${body.name}` } };
         }
         if (kind === 'auth') return auth(body);
-        if (kind === 'storage') { log.storage.push(body); return { ok: true }; }
+        if (kind === 'storage') { if (body.action === 'download') return { text: files[body.path] }; if (body.text) files[body.path] = body.text; if (body.action === 'remove') body.paths.forEach((x) => delete files[x]); log.storage.push({ ...body, text: undefined }); return { ok: true }; }
       } catch (e) {
         return { data: null, error: { message: e.message } };
       }

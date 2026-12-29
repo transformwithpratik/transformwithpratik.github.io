@@ -638,6 +638,25 @@ dialog.player::backdrop { background: rgba(10, 10, 10, 0.82); }
 .pick b { display: block; color: var(--text); font-size: 1.0625rem; }
 .pick input:checked + span { border-color: var(--accent); background: var(--tint); }
 
+/* ---------- Booking ---------- */
+.split > *, .split .form > *, [data-slots], [data-move-slots] { min-width: 0; }
+.day-row { position: relative; display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 8px; margin: -3px; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.day-chip { flex: none; width: 66px; min-height: 78px; display: grid; justify-items: center; align-content: center; gap: 1px; border: 1.5px solid var(--line); border-radius: var(--r); background: var(--field); color: var(--text); font-size: var(--t-xs); line-height: 1.25; }
+.day-chip b { font-size: 1.375rem; font-variation-settings: 'wdth' 112; line-height: 1.1; }
+.day-chip:hover { border-color: var(--line-2); }
+.day-chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.slot-group { margin-top: 18px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.slots .choice span { width: 100%; justify-content: center; flex-direction: column; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.slots small { font-weight: 500; font-size: 12px; }
+[data-slots] .hint, [data-move-slots] .hint { margin: 14px 0 0; }
+[data-picked] { justify-content: space-between; font-weight: 650; margin: 0; }
+.more-details { border-block: 1px solid var(--line); padding-block: 14px; }
+.more-details > summary { cursor: pointer; font-weight: 650; }
+.call-card { margin-top: 20px; }
+.call-when { font-size: clamp(1.4rem, 1.1rem + 1.4vw, 1.9rem); font-weight: 800; font-variation-settings: 'wdth' 110; line-height: 1.2; margin: 0 0 8px; }
+.call-card p:last-child { margin-bottom: 0; }
+
 /* ---------- Phone action bar ---------- */
 .action-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(10, 10, 10, 0.94); transform: translateY(110%); transition: transform .28s var(--ease); }
 .action-bar.on { transform: none; }

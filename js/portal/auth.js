@@ -123,7 +123,7 @@ async function registerPage() {
   if (data.session) { await goHome(data.session); return; }
   const settings = await authSettings();
   if (settings.disable_signup) {
-    setHTML(box, html`${raw(brand)}<h1>Sign-ups are paused</h1><p class="muted">New accounts are created after a consult call. <a href="/book">Send your details</a> and I will get back to you.</p>`);
+    setHTML(box, html`${raw(brand)}<h1>Sign-ups are paused</h1><p class="muted">New accounts are created after an intro call. <a href="/book">Book one</a> and I will get back to you.</p>`);
     return;
   }
   setHTML(box, html`${raw(brand)}
@@ -252,7 +252,7 @@ async function pendingPage() {
   const wa = waLink(s.contact?.whatsapp, `Hi Pratik, I just created my portal account (${data.session.user.email}).`);
   const status = profile?.status || 'pending';
   const copy = {
-    pending: { tag: 'Waiting for approval', h: 'Your account is created', p: 'Pratik approves every client account personally, usually within a day of your consult call. You will get an email when your portal is ready. Meanwhile, the free tools are open to you.' },
+    pending: { tag: 'Waiting for approval', h: 'Your account is created', p: 'Pratik approves every client account personally, usually within a day of your call. You will get an email when your portal is ready. Meanwhile, the free tools are open to you.' },
     rejected: { tag: 'Not active', h: 'Your account is not active', p: 'Coaching was not set up for this account. If you think this is a mistake, get in touch.' },
     inactive: { tag: 'Paused', h: 'Your coaching is paused', p: 'Your account is inactive right now. Get in touch to restart your coaching; your past logs are kept safe.' },
     completed: { tag: 'Completed', h: 'Your coaching programme has ended', p: 'Thank you for working together. Your history is kept safe. Get in touch to start a new block.' },

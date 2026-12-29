@@ -208,12 +208,15 @@ async function food(el, c) {
   const rows = await q(supa.from('food_logs').select('*').eq('client_id', c.id).gte('log_date', from).order('log_date', { ascending: false }).order('created_at'));
   const daily = await q(supa.from('daily_logs').select('*').eq('client_id', c.id).gte('log_date', from));
   const days = [...new Set([...rows.map((r) => r.log_date), ...daily.map((d) => d.log_date)])].sort().reverse();
-  setHTML(el, days.length ? html`<p class="small muted">Last 14 days.</p>${days.map((d) => {
+  const chat = (await q(supa.from('ai_messages').select('id,created_at,role,body,flag').eq('client_id', c.id).order('id', { ascending: false }).limit(60))).reverse();
+  const flagged = chat.some((m) => m.flag);
+  const chatPanel = chat.length ? html`<details class="panel" style="margin-bottom:16px" ${flagged ? raw('open') : ''}><summary style="cursor:pointer;font-weight:700">Food helper chat ${flagged ? html`<span class="tag tag-yellow">Needs a look</span>` : ''}</summary><div class="chat-log" style="margin-top:14px;max-height:420px">${chat.map((m) => html`<div class="msg ${m.role === 'user' ? 'me' : ''}"><p class="small muted" style="margin:0">${m.role === 'user' ? c.full_name || 'Client' : 'AI helper'}, ${fmtDateTime(m.created_at)}${m.flag ? ` (${m.flag === 'medical' ? 'health question' : 'please check in with them'})` : ''}</p><p class="pre-wrap">${m.body}</p></div>`)}</div></details>` : '';
+  setHTML(el, html`${chatPanel}${days.length ? html`<p class="small muted">Last 14 days.</p>${days.map((d) => {
     const items = rows.filter((r) => r.log_date === d); const t = sumMacros(items); const dl = daily.find((x) => x.log_date === d);
     return html`<details class="day" style="margin-bottom:10px"><summary>${fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}<span>${items.length ? `${fmtNum(t.calories)} kcal · P ${fmtNum(t.protein_g)} g · C ${fmtNum(t.carbs_g)} · F ${fmtNum(t.fat_g)}` : dl?.calories ? `Totals: ${fmtNum(dl.calories)} kcal · P ${fmtNum(dl.protein_g || 0)} g` : 'No food'}${dl ? ` · ${dl.steps ? `${fmtNum(dl.steps)} steps` : ''}${dl.workout_done ? ' · trained' : ''}` : ''}</span></summary>
       ${items.length ? html`<table class="ex-table"><tbody>${items.map((r) => html`<tr><td><b>${label('meal', r.meal)}</b> ${r.food_name}${r.quantity ? html` <span class="muted">${fmtNum(r.quantity, 1)} ${r.unit || ''}</span>` : ''}${r.notes ? html`<div class="ex-note">${r.notes}</div>` : ''}</td><td>${fmtNum(r.calories || 0)} kcal</td><td>P ${fmtNum(r.protein_g || 0)}</td></tr>`)}</tbody></table>` : ''}
       ${dl?.notes ? html`<p class="small" style="padding:10px 16px;margin:0">${dl.notes}</p>` : ''}</details>`;
-  })}` : html`<div class="empty"><h3>No food logged in the last 14 days</h3></div>`);
+  })}` : html`<div class="empty"><h3>No food logged in the last 14 days</h3></div>`}`);
 }
 
 async function workouts(el, c) {

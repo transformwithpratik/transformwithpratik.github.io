@@ -80,6 +80,8 @@ export function showErrors(form, errors = {}) {
     const slot = form.querySelector(`[data-error-for="${CSS.escape(name)}"]`);
     if (input) { input.setAttribute('aria-invalid', 'true'); if (slot?.id) input.setAttribute('aria-describedby', slot.id); }
     if (slot) slot.textContent = msg;
+    // The message goes away as soon as the field is changed.
+    form.querySelectorAll(`[name="${CSS.escape(name)}"]`).forEach((el) => el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); if (slot) slot.textContent = ''; const g = form.querySelector('[data-error-for="form"]'); if (g) g.textContent = ''; }, { once: true }));
     if (!first) first = input || slot;
   }
   const general = form.querySelector('[data-error-for="form"]');

@@ -5,6 +5,7 @@ import { $, $$, html, raw, setHTML, toast, busy, intOrNull, numOrNull, fmtDate, 
 import { openModal } from '../lib/portal.js';
 import { signedUrl } from '../lib/supabase.js';
 import { calorieTargets, ACTIVITY, GOALS } from '../lib/calc.js';
+import { planPagesPanel } from './drafts.js';
 
 export async function renderPlanTab(el, c) {
   const [targets, workout, nutrition, exercises, others, latestW] = await Promise.all([
@@ -22,6 +23,7 @@ export async function renderPlanTab(el, c) {
   let custom = structuredClone(t.custom_log_fields || []);
 
   setHTML(el, html`
+    <div data-plan-pages></div>
     <datalist id="pb-ex">${exercises.map((x) => html`<option value="${x.name}"></option>`)}</datalist>
     <section class="panel"><div class="panel-head"><h3>Daily targets</h3><button class="btn btn-quiet btn-sm" type="button" data-suggest>Suggest from calculator</button></div>
       <form class="form" data-targets>
@@ -69,6 +71,8 @@ export async function renderPlanTab(el, c) {
         <fieldset><legend>Food substitutions</legend><div data-subs></div><button class="btn btn-quiet btn-sm" type="button" data-add-sub>Add swap</button></fieldset>
         <button class="btn btn-primary btn-sm" type="submit">Save nutrition plan</button>
       </form></section>`);
+
+  planPagesPanel($('[data-plan-pages]', el), c).catch((err) => toast(err.message, 'error'));
 
   // ---------------- Targets
   const tf = $('[data-targets]', el);
@@ -121,12 +125,12 @@ export async function renderPlanTab(el, c) {
     const f = $('[data-wform]', el).elements;
     W.title = f.title.value; W.starts_on = f.starts_on.value; W.notes = f.notes.value;
     W.days = $$('[data-day]', el).map((d) => ({
-      name: $('[data-dn]', d).value, focus: $('[data-df]', d).value,
+      name: $('[data-dn]', d).value, focus: $('[data-df]', d).value, weekday: $('[data-dw]', d).value,
       exercises: $$('[data-exrow]', d).map((r) => Object.fromEntries(['name', 'sets', 'reps', 'rest', 'notes', 'video_url', 'substitutions'].map((k) => [k, $(`[data-x="${k}"]`, r).value.trim()]))).filter((x) => x.name),
     }));
   };
   const drawW = () => setHTML($('[data-days]', el), W.days.length ? W.days.map((d, i) => html`<div class="builder-day" data-day="${i}">
-    <div class="cluster"><input class="input" data-dn value="${d.name || `Day ${i + 1}`}" style="flex:1;min-height:40px" aria-label="Day name"><input class="input" data-df value="${d.focus || ''}" placeholder="Focus, e.g. Upper body" style="flex:1;min-height:40px" aria-label="Focus">
+    <div class="cluster"><input class="input" data-dn value="${d.name || `Day ${i + 1}`}" style="flex:1;min-height:40px" aria-label="Day name"><input class="input" data-df value="${d.focus || ''}" placeholder="Focus, e.g. Upper body" style="flex:1;min-height:40px" aria-label="Focus"><select class="input" data-dw style="flex:0 1 150px;min-height:40px" aria-label="Weekday"><option value="">Any day</option>${[['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']].map(([k, n]) => html`<option value="${k}" ${k === d.weekday ? raw('selected') : ''}>${n}</option>`)}</select>
       <button class="btn btn-quiet btn-sm" type="button" data-mv-day="${i}" data-dir="-1" ${i === 0 ? raw('disabled') : ''}>Up</button><button class="btn btn-quiet btn-sm" type="button" data-rm-day="${i}">Remove day</button></div>
     ${(d.exercises || []).map((x, j) => html`<div class="builder-row" data-exrow>
       <input class="input" data-x="name" list="pb-ex" value="${x.name || ''}" placeholder="Exercise" aria-label="Exercise">

@@ -10,14 +10,14 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_IN">
 <meta property="og:url" content="https://transformwithpratik.github.io/book/">
-<meta property="og:title" content="Start your transformation | Transform with Pratik">
-<meta property="og:description" content="Tell Pratik about your goal, schedule and food preferences. Two short steps, then a personal reply within 24 hours to set up your consult call.">
+<meta property="og:title" content="Book a free intro call | Transform with Pratik">
+<meta property="og:description" content="Pick a time for a free 30-minute call with Pratik Jain. We talk about your goal, your week and whether online coaching fits.">
 <meta property="og:image" content="https://transformwithpratik.github.io/assets/og-default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Start your transformation | Transform with Pratik">
-<meta name="twitter:description" content="Tell Pratik about your goal, schedule and food preferences. Two short steps, then a personal reply within 24 hours to set up your consult call.">
+<meta name="twitter:title" content="Book a free intro call | Transform with Pratik">
+<meta name="twitter:description" content="Pick a time for a free 30-minute call with Pratik Jain. We talk about your goal, your week and whether online coaching fits.">
 <meta name="twitter:image" content="https://transformwithpratik.github.io/assets/og-default.png">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
@@ -26,10 +26,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=2026122902">
+<link rel="stylesheet" href="/css/site.css?v=2026122903">
 <!-- /@head -->
-<title>Start your transformation | Transform with Pratik</title>
-<meta name="description" content="Tell Pratik about your goal, schedule and food preferences. Two short steps, then a personal reply within 24 hours to set up your consult call.">
+<title>Book a free intro call | Transform with Pratik</title>
+<meta name="description" content="Pick a time for a free 30-minute call with Pratik Jain. We talk about your goal, your week and whether online coaching fits.">
 </head>
 <body>
 <!-- @header -->
@@ -90,15 +90,25 @@
     <div class="split wide-left" style="align-items:start">
       <div>
         <div data-form-view>
-          <h1 style="font-size:var(--t-h2)">Start your transformation</h1>
-          <p class="lead muted" style="max-width:56ch">Two short steps. I read every enquiry myself and reply within 24 hours on WhatsApp or email to set up a consult call.</p>
+          <h1 style="font-size:var(--t-h2)" data-book-title>Book your free intro call</h1>
+          <p class="lead muted" style="max-width:56ch" data-book-note>Pick a time, tell me a little about you, and we talk on Google Meet.</p>
 
           <form class="form-card form" id="leadForm" novalidate style="margin-top:28px">
             <div class="stepper" aria-hidden="true"><span class="on" data-step-bar="1"></span><span data-step-bar="2"></span></div>
-            <p class="small muted" style="margin:-12px 0 4px" data-step-label>Step 1 of 2: About you</p>
+            <p class="small muted" style="margin:-12px 0 4px" data-step-label>Step 1 of 2: Pick a time</p>
             <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
 
             <div class="form" data-step="1">
+              <div data-slots aria-live="polite"><div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:220px;margin-top:16px"></div></div>
+              <p class="field-error" data-error-for="slot" id="e-slot" role="alert"></p>
+              <div class="form-actions">
+                <button class="btn btn-quiet btn-sm" type="button" data-no-slot>No time that suits you?</button>
+                <button class="btn btn-primary" type="button" data-next>Continue</button>
+              </div>
+            </div>
+
+            <div class="form" data-step="2" hidden>
+              <p class="notice ok" data-picked hidden><span></span><button class="link-btn" type="button" data-back>Change</button></p>
               <div class="field">
                 <label for="l-name">Full name <span class="req">*</span></label>
                 <input class="input" id="l-name" name="name" autocomplete="name" required maxlength="100">
@@ -144,13 +154,8 @@
                 </div>
                 <p class="field-error" data-error-for="goal" id="e-goal"></p>
               </fieldset>
-              <div class="form-actions">
-                <span class="small muted">Takes about 2 minutes</span>
-                <button class="btn btn-primary" type="button" data-next>Continue</button>
-              </div>
-            </div>
-
-            <div class="form" data-step="2" hidden>
+              <details class="more-details"><summary>Tell me more before we talk <span class="muted">(optional, 1 minute)</span></summary>
+              <div class="form" style="margin-top:18px">
               <div class="form-row">
                 <div class="field">
                   <label for="l-target">Target weight <span class="muted">(optional)</span></label>
@@ -225,32 +230,20 @@
                 <label for="l-msg">Anything else?</label>
                 <textarea class="input" id="l-msg" name="message" maxlength="2000"></textarea>
               </div>
+              </div></details>
               <label class="check"><input type="checkbox" name="consent" id="l-consent"> <span>I agree that Pratik can contact me on WhatsApp or email about coaching, and store these details as described in the <a href="/privacy" target="_blank">privacy notice</a>.</span></label>
               <p class="field-error" data-error-for="consent" id="e-consent"></p>
               <p class="field-error" data-error-for="form" id="e-form" role="alert"></p>
               <div class="form-actions">
                 <button class="btn btn-quiet" type="button" data-back>Back</button>
-                <button class="btn btn-primary" type="submit">Send my details</button>
+                <button class="btn btn-primary" type="submit" data-submit-label>Book my call</button>
               </div>
             </div>
           </form>
         </div>
 
-        <div data-success-view hidden tabindex="-1">
-          <span class="tag tag-yellow">Received</span>
-          <h1 style="font-size:var(--t-h2);margin-top:14px">Thanks, <span data-first-name></span>. Your details are with me.</h1>
-          <p class="lead muted" style="max-width:56ch">I will read them and reply within 24 hours to set up a short consult call. Here is what happens next.</p>
-          <ol class="steps" style="margin-top:28px">
-            <li style="border-color:var(--line)"><h3>I review your details</h3><p class="muted">Your goal, schedule, food preferences and anything that needs care.</p></li>
-            <li style="border-color:var(--line)"><h3>We talk</h3><p class="muted">A short call to understand your week and answer your questions. No pressure to sign up.</p></li>
-            <li style="border-color:var(--line)"><h3>You get your plan</h3><p class="muted">If coaching is a good fit, you get access to the client portal and your personal plan.</p></li>
-          </ol>
-          <div class="cluster" style="margin-top:28px">
-            <a class="btn btn-primary" data-wa-cta hidden target="_blank" rel="noopener">Message me on WhatsApp</a>
-            <a class="btn btn-ghost" href="/calculator">Try the calorie calculator</a>
-            <a class="btn btn-quiet" href="/nutrition">Browse recipes</a>
-          </div>
-        </div>
+        <div data-success-view hidden tabindex="-1"></div>
+        <div data-manage-view hidden></div>
       </div>
 
       <aside class="stack" style="--stack:20px">
@@ -264,10 +257,10 @@
           </ul>
         </div>
         <div class="card card-flat">
-          <h2 style="font-size:1.25rem">Prefer to talk first?</h2>
+          <h2 style="font-size:1.25rem">Prefer to write?</h2>
           <p class="muted">Email <a href="mailto:transformwithpratik@gmail.com" data-contact="email"><span data-contact-text="email">transformwithpratik@gmail.com</span></a><span data-wa-side hidden> or <a data-contact="whatsapp" href="#">message on WhatsApp</a></span>.</p>
         </div>
-        <p class="small muted">Your details are only used to reply to your enquiry and plan your coaching. They are never sold or shared.</p>
+        <p class="small muted">Your details are only used for your call and to plan your coaching. They are never sold.</p>
       </aside>
     </div>
   </div>
@@ -326,6 +319,6 @@
 </footer>
 <div class="toasts" aria-live="polite" data-toasts></div>
 <!-- /@footer -->
-<script type="module" src="/js/pages/book.js?v=2026122902"></script>
+<script type="module" src="/js/pages/book.js?v=2026122903"></script>
 </body>
 </html>

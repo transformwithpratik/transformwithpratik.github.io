@@ -60,6 +60,7 @@ write('portal/pending', authPage({ title: 'Account status', side: 'Your coaching
 
 write('portal/dashboard', appPage({ title: 'Dashboard', script: '/js/portal/dashboard.js' }));
 write('portal/logs', appPage({ title: 'Food and workouts', script: '/js/portal/logs.js' }));
+write('portal/ask', appPage({ title: 'Food helper', script: '/js/portal/ask.js' }));
 write('portal/progress', appPage({ title: 'Progress', script: '/js/portal/progress.js' }));
 write('portal/checkins', appPage({ title: 'Weekly check-in', script: '/js/portal/checkins.js' }));
 write('portal/plan', appPage({ title: 'My plan', script: '/js/portal/plan.js' }));

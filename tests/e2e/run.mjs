@@ -49,6 +49,7 @@ async function newContext(width) {
     if (url.pathname === '/auth/v1/settings') return json({ external: { google: false, email: true }, disable_signup: false, mailer_autoconfirm: false });
     if (url.pathname === '/functions/v1/send-email') return json(req.method() === 'GET' ? { provider: null } : { processed: 0 });
     if (url.pathname === '/functions/v1/delete-account') return json({ ok: true });
+    if (url.pathname === '/functions/v1/ai-coach') { if (req.method() === 'GET') return json({ configured: true }); let who = null; try { who = JSON.parse(atob(req.headers().authorization.split('.')[1])).sub; } catch { /* anon */ } const { __status = 200, ...out } = backend.ai(JSON.parse(req.postData()), who); return json(out, __status); }
     if (req.method() === 'POST' && url.pathname.startsWith('/storage/v1/object/story-uploads/')) {
       const body = req.postDataBuffer();
       backend.log.storage.push({ action: 'anon-upload', path: url.pathname.split('/story-uploads/')[1], bytes: body?.length || 0, jpeg: body?.[0] === 0xff && body?.[1] === 0xd8, exif: !!body?.includes('Exif') });
@@ -63,7 +64,8 @@ async function newContext(width) {
 function watch(page, label) {
   const issues = [];
   page.on('console', (m) => { if (m.type() === 'error') issues.push(`console: ${m.text().slice(0, 300)}`); });
-  page.on('pageerror', (e) => issues.push(`pageerror: ${e.message}`));
+  // Chromium reports a skipped page-change animation as an error; the page itself is fine.
+  page.on('pageerror', (e) => { if (/ViewTransition opt-in/.test(e.message)) return; issues.push(`pageerror: ${e.message}`); if (process.env.DEBUG) console.log('pageerror', e.stack); });
   page.on('response', (res) => {
     const u = new URL(res.url());
     if (u.hostname === '127.0.0.1' && res.status() >= 400 && !page.__expect404) issues.push(`HTTP ${res.status()} ${u.pathname}`);
@@ -163,13 +165,13 @@ async function login(page, user) {
 }
 
 const PUBLIC = ['/', '/transformations/', '/transformations/story/?slug=test-fat-loss', '/calculator/', '/book/', '/review/', '/science/', '/nutrition/', '/nutrition/recipes/paneer-bhurji/', '/nutrition/recipe-book/', '/workouts/', '/library/', '/library/nutrition-fundamentals/', '/library/weekly-grocery-list/', '/about/', '/contact/', '/privacy/', '/portal/login/', '/portal/register/', '/portal/forgot/'];
-const PORTAL = ['/portal/dashboard/', '/portal/logs/', '/portal/progress/', '/portal/checkins/', '/portal/plan/', '/portal/library/', '/portal/profile/'];
-const ADMIN_VIEWS = ['overview', 'leads', 'lead/ld1', 'clients', `client/${CLIENT.id}/overview`, `client/${CLIENT.id}/plan`, `client/${CLIENT.id}/checkins`, `client/${CLIENT.id}/food`, `client/${CLIENT.id}/workouts`, `client/${CLIENT.id}/progress`, `client/${CLIENT.id}/files`, `client/${CLIENT.id}/notes`, `client/${CLIENT.id}/payments`, `client/${CLIENT.id}/profile`, 'checkins', 'payments', 'recipes', 'exercises', 'resources', 'transformations', 'reviews', 'settings', 'emails', 'audit'];
+const PORTAL = ['/portal/dashboard/', '/portal/logs/', '/portal/ask/', '/portal/progress/', '/portal/checkins/', '/portal/plan/', '/portal/library/', '/portal/profile/'];
+const ADMIN_VIEWS = ['overview', 'calls', 'drafts', 'draft/dr1', 'draft/dr2', `plan-page/${CLIENT.id}`, 'today', 'automation', 'leads', 'lead/ld1', 'clients', `client/${CLIENT.id}/overview`, `client/${CLIENT.id}/plan`, `client/${CLIENT.id}/checkins`, `client/${CLIENT.id}/food`, `client/${CLIENT.id}/workouts`, `client/${CLIENT.id}/progress`, `client/${CLIENT.id}/files`, `client/${CLIENT.id}/notes`, `client/${CLIENT.id}/payments`, `client/${CLIENT.id}/profile`, 'checkins', 'payments', 'recipes', 'exercises', 'resources', 'transformations', 'reviews', 'settings', 'emails', 'audit'];
 
 async function suite(name, fn) {
   if (only && !name.includes(only)) return;
   const t = Date.now();
-  try { await fn(); } catch (e) { fail(name, `threw: ${e.stack?.split('\n').slice(0, 3).join(' ')}`); }
+  try { await fn(); } catch (e) { fail(name, `threw: ${e.stack?.split('\n').slice(0, 24).join(' ')}`); }
   console.log(`${name} (${Date.now() - t} ms)`);
 }
 

@@ -12,8 +12,8 @@ Public site
 - Home, About, Contact, Privacy
 - `/calculator`: calories and macros (Mifflin-St Jeor, optional Katch-McArdle), protein, BMI
   (with Asian-Indian cut-offs), waist-to-height, water. Metric or imperial, save as PDF.
-- `/book`: two-step enquiry form. Saved to the database, emails Pratik and the enquirer,
-  offers a WhatsApp shortcut.
+- `/book`: pick a time, add your details, done. The same page moves or cancels a call from the emailed
+  link, and falls back to a plain enquiry when no time suits.
 - `/transformations`: filterable gallery and story pages (published only with recorded
   consent).
 - `/review`: one link for reviews and transformations (rating, numbers, before and after photos,
@@ -30,11 +30,15 @@ Client portal (`/portal/`)
 - New accounts wait for coach approval. Statuses: pending, active, inactive, completed,
   rejected.
 - Dashboard with targets, daily checklist, weight trend, calories and habit history.
+- Food helper: macros from a meal photo and a chat that knows today's targets and log (Gemini, opt-in).
+- Animated plan page, shown in a sealed frame. Daily workout and meals by email.
 - Food and workout logs, saved foods, progress records and private photos, weekly
   check-ins with coach feedback, plan view, resources, profile, data export and account
   deletion.
 
 Coach dashboard (`/admin/`)
+- Calls: bookings, opening hours, blocked times, free or paid calls, ready-made replies.
+- Plan drafts from the assessment form, plan page editor and upload, today's messages, Google and AI.
 - Overview, leads pipeline with notes and conversion, clients (plans, check-ins, logs,
   progress, files, notes, payments), check-in review queue, payments and renewals.
 - Content: recipes, exercises, resources and PDFs, transformations, reviews.
@@ -54,7 +58,9 @@ js/pages/, js/portal/, js/admin/              page scripts
 partials/                                     shared <head>, header, footer (synced into pages)
 scripts/                                      page builders and content sources
 supabase/migrations/                          database schema, applied in order
-supabase/functions/                           edge functions: send-email, delete-account, youtube-push
+supabase/functions/                           edge functions: send-email, delete-account, youtube-push, ai-coach
+google/Code.gs                                script for his Google account: calendar, drafts, email, sheet, form
+plan-kit/                                     animated plan page parts (built from the fitness-plan-page skill)
 tests/                                        unit tests, database access tests, browser tests
 apps/lean-bulk-daily/                         separate app, untouched
 ```
