@@ -8,7 +8,7 @@ workstream's own context, scope and status lives in its file here.
 |---|---|---|---|
 | WS1 | Client onboarding | [ws1-client-onboarding.md](ws1-client-onboarding.md) | Not started |
 | WS2 | Reels (Instagram) | [ws2-reels.md](ws2-reels.md) | Not started |
-| WS3 | Website (Vercel) | [ws3-website.md](ws3-website.md) | Audit done — next: fixes |
+| WS3 | Website (Vercel) | [ws3-website.md](ws3-website.md) | Built on PR #1, waiting for go-live OK |
 | WS4 | YouTube launch | [ws4-youtube.md](ws4-youtube.md) | Not started |
 | WS5 | Trend research & scripts | [ws5-research-scripts.md](ws5-research-scripts.md) | Not started |
 

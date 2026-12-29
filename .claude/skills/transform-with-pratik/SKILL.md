@@ -30,6 +30,7 @@ description: Shared brand context and workstream playbooks for Transform with Pr
 | Owner | Pratik Jain — SWE @ Google, certified fitness coach |
 | Brand | Transform with Pratik |
 | Instagram | @transform.withpratik (formerly @get.fitwithpratik) |
+| YouTube | youtube.com/channel/UCSYAA21xKuYOWtXsIkpOUsw (handle @transform.withpratik) |
 | Website | transformwithpratik.github.io → migrating to Vercel |
 | GitHub | github.com/transformwithpratik |
 | Audience | Busy working professionals in India, esp. software engineers |
@@ -97,13 +98,19 @@ style, visuals, transitions, music mix, thumbnail, QA), `references/instagram-re
 - Status: _blood-flow reel v4 delivered; V1 "walk after meals" v1 edited 2026-11-01 (3D graphics, intense music)_
 
 ### WS3 — Website (Vercel)
-- Repo layout (as of 2026-10-20): `index.html`, `css/`, `js/` (main, portal, supabase-client), `pages/` (calculator, book, transformations, feedback, admin), `portal/` (client login/signup, dashboard, plan, log, weekly, history, files), `supabase/schema.sql`. A Supabase-backed client portal already exists — extend it rather than rebuild.
-- Inspect existing site before changing anything; preserve the calorie calculator logic, fix its page.
-- Tasks: clean metadata (title, description, OG/Twitter cards, JSON-LD), refresh look & feel, deploy to Vercel, Google Sign-In, fix calculator page, add client tools (e.g. TDEE/macro calculator, protein planner, progress tracker, enquiry/application form).
+- Repo layout (as of 2026-11-01, platform upgrade, PR `platform-upgrade`): folder-per-page clean URLs (`/calculator/`, `/book/`, `/transformations/` (menu label "Results"), `/review/`, `/science/`, `/nutrition/`, `/library/`, `/workouts/`, `/about/`, `/contact/`, `/privacy/`), client portal `portal/*/`, coach dashboard `admin/` (hash routes), `css/site.css` (public) + `css/app.css` (portal/admin, dark), `js/lib|pages|portal|admin/`, shared `partials/` synced by `scripts/sync-partials.mjs`, `supabase/migrations/` (source of truth for the DB; `schema.sql` is legacy), `supabase/functions/` (send-email, delete-account, youtube-push), tests in `tests/` (`npm test`, `node tests/db/access.mjs`, `node tests/e2e/run.mjs`). Setup and owner-only steps: `SETUP-V3.md`.
+- Supabase project `trerqtscrsrlcfsnfetn`: RLS on every table, roles client/coach/admin, new sign-ups pending until approved, private photo/plan buckets with signed URLs, audit log, email outbox → `send-email` edge function (needs RESEND_API_KEY or BREVO_API_KEY secret), daily reminders gated by Site settings (off by default).
+- Design system: **black and yellow only** (Pratik, 2026-12-29). Black #0A0A0A pages, #131313 / #1A1A1A bands and cards, yellow #FFD400 (hover #EDC000) for actions and whole blocks (hero, daily fact, call to action); white and grey for reading text only; red #FF5442 for errors only. Black text on yellow, never white. No other hues in charts, art, emails or icons. All colours live in the two palettes at the top of `css/site.css`. Type: Archivo. The site name is **Transform with Pratik** everywhere (decided 2026-12-29). Motion must carry information (charts draw, steps light up, sliders respond); no generic fade-ins, and everything respects reduced motion.
+- Content rules on the site: no unverifiable stats (old "200+ clients", "98%" etc. removed); transformations need recorded written consent; reviews need consent + approval; client photos stay in the private `story-uploads` bucket until published; coach stats/credentials are editable in admin Site settings.
+- Reviews and transformations: clients use `/review`; Pratik publishes from dashboard > Reviews (`publish_story`), or adds a review he received elsewhere by hand. Unpublishing a review archives its transformation.
+- Science facts: `js/content/facts.js`. Every number must match the study's PubMed abstract; say who was tested; "linked to" for observational studies.
+- Latest videos: YouTube's push service updates `site_settings.youtube_videos`. Do not scrape or poll YouTube.
+- Inspect existing pages before changing them; extend the portal and calculator rather than replace them.
 - SEO: one primary keyword per page, fast mobile load, embed reels/YouTube, link from Instagram bio.
 - Repo conventions: keep a `CLAUDE.md` at repo root pointing to this skill.
 - Personal apps: `apps/lean-bulk-daily/` — Pratik's installable daily checklist PWA (local storage only, no sign-in yet; Google sign-in could reuse the Supabase setup later). Self-contained; don't link it from the main nav unless asked. Plate-photo macro logging calls Gemini (default `gemini-3.6-flash`) or Claude directly from the browser with the user's own API key, stored only on their device and excluded from backups. Never commit a key. End-of-day macro check reminder is in-app; true background push would need a server (e.g. Supabase cron + Web Push).
-- Status: _audit done (see docs/workstreams/ws3-website.md); next: brand decision, Supabase safety check, calculator fix_
+- Still to do: go-live steps for the December changes (top of SETUP-V3.md), Supabase Auth URLs + custom SMTP, email provider key, Google OAuth, WhatsApp number/prices/photo in Site settings, then switch on reminders (all in SETUP-V3.md); Vercel move; analytics.
+- Status: _December changes (review form, science page, videos, protein thali, new name) built and tested on PR #1; two migrations and two functions wait for Pratik's OK, then merge_
 
 ### WS4 — YouTube launch
 - Decide: channel name (consistent with IG handle decision), positioning, format mix (long-form explainers + Shorts repurposed from reels), upload cadence, thumbnail style.
@@ -117,10 +124,11 @@ style, visuals, transitions, music mix, thumbnail, QA), `references/instagram-re
 _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-10-30 — WS2 — Instagram handle is now @transform.withpratik.
 - 2026-11-01 — WS2 — reel editing playbook adopted (`references/reel-editing.md`).
+- 2026-12-29 — WS3 — site brand name is Transform with Pratik (was GetFitWithPratik).
+- 2026-12-29 — WS3 — reviews and transformations use the site's own form, not a Google Form (private photos, consent and one-click publishing).
+- 2026-11-01 — WS3 — platform upgrade: Supabase-backed leads, reviews, transformations, portal and coach dashboard; emails via outbox + edge function; reminders off until launch; optional data-retention job not applied (owner decision).
 
 ## 4. Open questions
-- Brand name: site says "GetFitWithPratik", Project says "Transform with Pratik" — which one?
-- New YouTube handle? (Instagram decided: @transform.withpratik)
 - Coaching plan tiers and pricing?
 - Which qualifications/certifications to display (exact names)?
 - Google social media policy constraints for workplace content?
@@ -137,3 +145,7 @@ _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-11-01 — v0.6: added reel editing playbook `references/reel-editing.md` and WS2 editing rules.
 - 2026-12-29 — WS1: added the `fitness-plan-page` skill for animated client plan pages.
 - 2026-11-01 — v0.7: added `references/instagram-reels.md` (Instagram editing standards), the 3D motion-graphics + audio kit `scripts/reel3d/`, and take-checking / intense-music notes in the reel playbook (walk-after-meals reel).
+- 2026-11-01 — v0.8: WS3 updated for the platform upgrade (new repo layout, Supabase setup, content rules, remaining owner steps in SETUP-V3.md).
+- 2026-11-02 — correction — Pratik confirmed the Instagram handle is @transform.withpratik (brand snapshot already correct; the claude.ai Project copy of this file, which still said @get.fitwithpratik, was synced).
+- 2026-12-29 — v0.9: website renamed to Transform with Pratik; YouTube channel added to the brand snapshot; WS3 updated for the review form, science page, latest videos and motion rules.
+- 2026-12-29 — v1.0: correction — website is black and yellow only; replaced the lime, charcoal and off-white palette across the site, portal, dashboard, emails, icons and share image.

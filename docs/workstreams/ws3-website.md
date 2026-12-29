@@ -44,7 +44,6 @@ client tools.
 - Never commit secret keys; only the Supabase anon key may be public.
 
 ## Open questions
-- Brand name on the site: Transform with Pratik vs GetFitWithPratik?
 - Custom domain owned? (CNAME was just deleted.)
 - Is the Supabase project live and in use by real clients right now?
 
@@ -54,7 +53,16 @@ client tools.
 > calculator fix) on a branch and open a PR.
 
 ## Status
-Audit done. Next: decisions + tasks 2–3.
+Platform upgrade built (branch `platform-upgrade`): new public site, calculators, booking and
+feedback flows, nutrition hub, client portal, coach dashboard, Supabase schema/RLS/edge
+functions (live). Next: owner setup steps in SETUP-V3.md, then Vercel and analytics.
+
+**December 2026 round (PR #1, not live yet):** `/review` form with publishing from the dashboard,
+`/science` with 14 checked studies, latest YouTube videos, protein thali, before and after slider,
+rename to Transform with Pratik. Go-live steps are at the top of SETUP-V3.md.
 
 ## Log
 - 2026-10-20 — workstream created; initial audit recorded.
+- 2026-11-01 — platform upgrade: Supabase security hotfix and new schema applied live; site rebuilt; browser tests added; see SETUP-V3.md.
+- 2026-12-29 — review and transformation form, science page, YouTube updates, motion and mobile fixes built on PR #1; brand name decided; waiting for Pratik's OK to go live.
+- 2026-12-29 — correction from Pratik: black and yellow theme only. Whole site, portal, dashboard, emails, icons and share image recoloured on PR #1; browser tests now fail on hard-to-read text.
