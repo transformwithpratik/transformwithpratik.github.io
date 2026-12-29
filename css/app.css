@@ -321,3 +321,4 @@ fieldset.ed-block, .ps-row, .ph-item { min-width: 0; min-inline-size: 0; }
 @media (max-width: 640px) { .builder-day > .cluster:first-child .input { flex: 1 1 calc(50% - 12px) !important; min-width: 0; } }
 @media (max-width: 420px) { .panel .table th, .panel .table td { padding: 10px 6px; white-space: normal; } }
 [data-editor] .form, [data-editor].form, .ed-block { grid-template-columns: minmax(0, 1fr); } .ed-block > .input { width: 100%; min-width: 0; }
+@media (max-width: 640px) { .ed-row .ed-time { flex: 1 1 104px; padding-inline: 8px; } .ed-time::-webkit-calendar-picker-indicator { display: none; } }
