@@ -58,7 +58,9 @@ prompt, log); after finishing, update that doc and the status line here.
 - Assets: intake Google Form, onboarding doc, diet-plan template, check-in sheet, welcome message.
 - Intake must cover: goals, training history, schedule/work hours, diet type (veg/non-veg/eggs), injuries/medical clearance, sleep, steps, budget/plan tier.
 - Diet plans: calorie + protein targets from intake; vegetarian-first; Indian food examples; medical conditions → refer to doctor.
-- Status: _not started_
+- **Client plan pages:** build every client's workout + diet plan with the `fitness-plan-page` skill (`.claude/skills/fitness-plan-page/`): animated exercises with the working muscle lit up, 3 key points, one mistake to avoid, YouTube Shorts, meals that add up, check-ins. Pratik approved this format on 2026-12-29; reuse it, don't redesign it.
+- Client plans hold names and health details. Never commit a client's plan file or page here: this repo is public.
+- Status: _plan page format done 2026-12-29; intake questions, message templates and check-in process still to do_
 
 ### WS2 — Reels (Instagram)
 Series (keep formats repeatable):
@@ -141,6 +143,7 @@ _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-10-31 — correction — reel edits: use the original camera footage (re-uploaded exports go blurry); slow the opening chair turn to natural speed; no overlap between habit transitions (dip out, then in).
 - 2026-11-01 — correction — when rebuilding a sharp intro, transplant only caption letters, never background pixels (fixed broken pixels in the intro).
 - 2026-11-01 — v0.6: added reel editing playbook `references/reel-editing.md` and WS2 editing rules.
+- 2026-12-29 — WS1: added the `fitness-plan-page` skill for animated client plan pages.
 - 2026-11-01 — v0.7: added `references/instagram-reels.md` (Instagram editing standards), the 3D motion-graphics + audio kit `scripts/reel3d/`, and take-checking / intense-music notes in the reel playbook (walk-after-meals reel).
 - 2026-11-01 — v0.8: WS3 updated for the platform upgrade (new repo layout, Supabase setup, content rules, remaining owner steps in SETUP-V3.md).
 - 2026-11-02 — correction — Pratik confirmed the Instagram handle is @transform.withpratik (brand snapshot already correct; the claude.ai Project copy of this file, which still said @get.fitwithpratik, was synced).

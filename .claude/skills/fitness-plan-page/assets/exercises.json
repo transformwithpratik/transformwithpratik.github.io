@@ -1,0 +1,627 @@
+{
+ "bench": {
+  "name": "Flat bench press",
+  "alt": "Barbell or dumbbells",
+  "anim": "bench",
+  "rest": "compound",
+  "works": "chest, triceps",
+  "points": [
+   "Shoulder blades pulled back and down, feet flat, slight arch.",
+   "Lower to mid-chest with elbows about 45–70° from your sides.",
+   "Keep wrists stacked over elbows and press up and slightly back."
+  ],
+  "avoid": "bouncing the bar off your chest or lifting your hips. Use a spotter or safety pins on heavy sets.",
+  "videos": [
+   {"id": "_FkbD0FhgVE", "label": "Barbell form", "by": "DeltaBolic"},
+   {"id": "th6X2j0Awv8", "label": "Dumbbell form", "by": "DeltaBolic"}
+  ]
+ },
+ "pulldown": {
+  "name": "Wide-grip lat pulldown",
+  "anim": "pulldown",
+  "rest": "compound",
+  "works": "lats, biceps",
+  "points": [
+   "Grip just wider than shoulders, thighs locked under the pad.",
+   "Chest up, lean back slightly, drive elbows down towards your back pockets.",
+   "Bar to upper chest, pause, then let the lats stretch fully at the top."
+  ],
+  "avoid": "pulling behind your neck or swinging back to move the weight.",
+  "videos": [
+   {"id": "bNmvKpJSWKM", "label": "The perfect lat pulldown", "by": "DeltaBolic"}
+  ]
+ },
+ "ohp": {
+  "name": "Seated dumbbell shoulder press",
+  "anim": "ohp",
+  "rest": "compound",
+  "works": "shoulders, triceps",
+  "points": [
+   "Set the bench almost upright, with your back supported and core braced.",
+   "Start at ear height with forearms vertical and elbows slightly in front of you.",
+   "Press until arms are nearly straight, then lower for 2–3 seconds."
+  ],
+  "avoid": "arching your lower back to finish the rep. Drop the weight instead.",
+  "videos": [
+   {"id": "k6tzKisR3NY", "label": "The perfect shoulder press", "by": "DeltaBolic"}
+  ]
+ },
+ "row": {
+  "name": "Seated cable row",
+  "anim": "row",
+  "rest": "compound",
+  "works": "lats, mid-back, biceps",
+  "points": [
+   "Sit tall with soft knees and a proud chest.",
+   "Pull shoulder blades back first, then drive elbows past your ribs.",
+   "Bring the handle to your navel, then reach forward slowly for a full stretch."
+  ],
+  "avoid": "rocking your torso back and forth to pull the stack.",
+  "videos": [
+   {"id": "qD1WZ5pSuvk", "label": "Cable row form tips", "by": "DeltaBolic"}
+  ]
+ },
+ "latraise": {
+  "name": "Dumbbell lateral raise",
+  "anim": "latraise",
+  "rest": "isolation",
+  "works": "side shoulders",
+  "points": [
+   "Keep a slight bend in the elbows and lean forward a touch.",
+   "Raise out and a little in front of you, leading with the elbows.",
+   "Stop at shoulder height and lower for 2–3 seconds."
+  ],
+  "avoid": "shrugging or swinging. If you need momentum, go lighter.",
+  "videos": [
+   {"id": "Kl3LEzQ5Zqs", "label": "The perfect lateral raise", "by": "DeltaBolic"}
+  ]
+ },
+ "curl": {
+  "name": "Bicep curl",
+  "alt": "Barbell or dumbbells",
+  "anim": "curl",
+  "rest": "isolation",
+  "works": "biceps",
+  "points": [
+   "Pin your elbows to your ribs, palms facing up.",
+   "Curl without the elbows drifting forward, then squeeze at the top.",
+   "Lower all the way until your arms are straight."
+  ],
+  "avoid": "leaning back to swing the weight up.",
+  "videos": [
+   {"id": "MKWBV29S6c0", "label": "Perfect bicep curl tips", "by": "DeltaBolic"}
+  ]
+ },
+ "pushdown": {
+  "name": "Tricep rope pushdown",
+  "anim": "pushdown",
+  "rest": "isolation",
+  "works": "triceps",
+  "points": [
+   "Step back, lean forward slightly, elbows fixed at your sides.",
+   "Push down, split the rope apart at the bottom and lock out.",
+   "Come up only until your forearms are just above level."
+  ],
+  "avoid": "letting your elbows travel forward or your shoulders roll in.",
+  "videos": [
+   {"id": "rGI88vZdArg", "label": "Fix your pushdowns", "by": "DeltaBolic"}
+  ]
+ },
+ "treadmill": {
+  "name": "Incline treadmill walk",
+  "alt": "Cardio finisher",
+  "anim": "treadmill",
+  "rest": "text",
+  "works": "heart, glutes, calves",
+  "points": [
+   "Stand tall and lean slightly from the ankles, not the waist.",
+   "Swing your arms and take full, even steps.",
+   "You should be breathing hard but still able to speak in short sentences."
+  ],
+  "avoid": "hanging on to the rails. If you must hold on, lower the incline.",
+  "videos": [
+   {"id": "y_CoBECEdNA", "label": "Why not to hold the rails", "by": "DilekFit"}
+  ]
+ },
+ "squat": {
+  "name": "Barbell back squat",
+  "alt": "Or hack squat machine",
+  "anim": "squat",
+  "rest": "compound",
+  "works": "quads, glutes",
+  "points": [
+   "Rest the bar on your upper traps, breathe in and brace before you go down.",
+   "Sit down between your hips, knees tracking over your toes.",
+   "Reach thighs parallel with heels flat, then drive up through mid-foot."
+  ],
+  "avoid": "knees caving in or your lower back rounding. Set the safety bars.",
+  "videos": [
+   {"id": "tNUq6b5t11Q", "label": "Barbell squat, step by step", "by": "DeltaBolic"}
+  ]
+ },
+ "rdl": {
+  "name": "Romanian deadlift (RDL)",
+  "anim": "rdl",
+  "rest": "compound",
+  "works": "hamstrings, glutes",
+  "points": [
+   "Knees soft and fixed. The movement is your hips going back.",
+   "Slide the weights down close to your thighs with a flat back.",
+   "Stop around mid-shin when hamstrings are tight, then drive hips forward."
+  ],
+  "avoid": "rounding your back or bending the knees into a squat.",
+  "videos": [
+   {"id": "hu3jRvTc_po", "label": "The perfect dumbbell RDL", "by": "DeltaBolic"}
+  ]
+ },
+ "legpress": {
+  "name": "Leg press machine",
+  "anim": "legpress",
+  "rest": "compound",
+  "works": "quads, glutes",
+  "points": [
+   "Place feet shoulder-width in the middle of the platform.",
+   "Lower as deep as you can with hips and lower back flat on the pad.",
+   "Push through the whole foot and stop just short of locking your knees."
+  ],
+  "avoid": "your lower back peeling off the pad at the bottom.",
+  "videos": [
+   {"id": "EotSw18oR9w", "label": "The perfect leg press", "by": "DeltaBolic"}
+  ]
+ },
+ "lyingcurl": {
+  "name": "Leg curl",
+  "alt": "Lying (shown) or seated",
+  "anim": "lyingcurl",
+  "rest": "isolation",
+  "works": "hamstrings",
+  "points": [
+   "Line your knees up with the machine's pivot, pad just above your heels.",
+   "Press your hips into the bench and curl as far as you can.",
+   "Take 3 seconds to lower back to straight."
+  ],
+  "avoid": "lifting your hips or swinging the weight up.",
+  "videos": [
+   {"id": "d6sg829PgNs", "label": "Lying leg curl tutorial", "by": "KevTheTrainer"},
+   {"id": "xdbEG3xGLI8", "label": "Seated leg curl tips", "by": "DeltaBolic"}
+  ]
+ },
+ "calf": {
+  "name": "Standing calf raise",
+  "anim": "calf",
+  "rest": "isolation",
+  "works": "calves",
+  "points": [
+   "Balls of your feet on the edge, knees straight but not locked.",
+   "Drop the heels for a deep stretch and pause 1 second.",
+   "Rise high on to the big toe and squeeze for 1 second."
+  ],
+  "avoid": "bouncing through short, quick reps.",
+  "videos": [
+   {"id": "yQZDGjL-xT4", "label": "Standing calf raise machine", "by": "KevTheTrainer"}
+  ]
+ },
+ "legraise": {
+  "name": "Hanging leg raise",
+  "alt": "Start with knee raises (shown)",
+  "anim": "legraise",
+  "rest": "isolation",
+  "works": "abs",
+  "points": [
+   "Hang with active shoulders and still legs.",
+   "Bring knees to chest by curling your pelvis up, breathing out.",
+   "Lower slowly. Move to straight legs once 15 clean knee raises feel easy."
+  ],
+  "avoid": "swinging. Pause at the bottom of each rep to kill momentum.",
+  "videos": [
+   {"id": "IHOFHNWn0_M", "label": "Hanging knee raise form", "by": "Calixpert"},
+   {"id": "04LtKnzi0ec", "label": "Knee raise to leg raise", "by": "Clench Fitness"}
+  ]
+ },
+ "plank": {
+  "name": "Plank hold",
+  "anim": "plank",
+  "rest": "isolation",
+  "works": "abs, glutes",
+  "points": [
+   "Elbows directly under your shoulders.",
+   "Squeeze your glutes and pull your ribs down to make one straight line.",
+   "Keep breathing. End the set when your hips drop."
+  ],
+  "avoid": "a sagging lower back or hips pushed up high.",
+  "videos": [
+   {"id": "9j8-dM55J0M", "label": "How to plank properly", "by": "Cleveland Clinic"}
+  ]
+ },
+ "walk": {
+  "name": "Daily steps",
+  "anim": "walk",
+  "rest": "text",
+  "works": "recovery and fat loss",
+  "points": [
+   "Keep today free of heavy lifting so you recover.",
+   "Split the steps up: after breakfast, lunch and dinner, plus calls.",
+   "Keep a brisk but comfortable pace."
+  ],
+  "avoid": "saving it all for one long walk at night.",
+  "videos": []
+ },
+ "hipflexor": {
+  "name": "Hip-flexor stretch",
+  "anim": "hipflexor",
+  "rest": "text",
+  "works": "front of the hip",
+  "points": [
+   "Half-kneel with your back knee on a mat.",
+   "Tuck your tailbone under and squeeze the back glute.",
+   "Shift forward until the front of the hip stretches, and breathe slowly."
+  ],
+  "avoid": "arching your lower back to go further.",
+  "videos": [
+   {"id": "BM3aqfmSJTc", "label": "Hip-flexor stretch, 3 ways", "by": "VIGEO"}
+  ]
+ },
+ "hamstring": {
+  "name": "Seated hamstring stretch",
+  "alt": "You can do this at your desk",
+  "anim": "hamstring",
+  "rest": "text",
+  "works": "back of the thigh",
+  "points": [
+   "Sit on the front of the chair with one leg straight, heel down, toes up.",
+   "Hinge forward from the hips with a flat back.",
+   "Stop at a firm, comfortable pull and hold."
+  ],
+  "avoid": "rounding your back or bouncing.",
+  "videos": [
+   {"id": "qTH4aNvO0s4", "label": "Hamstring desk stretch", "by": "Dr Laina"}
+  ]
+ },
+ "doorway": {
+  "name": "Doorway chest stretch",
+  "anim": "doorway",
+  "rest": "text",
+  "works": "chest, front shoulders",
+  "points": [
+   "Forearms on the door frame, elbows at shoulder height.",
+   "Step one foot through until your chest opens.",
+   "Keep your ribs down and shoulders away from your ears."
+  ],
+  "avoid": "pushing into pain at the front of the shoulder.",
+  "videos": [
+   {"id": "O8rJw_TmC1Y", "label": "Doorway chest stretch", "by": "Rehab Hero"}
+  ]
+ },
+ "incline": {
+  "name": "Incline dumbbell press",
+  "anim": "incline",
+  "rest": "compound",
+  "works": "upper chest, shoulders",
+  "points": [
+   "Set the bench at about 30° and pull your shoulder blades back.",
+   "Lower beside your upper chest, elbows 45–60° from your sides.",
+   "Press up and slightly in without clanking the dumbbells."
+  ],
+  "avoid": "a steep bench. Too upright and your shoulders take over.",
+  "videos": [
+   {"id": "8fXfwG4ftaQ", "label": "The perfect incline press", "by": "DeltaBolic"}
+  ]
+ },
+ "pecdeck": {
+  "name": "Pec deck fly",
+  "alt": "Or cable chest fly",
+  "anim": "pecdeck",
+  "rest": "isolation",
+  "works": "chest",
+  "points": [
+   "Set the seat so the handles sit at mid-chest height.",
+   "Keep a fixed, slight bend in your elbows and your chest up.",
+   "Hug the handles together, squeeze 1 second, open to a comfortable stretch."
+  ],
+  "avoid": "shoulders rolling forward as the handles meet.",
+  "videos": [
+   {"id": "a9vQ_hwIksU", "label": "The perfect pec deck fly", "by": "DeltaBolic"},
+   {"id": "aFN15HRNO-E", "label": "Cable fly version", "by": "DeltaBolic"}
+  ]
+ },
+ "machinepress": {
+  "name": "Machine shoulder press",
+  "alt": "Or Arnold press",
+  "anim": "machinepress",
+  "rest": "compound",
+  "works": "shoulders, triceps",
+  "points": [
+   "Set the seat so the handles start around chin height.",
+   "Keep your back flat on the pad and press without slamming to lockout.",
+   "Arnold version: start with palms facing you and rotate out as you press."
+  ],
+  "avoid": "arching away from the pad when it gets hard.",
+  "videos": [
+   {"id": "6v4nrRVySj0", "label": "Machine shoulder press", "by": "DeltaBolic"},
+   {"id": "2YoSBg15a5M", "label": "Arnold press", "by": "AMR Physiotherapy"}
+  ]
+ },
+ "cablelat": {
+  "name": "Cable lateral raise",
+  "alt": "One arm at a time",
+  "anim": "cablelat",
+  "rest": "isolation",
+  "works": "side shoulders",
+  "points": [
+   "Set the pulley around hand height or lower and stand side-on.",
+   "Let the cable cross your body, then lead up with the elbow.",
+   "Stop at shoulder height and resist the cable all the way back."
+  ],
+  "avoid": "shrugging or leaning away to cheat the last reps.",
+  "videos": [
+   {"id": "JlT2xB92lY8", "label": "Complete guide", "by": "DeltaBolic"}
+  ]
+ },
+ "ohext": {
+  "name": "Overhead cable tricep extension",
+  "anim": "ohext",
+  "rest": "isolation",
+  "works": "triceps, long head",
+  "points": [
+   "Face away from a low pulley in a split stance.",
+   "Keep your elbows close to your head and still.",
+   "Stretch deep behind your head, then extend until fully straight."
+  ],
+  "avoid": "flaring your elbows or arching your lower back.",
+  "videos": [
+   {"id": "9Ark9S11uXw", "label": "Low-pulley extensions", "by": "DeltaBolic"}
+  ]
+ },
+ "pullup": {
+  "name": "Assisted pull-up",
+  "alt": "Or neutral-grip lat pulldown",
+  "anim": "pullup",
+  "rest": "compound",
+  "works": "lats, biceps",
+  "points": [
+   "More weight on the machine means more help. Pick enough to reach 8 clean reps.",
+   "From a full hang, pull shoulders down first, then elbows to ribs.",
+   "Chin over the handles, then lower for 2–3 seconds."
+  ],
+  "avoid": "kicking, or stopping halfway down.",
+  "videos": [
+   {"id": "JcGwiiGyYFA", "label": "Assisted pull-up machine", "by": "KevTheTrainer"},
+   {"id": "JFYBQMYFiFQ", "label": "Neutral-grip pulldown", "by": "Marzrodie"}
+  ]
+ },
+ "dbrow": {
+  "name": "Single-arm dumbbell row",
+  "alt": "Or chest-supported row",
+  "anim": "dbrow",
+  "rest": "compound",
+  "works": "lats, rear shoulders",
+  "points": [
+   "One hand and knee on the bench, back flat like a table.",
+   "Let the dumbbell hang, then pull your elbow towards your hip.",
+   "Pause at the top and lower to a full stretch."
+  ],
+  "avoid": "twisting your torso to heave the weight up.",
+  "videos": [
+   {"id": "K1SPOiwe6FU", "label": "Dumbbell row form", "by": "DeltaBolic"},
+   {"id": "vswgM2dWIVc", "label": "Bench-supported row fix", "by": "DeltaBolic"}
+  ]
+ },
+ "facepull": {
+  "name": "Cable face pull",
+  "alt": "Key lift for desk posture and shoulder health",
+  "anim": "facepull",
+  "rest": "isolation",
+  "works": "rear shoulders, upper back",
+  "points": [
+   "Set the rope at about face height.",
+   "Pull towards your eyes, spreading your hands apart.",
+   "Finish with elbows level with shoulders and thumbs pointing back."
+  ],
+  "avoid": "going heavy and leaning back. Light and strict wins here.",
+  "videos": [
+   {"id": "IeOqdw9WI90", "label": "4 face-pull mistakes", "by": "DeltaBolic"}
+  ]
+ },
+ "inclinecurl": {
+  "name": "Incline dumbbell curl",
+  "anim": "inclinecurl",
+  "rest": "isolation",
+  "works": "biceps, stretched",
+  "points": [
+   "Bench at 45–60°, arms hanging straight down behind your body.",
+   "Curl without letting your elbows move forward.",
+   "Lower fully for a deep stretch. Expect to use less weight."
+  ],
+  "avoid": "shoulders rolling forward off the bench.",
+  "videos": [
+   {"id": "uH3eBjuvhvI", "label": "The perfect incline curl", "by": "DeltaBolic"}
+  ]
+ },
+ "hammer": {
+  "name": "Dumbbell hammer curl",
+  "anim": "hammer",
+  "rest": "isolation",
+  "works": "biceps, forearms",
+  "points": [
+   "Palms face each other the whole time, thumbs up.",
+   "Keep your elbows still at your sides.",
+   "Lift to shoulder height and lower for 2–3 seconds."
+  ],
+  "avoid": "swinging from the hips.",
+  "videos": [
+   {"id": "cGCbs0PNvW0", "label": "How to hammer curl", "by": "Human Kinetics"}
+  ]
+ },
+ "cablecrunch": {
+  "name": "Cable crunch",
+  "anim": "cablecrunch",
+  "rest": "isolation",
+  "works": "abs",
+  "points": [
+   "Kneel and hold the rope beside your head. Hips stay still.",
+   "Breathe out and curl your ribs towards your hips, rounding your spine.",
+   "Uncurl slowly until your abs are stretched."
+  ],
+  "avoid": "pulling with your arms or sitting back on your heels.",
+  "videos": [
+   {"id": "6xrGRvP2m5g", "label": "Cable crunch mistakes", "by": "DeltaBolic"}
+  ]
+ },
+ "deadbug": {
+  "name": "Dead bug",
+  "alt": "Or weighted Russian twist",
+  "anim": "deadbug",
+  "rest": "isolation",
+  "works": "deep core",
+  "points": [
+   "Press your lower back into the floor and keep it there.",
+   "Lower the opposite arm and leg slowly while breathing out.",
+   "Russian twist: turn your ribcage, not just your arms."
+  ],
+  "avoid": "letting your back arch. Shorten the reach if it lifts.",
+  "videos": [
+   {"id": "EnCRVerthTU", "label": "Dead bug breakdown", "by": "VIGEO"},
+   {"id": "MKfv0WiTeEQ", "label": "Dumbbell Russian twist", "by": "Gerardi Performance"}
+  ]
+ },
+ "splitsquat": {
+  "name": "Bulgarian split squat",
+  "anim": "splitsquat",
+  "rest": "compound",
+  "works": "quads, glutes",
+  "points": [
+   "Back foot laces-down on the bench, front foot far enough to stay flat.",
+   "Drop straight down until your front thigh is about parallel.",
+   "Drive up through the front foot, knee in line with your toes."
+  ],
+  "avoid": "pushing off the back foot. Get steady with bodyweight first.",
+  "videos": [
+   {"id": "or1frhkjBDc", "label": "Setup and form tips", "by": "DeltaBolic"}
+  ]
+ },
+ "legext": {
+  "name": "Leg extension",
+  "anim": "legext",
+  "rest": "isolation",
+  "works": "quads",
+  "points": [
+   "Line your knees up with the pivot, pad on your lower shins.",
+   "Hold the handles and keep your hips glued to the seat.",
+   "Straighten fully, squeeze 1 second, lower for 2–3 seconds."
+  ],
+  "avoid": "kicking the weight up or letting the stack slam.",
+  "videos": [
+   {"id": "iQ92TuvBqRo", "label": "The perfect leg extension", "by": "DeltaBolic"}
+  ]
+ },
+ "seatcurl": {
+  "name": "Seated leg curl",
+  "anim": "seatcurl",
+  "rest": "isolation",
+  "works": "hamstrings",
+  "points": [
+   "Lock the thigh pad down snugly, knees in line with the pivot.",
+   "Lean forward slightly and pull your heels under the seat.",
+   "Return slowly until your legs are almost straight."
+  ],
+  "avoid": "your hips sliding forward as you pull.",
+  "videos": [
+   {"id": "xdbEG3xGLI8", "label": "Seated leg curl tips", "by": "DeltaBolic"}
+  ]
+ },
+ "hipthrust": {
+  "name": "Hip thrust",
+  "alt": "Or glute bridge on the floor",
+  "anim": "hipthrust",
+  "rest": "compound",
+  "works": "glutes, hamstrings",
+  "points": [
+   "Shoulder blades on the bench edge, padded bar across your hips.",
+   "Drive up until your torso is level and shins are vertical.",
+   "Chin tucked, ribs down, squeeze your glutes for 1 second."
+  ],
+  "avoid": "arching your lower back to get higher.",
+  "videos": [
+   {"id": "-GEVlyzVbcg", "label": "Hip thrust form in 30 seconds", "by": "Mixed Fitness Arts"}
+  ]
+ },
+ "seatcalf": {
+  "name": "Seated calf raise",
+  "anim": "seatcalf",
+  "rest": "isolation",
+  "works": "calves, lower part",
+  "points": [
+   "Balls of your feet on the platform, pad just above your knees.",
+   "Sink into the stretch for 1–2 seconds.",
+   "Press up as high as you can and pause."
+  ],
+  "avoid": "fast, bouncy half reps.",
+  "videos": [
+   {"id": "qJjqt0Q2WqU", "label": "Seated calf raise machine", "by": "KevTheTrainer"}
+  ]
+ },
+ "bike": {
+  "name": "Stationary cycling",
+  "alt": "Cardio finisher",
+  "anim": "bike",
+  "rest": "text",
+  "works": "heart, legs",
+  "points": [
+   "Set the seat so your knee stays slightly bent at the bottom.",
+   "Relax your shoulders and keep a smooth, steady rhythm.",
+   "Stay at a pace where you can still talk."
+  ],
+  "avoid": "a seat that is too low. It loads the knees.",
+  "videos": [
+   {"id": "LDjn1JkNUkQ", "label": "How to adjust the bike", "by": "Aleks Physio"}
+  ]
+ },
+ "fold": {
+  "name": "Full-body stretch",
+  "alt": "Recovery finisher",
+  "anim": "fold",
+  "rest": "text",
+  "works": "everything you trained",
+  "points": [
+   "Cover quads, hamstrings, glutes, calves, chest and back.",
+   "Ease in, then hold still and breathe out slowly.",
+   "Bend your knees in the forward fold if your back rounds hard."
+  ],
+  "avoid": "bouncing or forcing a stretch into pain.",
+  "videos": [
+   {"id": "pNvXq37fSqo", "label": "Full recovery routine", "by": "Marcus Rios"}
+  ]
+ },
+ "pushup": {
+  "name": "Push-up",
+  "alt": "Hands on a bench or table to make it easier",
+  "anim": "pushup",
+  "rest": "isolation",
+  "works": "chest, triceps",
+  "points": [
+   "Hands just wider than shoulders, body in one straight line.",
+   "Lower with elbows about 45° from your sides until your chest nearly touches the floor.",
+   "Push the floor away and finish with straight arms."
+  ],
+  "avoid": "sagging hips or elbows flared straight out to the sides.",
+  "videos": [
+   {"id": "4Bc1tPaYkOo", "label": "Fix these push-up mistakes", "by": "DeltaBolic"}
+  ]
+ },
+ "lunge": {
+  "name": "Dumbbell static lunge",
+  "alt": "Bodyweight to start",
+  "anim": "lunge",
+  "rest": "compound",
+  "works": "quads, glutes",
+  "points": [
+   "Feet hip-width apart, not on one line, back heel off the floor.",
+   "Drop straight down until your back knee is just above the floor.",
+   "Drive up through the front foot with your chest tall."
+  ],
+  "avoid": "the front knee caving in or pushing off the back foot.",
+  "videos": [
+   {"id": "mJilHWIBWO8", "label": "The perfect static lunge", "by": "DeltaBolic"}
+  ]
+ }
+}
