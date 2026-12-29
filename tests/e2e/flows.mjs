@@ -25,6 +25,8 @@ export default async function flows(t) {
     await page.goto(`${BASE}/`); await settle(page);
     await page.click('[data-menu-open]');
     expect(await page.isVisible('#mobile-nav'), 'menu', 'mobile menu did not open');
+    const area = await page.$eval('#mobile-nav', (m) => { const b = m.getBoundingClientRect(); const last = [...m.querySelectorAll('a')].at(-1); last.scrollIntoView({ behavior: 'instant', block: 'nearest' }); const l = last.getBoundingClientRect(); return { h: b.height, all: l.bottom <= innerHeight && document.elementFromPoint(l.x + 5, l.y + 5)?.closest('#mobile-nav') !== null }; });
+    expect(area.h > 700 && area.all, 'menu', `menu links cannot be reached: ${JSON.stringify(area)}`);
     expect(await page.getAttribute('[data-menu-open]', 'aria-expanded') === 'true', 'menu', 'aria-expanded not set');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(200);
