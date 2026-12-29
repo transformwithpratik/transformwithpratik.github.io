@@ -38,7 +38,8 @@ works on WhatsApp/IG DMs and the website, and plugs into the existing client por
 > the open questions first.
 
 ## Status
-Not started.
+Plan page format done (see `.claude/skills/fitness-plan-page/`). Deliverables 1–3, 5 and 6 not started.
 
 ## Log
 - 2026-10-20 — workstream created.
+- 2026-12-29 — client plans now use the animated `fitness-plan-page` format; built and tested on the first plan.
