@@ -1,7 +1,8 @@
 /* Client portal and coach dashboard: dark charcoal workspace, lime for progress and actions. */
 .app { background: var(--ink); color: var(--paper); min-height: 100vh; }
 .app .muted { color: var(--muted-dark); }
-.app a { color: inherit; }
+.app a:not(.btn) { color: inherit; }
+.app .brand-name b { color: var(--lime); }
 .app :focus-visible { outline-color: var(--lime); }
 .app .card { background: var(--ink-2); border-color: var(--ink-line); color: var(--paper); }
 .app .card-flat { background: var(--ink-3); border-color: transparent; }
@@ -263,7 +264,7 @@ a.stat:hover { border-color: #56605A; text-decoration: none; }
 
 /* Reviews queue */
 .ask-panel { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
-.ask-panel h3 { margin: 0 0 4px; } .ask-panel p { margin: 0 0 8px; }
+.ask-panel h3 { margin: 0 0 4px; font-size: 1.125rem; } .ask-panel p { margin: 0 0 8px; }
 .ask-panel code { font-size: var(--t-sm); background: var(--ink-3); padding: 4px 10px; border-radius: var(--r-sm); overflow-wrap: anywhere; }
 .story-box { display: grid; gap: 16px; margin: 14px 0; padding: 14px; background: var(--ink-3); border-radius: var(--r); }
 @media (min-width: 640px) { .story-box { grid-template-columns: auto 1fr; } }
