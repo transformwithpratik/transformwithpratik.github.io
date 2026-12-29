@@ -51,7 +51,7 @@ export function planCards(plans) {
   return plans.map((p) => html`<article class="plan ${p.highlight ? 'highlight' : ''}">
     ${p.highlight ? html`<span class="tag tag-lime" style="align-self:flex-start">Most chosen</span>` : ''}
     <h3>${p.name}</h3>
-    <div class="price">${p.price ? p.price : html`<span style="font-size:1.05rem">Price on your consult call</span>`}${p.duration ? html` <small>· ${p.duration}</small>` : ''}</div>
+    <div class="price">${p.price ? p.price : html`<span style="font-size:1.05rem">Price on your consult call</span>`}${p.duration ? html` <small>${p.duration}</small>` : ''}</div>
     ${p.summary ? html`<p class="muted" style="margin:0">${p.summary}</p>` : ''}
     <ul>${(p.features || []).map((f) => html`<li>${f}</li>`)}</ul>
     <a class="btn ${p.highlight ? 'btn-primary' : 'btn-ghost'}" href="/book?plan=${encodeURIComponent(p.name)}">Choose ${p.name}</a>
