@@ -42,7 +42,7 @@ async function render({ user, content }) {
     <section style="margin-top:24px"><h3 style="font-size:1.125rem">Saved</h3>
       ${favRecipes.length || favRes.length || favExercises.length ? html`<div class="rows">
         ${favRecipes.map((r) => html`<a class="row" href="/nutrition/recipes/${r.slug}" style="text-decoration:none"><div class="grow"><b>${r.title}</b><span>Recipe · ${fmtNum(r.calories)} kcal · ${fmtNum(r.protein_g)} g protein</span></div></a>`)}
-        ${favExercises.map((x) => html`<a class="row" href="/workouts#${x.slug}" style="text-decoration:none"><div class="grow"><b>${x.name}</b><span>Exercise</span></div></a>`)}
+        ${favExercises.map((x) => html`<a class="row" href="/workouts/#${x.slug}" style="text-decoration:none"><div class="grow"><b>${x.name}</b><span>Exercise</span></div></a>`)}
         ${favRes.map((r) => html`<a class="row" href="${resLink(r)}" style="text-decoration:none"><div class="grow"><b>${r.title}</b><span>Guide</span></div></a>`)}
       </div>` : html`<p class="muted small">Tap <b>Save to favourites</b> on any <a href="/nutrition">recipe</a>, or the star on a guide below.</p>`}
     </section>

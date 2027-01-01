@@ -1,3 +1,4 @@
+import { mergedExercises } from '../lib/exercises.js';
 import { mountPortal, loadPlans, openModal } from '../lib/portal.js';
 import { supa, q, uploadOwn, shrinkImage, signedUrls } from '../lib/supabase.js';
 import { $, $$, html, raw, setHTML, fmtNum, fmtDate, ymd, addDays, label, LABELS, numOrNull, intOrNull, toast, confirmDialog, initTabs, debounce, esc } from '../lib/util.js';
@@ -20,7 +21,7 @@ async function init({ user, content }) {
     loadPlans(user.id),
     q(supa.from('foods').select('*').order('name')),
     q(supa.from('saved_foods').select('*').eq('client_id', user.id).order('use_count', { ascending: false })),
-    q(supa.from('exercises').select('name,slug,muscle_group').order('name')),
+    q(supa.from('exercises').select('*')).then(mergedExercises),
   ]);
   Object.assign(state, { plans, t: targetsOf(plans.targets), foods, saved, exercises });
 

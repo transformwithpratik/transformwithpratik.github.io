@@ -1,0 +1,770 @@
+# Exercise library source: chest, back, traps, shoulders, arms. Parsed by scripts/build-exercises.mjs.
+# @slug | name | muscle | also works | equipment | level | how much
+# summary, then: 1. steps  + cues  ! mistakes  = swaps (slugs)
+@barbell-bench-press | Barbell bench press | chest | front shoulders, triceps | barbell | intermediate | 3 to 4 sets of 5 to 8
+The main chest strength lift. Use a spotter or safety arms when you push hard.
+1 Lie with your eyes under the bar, feet flat, and squeeze your shoulder blades down and back.
+1 Grip a little wider than your shoulders and lift the bar out over your shoulders.
+1 Lower it to your lower chest with elbows about 45 to 60 degrees from your sides.
+1 Press up and slightly back until your arms are straight.
++ Shoulder blades stay pinned to the bench
++ Wrists stacked over elbows
++ Push the floor away with your feet
+! Flaring the elbows straight out to the sides
+! Bouncing the bar off your chest
+= dumbbell-bench-press, machine-chest-press, push-up
+@dumbbell-bench-press | Dumbbell bench press | chest | front shoulders, triceps | dumbbell | beginner | 3 sets of 8 to 12
+Each arm works on its own, so the strong side can't help the weak one. Safer alone than a barbell.
+1 Sit with the dumbbells on your thighs, then kick them up as you lie back.
+1 Set your shoulder blades back and hold the weights over your chest.
+1 Lower until your upper arms are level with the bench or a little below.
+1 Press up, bringing the weights towards each other without banging them.
++ Elbows slightly tucked, not straight out
++ Forearms stay vertical
++ Take 2 to 3 seconds on the way down
+! Letting the dumbbells drift towards your face
+! Cutting the bottom half of the rep
+= barbell-bench-press, machine-chest-press, push-up
+@incline-barbell-press | Incline barbell press | chest | front shoulders, triceps | barbell | intermediate | 3 sets of 6 to 10
+Shifts the work to the upper chest. Expect to lift less than on a flat bench.
+1 Set the bench to about 30 degrees.
+1 Grip just outside your shoulders and bring the bar out over your upper chest.
+1 Lower it to just below your collarbones.
+1 Press straight up without lifting your hips.
++ Chest up, shoulder blades tucked
++ Low incline: steeper turns it into a shoulder press
++ Bar touches the same spot every rep
+! Setting the bench at 45 degrees or more
+! Arching so much that it becomes a flat press
+= incline-dumbbell-press, smith-incline-press, decline-push-up
+@incline-dumbbell-press | Incline dumbbell press | chest | front shoulders, triceps | dumbbell | beginner | 3 sets of 8 to 12
+@smith-incline-press | Smith machine incline press | chest | front shoulders, triceps | machine | beginner | 3 sets of 8 to 12
+Upper chest work with the balance taken care of, so you can push close to your limit alone.
+1 Set a bench to 30 degrees and place it so the bar comes down to your upper chest.
+1 Set the safety stops just below chest height.
+1 Turn the bar to unlock it and lower for 2 to 3 seconds.
+1 Press up until your arms are almost straight.
++ Check the bar path with an empty bar first
++ Shoulder blades stay back
++ Forearms vertical at the bottom
+! Bench too far forward, so the bar lands on your neck
+! Skipping the safety stops
+= incline-dumbbell-press, incline-barbell-press, machine-chest-press
+@decline-bench-press | Decline bench press | chest | triceps | barbell | intermediate | 3 sets of 6 to 10
+Targets the lower chest and is often kinder to the shoulders than a flat press.
+1 Lock your legs under the pads and lie back slowly.
+1 Grip a little wider than your shoulders and bring the bar over your lower chest.
+1 Lower to the bottom of your chest.
+1 Press up without losing your shoulder position.
++ Use a spotter: getting out from under the bar is harder here
++ Elbows at about 45 degrees
++ A slight decline is enough
+! Lowering the bar towards your neck
+! Standing up fast afterwards and getting dizzy
+= chest-dip, dumbbell-bench-press, push-up
+@machine-chest-press | Machine chest press | chest | front shoulders, triceps | machine | beginner | 3 sets of 8 to 12
+The easiest press to learn and a good place to push hard without a spotter.
+1 Set the seat so the handles line up with the middle of your chest.
+1 Sit tall with your back on the pad and shoulder blades tucked.
+1 Press forward until your arms are almost straight.
+1 Come back slowly until you feel a stretch across your chest.
++ Elbows a little below shoulder height
++ Keep your shoulders from rolling forward
++ Don't let the weight stack touch down between reps
+! Seat too low, so the press goes to your shoulders
+! Short, fast half reps
+= dumbbell-bench-press, push-up, pec-deck
+@pec-deck | Pec deck fly | chest | front shoulders | machine | beginner | 3 sets of 10 to 15
+Works the chest without tiring your triceps. Good after your presses.
+1 Set the seat so your hands are level with the middle of your chest.
+1 Sit tall with your back on the pad and a soft bend in the elbows.
+1 Bring the handles together in a wide arc and pause for a second.
+1 Open slowly until you feel a stretch, not pain.
++ Hug a big tree
++ Chest stays up
++ The elbow angle doesn't change
+! Shoulders rolling forward at the squeeze
+! Opening so far that the front of the shoulder hurts
+= cable-fly, dumbbell-fly, machine-chest-press
+@cable-fly | Cable fly | chest | front shoulders | cable | beginner | 3 sets of 10 to 15
+Keeps tension on the chest for the whole rep, which dumbbells can't do.
+1 Set both pulleys at shoulder height and step forward with one foot.
+1 Start with arms open wide and elbows slightly bent.
+1 Bring your hands together in front of your chest and squeeze.
+1 Open slowly until your chest stretches.
++ Lead with your upper arms, not your hands
++ Lean forward slightly and stay still
++ Move only at the shoulder
+! Bending and straightening the elbows, which turns it into a press
+! Going so heavy that you rock back and forth
+= pec-deck, dumbbell-fly, low-to-high-cable-fly
+@low-to-high-cable-fly | Low-to-high cable fly | chest | front shoulders | cable | beginner | 3 sets of 12 to 15
+A fly aimed at the upper chest, where many people fall behind.
+1 Set both pulleys at the lowest point and hold the handles with palms facing forward.
+1 Step forward, arms low and slightly out to the sides.
+1 Sweep your hands up and together to chin height.
+1 Lower with control to the start.
++ Think of bringing your upper arms across your chest
++ Ribs down, no leaning back
++ Light weight, clean arc
+! Shrugging the shoulders to lift the weight
+! Curling it with the biceps
+= incline-dumbbell-press, cable-fly, pec-deck
+@dumbbell-fly | Dumbbell fly | chest | front shoulders | dumbbell | intermediate | 3 sets of 10 to 15
+A deep chest stretch with light weights. Save it for after your presses.
+1 Lie on a bench with light dumbbells above your chest, palms facing each other.
+1 Keep a soft bend in your elbows and open your arms wide.
+1 Stop when your upper arms reach bench height.
+1 Bring them back up in the same arc.
++ Lower for 3 seconds
++ The elbow angle stays fixed
++ Shoulder blades tucked back
+! Using the weight you press with
+! Dropping below bench height and straining the shoulder
+= pec-deck, cable-fly, push-up
+@chest-dip | Chest dip | chest | triceps, front shoulders | bodyweight | advanced | 3 sets of 6 to 10
+A heavy bodyweight press for the lower chest. Skip it if your shoulders complain.
+1 Hold yourself up on parallel bars with straight arms.
+1 Lean your chest forward and let your elbows go slightly out.
+1 Lower until your upper arms are about level with the floor.
+1 Press back up while staying leaned forward.
++ Lean forward for chest, stay upright for triceps
++ Shoulders away from your ears
++ Use the assisted machine until you own 8 clean reps
+! Sinking so deep that the shoulders roll forward
+! Swinging the legs
+= decline-bench-press, push-up, machine-chest-press
+@push-up | Push-up | chest | front shoulders, triceps, core | bodyweight | beginner | 3 sets, stopping 2 reps before you fail
+@incline-push-up | Incline push-up | chest | front shoulders, triceps, core | bodyweight | beginner | 3 sets of 8 to 15
+Push-ups with your hands on a bench, table or wall. The higher the surface, the easier it gets.
+1 Put your hands on a sturdy surface, a little wider than your shoulders.
+1 Walk your feet back until your body is one straight line.
+1 Lower your chest to the edge with elbows at about 45 degrees.
+1 Push away until your arms are straight.
++ Squeeze your glutes so the hips don't sag
++ Lower the surface as you get stronger
++ Chest goes to the edge, not your chin
+! Hips sagging or sticking up
+! Elbows straight out to the sides
+= knee-push-up, push-up, machine-chest-press
+@knee-push-up | Knee push-up | chest | front shoulders, triceps | bodyweight | beginner | 3 sets of 8 to 15
+A lighter push-up for learning the movement at home.
+1 Kneel on something soft and walk your hands out in front of you.
+1 Make a straight line from your knees to your head.
+1 Lower your chest to just above the floor.
+1 Push back up without bending at the hips.
++ Hips move with your chest, as one piece
++ Hands under your chest, not your face
++ Move to incline push-ups when 15 feels easy
+! Leaving your hips behind in the air
+! Half reps
+= incline-push-up, push-up
+@decline-push-up | Decline push-up | chest | front shoulders, triceps, core | bodyweight | intermediate | 3 sets of 8 to 12
+Feet up, harder push-up. Puts more load on the upper chest and shoulders.
+1 Put your feet on a bench or step and your hands on the floor.
+1 Brace so your body is straight from head to heels.
+1 Lower until your chest nearly touches the floor.
+1 Push back up to straight arms.
++ Start with a low step
++ Look slightly ahead of your hands
++ Ribs tucked
+! Lower back arching
+! Head reaching the floor before your chest
+= push-up, incline-dumbbell-press, pike-push-up
+@lat-pulldown | Lat pulldown | back | biceps, rear shoulders | cable | beginner | 3 sets of 8 to 12
+@close-grip-pulldown | Close-grip lat pulldown | back | biceps | cable | beginner | 3 sets of 8 to 12
+A palms-facing grip that is easy on the shoulders and lets you pull a little more weight.
+1 Fit the V-handle, sit down and lock your thighs under the pads.
+1 Reach up tall with straight arms.
+1 Pull the handle to your upper chest, driving your elbows down.
+1 Let it rise slowly until your arms are straight.
++ Elbows to your back pockets
++ Lean back a little and stay there
++ Full stretch at the top
+! Swinging back to start the pull
+! Pulling with the hands instead of the elbows
+= lat-pulldown, chin-up, one-arm-lat-pulldown
+@pull-up | Pull-up | back | biceps, forearms, core | bodyweight | advanced | 3 to 4 sets, stopping 1 to 2 reps before you fail
+The best bodyweight back exercise. Build up to it with assisted reps and slow lowers.
+1 Hang from the bar with palms facing away, hands just wider than your shoulders.
+1 Pull your shoulder blades down first.
+1 Drive your elbows to your ribs until your chin clears the bar.
+1 Lower slowly to a full hang.
++ Chest to the bar, not chin to the bar
++ Legs still, core tight
++ Can't do one yet? Step up and lower for 5 seconds
+! Kicking the legs to get up
+! Stopping halfway down
+= assisted-pull-up, lat-pulldown, inverted-row
+@assisted-pull-up | Assisted pull-up | back | biceps | machine | beginner | 3 sets of 6 to 10
+The pull-up with some of your weight taken off, by a machine or a band.
+1 Set the help so you can do 6 to 10 clean reps. More weight on the machine means more help.
+1 Kneel on the pad or put a foot in the band and hold the bar.
+1 Pull your elbows down until your chin passes the bar.
+1 Lower for 3 seconds to straight arms.
++ Reduce the help a little every week or two
++ Shoulders down before you pull
++ Same form as a real pull-up
+! Bouncing off the pad at the bottom
+! Using so much help that it feels easy
+= lat-pulldown, inverted-row, pull-up
+@chin-up | Chin-up | back | biceps | bodyweight | intermediate | 3 sets, stopping 1 to 2 reps before you fail
+Palms facing you. Most people find it easier than a pull-up because the biceps help more.
+1 Hold the bar with palms towards you, hands shoulder-width apart.
+1 Start from a full hang with shoulders pulled down.
+1 Pull until your chin is over the bar.
+1 Lower with control.
++ Lead with your chest
++ Elbows stay in front of you
++ Squeeze at the top for a second
+! Craning the neck to get over the bar
+! Dropping fast on the way down
+= assisted-pull-up, close-grip-pulldown, pull-up
+@seated-cable-row | Seated cable row | back | biceps, rear shoulders | cable | beginner | 3 sets of 8 to 12
+@one-arm-dumbbell-row | One-arm dumbbell row | back | biceps, rear shoulders | dumbbell | beginner | 3 sets of 8 to 12 each side
+@barbell-row | Bent-over barbell row | back | biceps, rear shoulders, lower back | barbell | intermediate | 3 sets of 6 to 10
+A heavy row that also trains your back to hold a strong position.
+1 Hold the bar just outside your knees and hinge until your chest points at the floor.
+1 Keep your knees soft and your back flat.
+1 Pull the bar to your belly button, elbows driving back.
+1 Lower until your arms are straight without standing up.
++ Brace before every rep
++ Your torso angle stays the same all set
++ Pull with the elbows
+! Standing up a little more on each rep
+! Rounding the lower back
+= chest-supported-row, seated-cable-row, one-arm-dumbbell-row
+@chest-supported-row | Chest-supported dumbbell row | back | rear shoulders, biceps | dumbbell | beginner | 3 sets of 8 to 12
+Your chest rests on a bench, so your lower back gets the day off. Great after deadlifts.
+1 Set a bench to about 30 to 45 degrees and lie face down on it.
+1 Let the dumbbells hang straight down.
+1 Row them towards your hips and squeeze your shoulder blades together.
+1 Lower to a full stretch.
++ Chest stays on the pad
++ Elbows out wider for upper back, closer for lats
++ Pause for a second at the top
+! Lifting your chest off the bench to swing the weight
+! Shrugging up to your ears
+= seated-cable-row, machine-row, one-arm-dumbbell-row
+@t-bar-row | T-bar row | back | biceps, rear shoulders, lower back | barbell | intermediate | 3 sets of 8 to 10
+A heavy row with a fixed path. No machine? Push one end of a barbell into a corner.
+1 Stand over the bar, hinge at the hips and hold the handle.
+1 Set a flat back with knees soft.
+1 Pull the weight to your chest or upper stomach.
+1 Lower until your arms are straight.
++ Small plates let you go through a longer range
++ Chest up, eyes a few feet ahead
++ Squeeze the shoulder blades together
+! Jerking the weight with your hips
+! Rounding your back at the bottom
+= barbell-row, chest-supported-row, machine-row
+@machine-row | Machine row | back | biceps, rear shoulders | machine | beginner | 3 sets of 8 to 12
+A simple, stable row. Good for beginners and for hard last sets.
+1 Set the chest pad so you can just reach the handles with straight arms.
+1 Sit tall with your chest on the pad.
+1 Pull your elbows back past your ribs.
+1 Let your shoulder blades move forward as you return.
++ Start each rep with the shoulder blades
++ Chest stays on the pad
++ Slow return
+! Leaning back to finish the rep
+! Letting the stack crash
+= seated-cable-row, chest-supported-row, one-arm-dumbbell-row
+@inverted-row | Inverted row | back | biceps, core | bodyweight | beginner | 3 sets of 8 to 12
+@straight-arm-pulldown | Straight-arm pulldown | back | triceps, core | cable | beginner | 3 sets of 12 to 15
+Trains the lats without the biceps, so you learn to feel your back working.
+1 Set the pulley high and hold a bar or rope with straight arms.
+1 Step back and lean forward slightly.
+1 Pull the bar down to your thighs in an arc.
+1 Return slowly until your arms are at head height.
++ Elbows stay almost straight
++ Chest up, ribs down
++ Push the bar down with your armpits
+! Bending the elbows, which makes it a triceps pushdown
+! Rocking the body to move the weight
+= lat-pulldown, dumbbell-pullover, one-arm-lat-pulldown
+@one-arm-lat-pulldown | One-arm cable lat pulldown | back | biceps | cable | beginner | 3 sets of 10 to 12 each side
+One side at a time, with a longer stretch. Useful if one lat is weaker.
+1 Attach a single handle to a high pulley and kneel or sit facing it.
+1 Reach up with one arm until you feel a stretch down your side.
+1 Pull your elbow down to your hip.
+1 Return slowly to the full stretch.
++ Elbow to hip
++ Keep your body square
++ Start with your weaker side
+! Twisting the torso to cheat
+! Shrugging at the top instead of stretching
+= lat-pulldown, close-grip-pulldown, one-arm-dumbbell-row
+@dumbbell-pullover | Dumbbell pullover | back | chest, triceps | dumbbell | intermediate | 3 sets of 10 to 12
+One dumbbell, a long stretch, and work for both lats and chest.
+1 Lie on a bench holding one dumbbell with both hands above your chest.
+1 Keep a soft bend in the elbows.
+1 Lower the weight behind your head until you feel your lats stretch.
+1 Pull it back over your chest.
++ Ribs stay down
++ Move from the shoulder only
++ Check the dumbbell is tight before you start
+! Arching the lower back to go further
+! Turning it into a triceps extension
+= straight-arm-pulldown, lat-pulldown
+@band-row | Resistance band row | back | biceps, rear shoulders | band | beginner | 3 sets of 12 to 20
+A row for home or a hotel room. All you need is a band.
+1 Loop the band around a sturdy pole or your feet.
+1 Sit or stand tall with arms straight and the band already tight.
+1 Pull your hands to your ribs and squeeze for a second.
+1 Return slowly against the pull.
++ Start with tension, not slack
++ Shoulders low
++ Step further back to make it harder
+! Letting the band snap you forward
+! Anchoring it to something that can move
+= inverted-row, one-arm-dumbbell-row, seated-cable-row
+@dumbbell-shrug | Dumbbell shrug | traps | forearms | dumbbell | beginner | 3 sets of 10 to 15
+The simplest way to train the upper traps.
+1 Stand tall with a dumbbell in each hand at your sides.
+1 Lift your shoulders straight up towards your ears.
+1 Hold for a second.
+1 Lower slowly to a full stretch.
++ Straight up, straight down
++ Long neck, chin level
++ Arms stay relaxed
+! Rolling the shoulders in circles
+! Bending the elbows to help
+= barbell-shrug, farmer-carry, face-pull
+@barbell-shrug | Barbell shrug | traps | forearms | barbell | beginner | 3 sets of 8 to 12
+The same shrug with room for more weight.
+1 Stand with the bar at your thighs, hands just outside your legs.
+1 Brace and shrug straight up.
+1 Pause at the top.
+1 Lower under control.
++ Keep the bar close to your body
++ Use straps if grip gives out first
++ Full stretch at the bottom
+! Bouncing with the knees
+! Jutting your head forward
+= dumbbell-shrug, farmer-carry
+@face-pull | Cable face pull | traps | rear shoulders, upper back | cable | beginner | 3 sets of 12 to 20
+The exercise desk workers need most. Trains the muscles that hold your shoulders back.
+1 Set a rope at face height and hold it with thumbs towards you.
+1 Step back until the cable is tight.
+1 Pull the rope to your forehead, splitting your hands apart.
+1 Finish with your hands beside your ears, then return slowly.
++ Elbows high
++ Show your biceps to the mirror at the end
++ Light weight, slow reps
+! Leaning back to move more weight
+! Pulling to the neck with elbows low
+= band-pull-apart, reverse-pec-deck, reverse-fly
+@farmer-carry | Farmer carry | traps | grip, core, glutes | dumbbell | beginner | 3 to 4 walks of 20 to 40 steps
+@overhead-press | Standing overhead press | shoulders | triceps, upper chest, core | barbell | intermediate | 3 to 4 sets of 5 to 8
+A full-body press. Your legs, glutes and core hold you up while your shoulders work.
+1 Hold the bar at your collarbones with hands just outside your shoulders.
+1 Squeeze your glutes and brace your stomach.
+1 Press up, moving your head back slightly to let the bar pass.
+1 Finish with the bar over the middle of your feet, head through.
++ Forearms vertical at the start
++ Ribs down, glutes tight
++ Bar travels in a straight line
+! Leaning back and pressing with the chest
+! Pushing the bar forward around your face
+= dumbbell-shoulder-press, machine-shoulder-press, landmine-press
+@dumbbell-shoulder-press | Seated dumbbell shoulder press | shoulders | triceps | dumbbell | beginner | 3 sets of 8 to 12
+@machine-shoulder-press | Machine shoulder press | shoulders | triceps | machine | beginner | 3 sets of 8 to 12
+A guided press that lets you work hard without balancing anything.
+1 Set the seat so the handles are at shoulder height.
+1 Sit with your back flat on the pad.
+1 Press up until your arms are almost straight.
+1 Lower until your hands are level with your ears or shoulders.
++ Elbows slightly in front of your body
++ Back stays on the pad
++ No slamming at the top
+! Seat too low, so you start from a strained position
+! Arching off the pad
+= dumbbell-shoulder-press, overhead-press, landmine-press
+@arnold-press | Arnold press | shoulders | triceps | dumbbell | intermediate | 3 sets of 8 to 12
+A dumbbell press with a turn, which keeps the front of the shoulder working longer.
+1 Sit tall with dumbbells at your collarbones, palms facing you.
+1 Start pressing while turning your palms forward.
+1 Finish overhead with palms facing away.
+1 Reverse the turn on the way down.
++ Turn and press together, as one smooth move
++ Go lighter than your normal press
++ Ribs down
+! Turning first and pressing second
+! Arching your back to finish
+= dumbbell-shoulder-press, machine-shoulder-press
+@lateral-raise | Dumbbell lateral raise | shoulders | upper traps | dumbbell | beginner | 3 to 4 sets of 12 to 20
+@cable-lateral-raise | Cable lateral raise | shoulders | upper traps | cable | beginner | 3 sets of 12 to 15 each side
+Keeps the side shoulder working at the bottom, where dumbbells go easy on you.
+1 Set the pulley at wrist height or lower and stand side-on, cable behind or in front of you.
+1 Hold the handle with the far hand, elbow slightly bent.
+1 Raise your arm out to the side to shoulder height.
+1 Lower for 2 to 3 seconds.
++ Push your hand away from you, not up
++ Lead with the elbow
++ Body still
+! Going above shoulder height with a shrug
+! Leaning away to cheat the weight up
+= lateral-raise, machine-lateral-raise
+@machine-lateral-raise | Machine lateral raise | shoulders | upper traps | machine | beginner | 3 sets of 12 to 15
+The machine keeps your path honest. Good for slow, hard last sets.
+1 Set the seat so your shoulders line up with the pivot of the machine.
+1 Rest your arms on the pads.
+1 Push out with your elbows to shoulder height.
+1 Lower slowly without resting at the bottom.
++ Drive with the elbows, relax the hands
++ Sit tall
++ Pause for a second at the top
+! Shrugging the weight up
+! Fast, bouncy reps
+= lateral-raise, cable-lateral-raise
+@front-raise | Front raise | shoulders | upper chest | dumbbell | beginner | 2 to 3 sets of 10 to 15
+Isolates the front of the shoulder. If you already press a lot, you may not need it.
+1 Stand with light dumbbells in front of your thighs.
+1 Lift your arms to shoulder height with a slight elbow bend.
+1 Pause for a moment.
+1 Lower slowly.
++ Ribs down, glutes tight
++ Thumbs slightly up is easier on the joint
++ One arm at a time if you tend to sway
+! Swinging the weights with your back
+! Lifting well above shoulder height
+= dumbbell-shoulder-press, landmine-press
+@upright-row | Wide-grip upright row | shoulders | upper traps | barbell | intermediate | 3 sets of 10 to 15
+Works the side shoulders and traps. A wide grip and stopping at chest height keep it friendly.
+1 Hold a bar with hands wider than your shoulders.
+1 Pull it up along your body, elbows leading.
+1 Stop when your elbows reach shoulder height.
+1 Lower slowly.
++ Elbows higher than hands
++ Bar stays close
++ Stop if the front of your shoulder pinches
+! Narrow grip with elbows pulled up by your ears
+! Heaving the weight up
+= lateral-raise, face-pull, cable-lateral-raise
+@landmine-press | Landmine press | shoulders | upper chest, triceps, core | barbell | beginner | 3 sets of 8 to 12 each side
+A press at an angle. A good choice when pressing straight overhead bothers your shoulders.
+1 Put one end of a barbell in a landmine or a safe corner.
+1 Hold the other end at your shoulder with one or both hands.
+1 Press up and forward until your arm is straight.
+1 Lower back to your shoulder.
++ Lean in slightly
++ Reach at the top
++ Brace so you don't twist
+! Arching the lower back
+! Letting the elbow flare out wide
+= dumbbell-shoulder-press, machine-shoulder-press
+@pike-push-up | Pike push-up | shoulders | triceps, upper chest | bodyweight | intermediate | 3 sets of 6 to 12
+An overhead press with no equipment. Good for home and travel.
+1 Start in a push-up and walk your feet in so your hips point to the ceiling.
+1 Look back towards your feet.
+1 Bend your elbows and lower the top of your head towards the floor.
+1 Press back up.
++ Head goes slightly in front of your hands, making a triangle
++ Elbows point back at 45 degrees
++ Feet on a step to make it harder
+! Turning it into a normal push-up
+! Dropping fast onto your head
+= dumbbell-shoulder-press, decline-push-up, landmine-press
+@reverse-pec-deck | Reverse pec deck | shoulders | upper back | machine | beginner | 3 sets of 12 to 15
+The easiest way to feel your rear shoulders working.
+1 Sit facing the pad with the handles at shoulder height.
+1 Hold them with arms almost straight.
+1 Open your arms wide until they are in line with your shoulders.
+1 Return slowly without letting the stack rest.
++ Push your hands out to the walls
++ Chest stays on the pad
++ Shoulders low
+! Squeezing the shoulder blades so hard that the back takes over
+! Bending the elbows into a row
+= reverse-fly, cable-reverse-fly, face-pull
+@reverse-fly | Bent-over dumbbell reverse fly | shoulders | upper back | dumbbell | beginner | 3 sets of 12 to 15
+Rear shoulder work with light dumbbells, anywhere.
+1 Hinge forward until your chest faces the floor, knees soft.
+1 Let light dumbbells hang under your shoulders.
+1 Raise your arms out to the sides to shoulder height.
+1 Lower slowly.
++ Lead with your little fingers
++ Flat back, neck relaxed
++ Rest your forehead on a bench if you sway
+! Going too heavy and rowing it
+! Standing up as you lift
+= reverse-pec-deck, cable-reverse-fly, band-pull-apart
+@cable-reverse-fly | Cable reverse fly | shoulders | upper back | cable | beginner | 3 sets of 12 to 15
+Steady tension on the rear shoulder through the whole range.
+1 Set two pulleys at shoulder height and take the left cable in your right hand and the right in your left.
+1 Step back with your arms crossed in front of you.
+1 Open your arms wide with elbows almost straight.
+1 Return slowly until your hands cross again.
++ Hands travel in a flat line
++ Stand tall, ribs down
++ No handles needed: hold the cable ends
+! Shrugging up
+! Leaning back to finish
+= reverse-pec-deck, reverse-fly, face-pull
+@band-pull-apart | Band pull-apart | shoulders | upper back | band | beginner | 2 to 3 sets of 15 to 25
+A two-minute posture break you can do at your desk. Also a good warm-up before pressing.
+1 Hold a light band in front of you at shoulder height, arms straight.
+1 Pull it apart until it touches your chest.
+1 Pause for a second.
+1 Return slowly, keeping some tension.
++ Arms stay straight
++ Shoulders down
++ Hold the band wider to make it easier
+! Arching the back to finish
+! Bending the elbows
+= face-pull, reverse-fly, reverse-pec-deck
+@barbell-curl | Barbell curl | biceps | forearms | barbell | beginner | 3 sets of 8 to 12
+The classic biceps builder. An EZ bar is kinder to the wrists.
+1 Stand tall, hands shoulder-width apart, palms forward.
+1 Pin your elbows to your sides.
+1 Curl the bar up without moving your upper arms.
+1 Lower for 2 to 3 seconds to straight arms.
++ Elbows stay put
++ Squeeze your glutes to stop the swing
++ Full stretch at the bottom
+! Throwing the bar up with your back
+! Stopping short of straight arms
+= dumbbell-biceps-curl, cable-curl, preacher-curl
+@dumbbell-biceps-curl | Dumbbell curl | biceps | forearms | dumbbell | beginner | 3 sets of 10 to 15
+@hammer-curl | Hammer curl | biceps | forearms | dumbbell | beginner | 3 sets of 10 to 12
+Palms facing each other. Builds the muscle under the biceps and the top of the forearm.
+1 Stand with dumbbells at your sides, palms facing in.
+1 Curl up with your thumbs pointing at the ceiling.
+1 Squeeze at the top.
+1 Lower slowly.
++ Wrists stay straight
++ Elbows at your sides
++ Curl across your body for more forearm
+! Swinging
+! Letting the elbows drift forward
+= dumbbell-biceps-curl, reverse-curl, cable-curl
+@incline-dumbbell-curl | Incline dumbbell curl | biceps | forearms | dumbbell | intermediate | 3 sets of 10 to 12
+Lying back stretches the biceps, which makes light weights feel heavy.
+1 Set a bench to 45 to 60 degrees and lie back with arms hanging.
+1 Turn your palms forward.
+1 Curl up without letting your elbows move forward.
+1 Lower to a full stretch over 3 seconds.
++ Head and shoulders stay on the bench
++ Upper arms hang straight down
++ Use less weight than standing curls
+! Elbows drifting forward to make it easier
+! Rushing the stretch
+= dumbbell-biceps-curl, behind-the-back-cable-curl, preacher-curl
+@preacher-curl | Preacher curl | biceps | forearms | machine | beginner | 3 sets of 8 to 12
+The pad holds your arms still, so there is no way to swing.
+1 Set the seat so your armpits rest at the top of the pad.
+1 Hold the bar or handles with palms up.
+1 Curl until your forearms are nearly vertical.
+1 Lower slowly until your arms are almost straight.
++ Backs of the arms stay on the pad
++ Control the last part of the way down
++ Works with a machine, dumbbell or EZ bar
+! Dropping into the bottom, which strains the elbow
+! Lifting your body off the seat
+= spider-curl, cable-curl, dumbbell-biceps-curl
+@concentration-curl | Concentration curl | biceps | forearms | dumbbell | beginner | 2 to 3 sets of 10 to 12 each side
+Slow single-arm curls for feeling the squeeze. Good as a last exercise.
+1 Sit with legs apart and brace your elbow against your inner thigh.
+1 Let the dumbbell hang.
+1 Curl it towards your shoulder.
+1 Lower slowly to a straight arm.
++ Only the forearm moves
++ Turn your little finger up at the top
++ Same reps on both sides
+! Pushing the weight up with your leg
+! Leaning back
+= dumbbell-biceps-curl, preacher-curl, cable-curl
+@cable-curl | Cable curl | biceps | forearms | cable | beginner | 3 sets of 10 to 15
+Tension from bottom to top, which makes it a good finisher.
+1 Fit a bar or rope to the low pulley and step back one pace.
+1 Stand tall with elbows at your sides.
+1 Curl up and squeeze for a second.
+1 Lower slowly without letting the stack rest.
++ Elbows fixed
++ Shoulders down
++ Straight wrists
+! Leaning back as the weight comes up
+! Elbows moving forward and back
+= barbell-curl, dumbbell-biceps-curl, band-curl
+@behind-the-back-cable-curl | Behind-the-back cable curl | biceps | forearms | cable | intermediate | 3 sets of 10 to 15 each side
+Your arm starts behind you, so the biceps works from a long stretch.
+1 Set the pulley low, hold the handle and face away from the machine.
+1 Step forward until your arm is pulled slightly behind your body.
+1 Curl up while your elbow stays behind you.
+1 Lower slowly to the full stretch.
++ Elbow stays behind your ribs
++ Chest tall
++ Light weight is plenty
+! Elbow sliding forward
+! Twisting towards the machine
+= incline-dumbbell-curl, cable-curl
+@spider-curl | Spider curl | biceps | forearms | dumbbell | intermediate | 3 sets of 10 to 12
+Face down on an incline bench. Hardest at the top, where other curls get easy.
+1 Lie chest-down on a bench set to about 45 degrees.
+1 Let your arms hang straight down, palms forward.
+1 Curl up without moving your upper arms.
+1 Squeeze, then lower slowly.
++ Upper arms stay vertical
++ Chest stays on the bench
++ Pause at the top
+! Swinging the elbows back
+! Cutting the bottom short
+= preacher-curl, concentration-curl
+@band-curl | Resistance band curl | biceps | forearms | band | beginner | 3 sets of 15 to 20
+Curls for home and travel. Go slow on the way down.
+1 Stand on the middle of the band and hold the ends, palms forward.
+1 Pin your elbows to your sides.
+1 Curl up as far as you can.
+1 Resist the band all the way down.
++ Wider feet make it harder
++ Keep tension at the bottom
++ Check the band for cracks first
+! Letting it snap back
+! Elbows drifting
+= dumbbell-biceps-curl, cable-curl
+@triceps-pushdown | Triceps rope pushdown | triceps |  | cable | beginner | 3 sets of 10 to 15
+@overhead-cable-extension | Overhead cable triceps extension | triceps |  | cable | beginner | 3 sets of 10 to 15
+Arms overhead stretches the long head of the triceps, the biggest part of your upper arm.
+1 Fit a rope to a pulley at about hip or chest height and turn away from it.
+1 Bring the rope behind your head with elbows pointing forward.
+1 Straighten your arms up and forward.
+1 Bend slowly until you feel a stretch.
++ Elbows stay in place and fairly close
++ Ribs down, one foot forward
++ Move only at the elbow
+! Elbows flaring wide
+! Arching the lower back
+= overhead-dumbbell-extension, triceps-pushdown, skull-crusher
+@overhead-dumbbell-extension | Overhead dumbbell triceps extension | triceps |  | dumbbell | beginner | 3 sets of 10 to 12
+The same overhead stretch with one dumbbell.
+1 Sit tall and hold one dumbbell overhead with both hands under the top plate.
+1 Point your elbows forward.
+1 Lower the weight behind your head.
+1 Straighten your arms.
++ Upper arms stay by your ears
++ Ribs down
++ Hold it firmly and check the collars
+! Elbows drifting out
+! Leaning back
+= overhead-cable-extension, triceps-pushdown
+@skull-crusher | Skull crusher | triceps |  | barbell | intermediate | 3 sets of 8 to 12
+A lying triceps extension. Lowering behind your head is easier on the elbows than to the forehead.
+1 Lie on a bench with an EZ bar above your chest.
+1 Tilt your upper arms slightly back towards your head.
+1 Bend at the elbows and lower the bar just behind your head.
+1 Straighten your arms without moving your shoulders.
++ Elbows stay shoulder-width apart
++ Slow on the way down
++ Dumbbells work too
+! Using a weight you can't control over your face
+! Turning it into a pullover
+= overhead-cable-extension, close-grip-bench-press, triceps-pushdown
+@close-grip-bench-press | Close-grip bench press | triceps | chest, front shoulders | barbell | intermediate | 3 sets of 6 to 10
+The heaviest way to train your triceps.
+1 Lie on the bench and grip the bar at shoulder width, not narrower.
+1 Tuck your elbows close to your sides.
+1 Lower the bar to your lower chest.
+1 Press up to straight arms.
++ Shoulder-width is narrow enough
++ Wrists straight
++ Shoulder blades tucked
+! Hands almost touching, which hurts the wrists
+! Elbows flaring out
+= triceps-dip, diamond-push-up, skull-crusher
+@triceps-dip | Triceps dip | triceps | chest, front shoulders | bodyweight | advanced | 3 sets of 6 to 12
+Upright dips on parallel bars. Use the assisted machine to build up.
+1 Hold yourself up with straight arms and your body upright.
+1 Bend your elbows straight back.
+1 Lower until your upper arms are about level with the floor.
+1 Press up to straight arms.
++ Stay tall, elbows back
++ Shoulders away from your ears
++ Stop if the front of your shoulder hurts
+! Going too deep
+! Leaning forward, which shifts it to the chest
+= close-grip-bench-press, bench-dip, triceps-pushdown
+@bench-dip | Bench dip | triceps | front shoulders | bodyweight | beginner | 3 sets of 8 to 15
+Dips using a bench or chair. Keep the range short, because the shoulder is in a weak position here.
+1 Sit on the edge of a sturdy bench with hands beside your hips.
+1 Slide forward and keep your back close to the bench.
+1 Bend your elbows to about 90 degrees.
+1 Push back up.
++ Knees bent makes it easier
++ Chest open
++ Shoulders down
+! Dropping deep with shoulders rolled forward
+! Drifting away from the bench
+= triceps-pushdown, diamond-push-up, close-grip-bench-press
+@triceps-kickback | Dumbbell triceps kickback | triceps | rear shoulders | dumbbell | beginner | 3 sets of 12 to 15 each side
+Light weight, strong squeeze. Hardest when your arm is straight.
+1 Hinge forward with one hand on a bench.
+1 Lift your upper arm until it is level with your body.
+1 Straighten your elbow behind you and hold for a second.
+1 Bend slowly back to 90 degrees.
++ The upper arm doesn't move
++ Squeeze at full length
++ A cable works even better
+! Swinging the whole arm
+! Letting the elbow drop
+= triceps-pushdown, overhead-cable-extension
+@diamond-push-up | Diamond push-up | triceps | chest, core | bodyweight | intermediate | 3 sets of 6 to 12
+A push-up with your hands close together. Your triceps do most of the lifting.
+1 Put your hands under your chest, thumbs and first fingers almost touching.
+1 Set a straight body line.
+1 Lower with your elbows close to your sides.
+1 Push up to straight arms.
++ Elbows back, not out
++ Hands a little apart if your wrists hurt
++ Do it from your knees first if needed
+! Hips sagging
+! Hands too far forward
+= close-grip-bench-press, triceps-pushdown, push-up
+@wrist-curl | Wrist curl | forearms |  | dumbbell | beginner | 2 to 3 sets of 15 to 20
+Trains the underside of the forearm and helps your grip.
+1 Sit with forearms on your thighs or a bench, palms up, wrists over the edge.
+1 Let the weight roll down towards your fingers.
+1 Curl your wrists up.
+1 Lower slowly.
++ Forearms stay flat
++ Small movement, full range
++ Light weight
+! Lifting the forearms
+! Going heavy and losing range
+= reverse-wrist-curl, dead-hang, farmer-carry
+@reverse-wrist-curl | Reverse wrist curl | forearms |  | dumbbell | beginner | 2 to 3 sets of 15 to 20
+Trains the top of the forearm, the side that gets tired from typing.
+1 Rest your forearms on your thighs or a bench, palms down.
+1 Let your hands drop.
+1 Lift the backs of your hands towards you.
+1 Lower slowly.
++ Very light weight to start
++ Forearms stay still
++ Pause at the top
+! Using momentum
+! Bending the elbows
+= wrist-curl, reverse-curl
+@reverse-curl | Reverse curl | forearms | biceps | barbell | beginner | 3 sets of 10 to 15
+A curl with palms down. Builds the thick muscle near the elbow.
+1 Hold an EZ bar or barbell with palms facing down.
+1 Keep your elbows at your sides and wrists straight.
+1 Curl the bar up.
+1 Lower for 2 to 3 seconds.
++ Knuckles to the ceiling
++ Wrists don't bend
++ Much lighter than normal curls
+! Wrists folding down
+! Elbows lifting
+= hammer-curl, reverse-wrist-curl
+@dead-hang | Dead hang | forearms | lats, shoulders | bodyweight | beginner | 3 holds of 20 to 45 seconds
+Hang from a bar. It builds grip and gives tight shoulders a stretch after a day at a desk.
+1 Hold a bar with hands shoulder-width apart.
+1 Lift your feet and let your body hang.
+1 Breathe slowly and keep your ribs down.
+1 Step down, don't drop.
++ Keep one foot on a box to start
++ Shoulders slightly engaged
++ Add 5 seconds a week
+! Holding your breath
+! Hanging through shoulder pain
+= farmer-carry, wrist-curl, lat-pulldown

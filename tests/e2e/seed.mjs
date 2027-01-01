@@ -24,7 +24,10 @@ export function buildSeed(settings) {
     const m = macrosFor(r.ingredients, r.servings);
     return { id: `rec-${i}`, slug: r.slug, title: r.title, summary: r.summary, servings: r.servings, prep_minutes: r.prep, cook_minutes: r.cook, ...m, ingredients: r.ingredients.map((x) => ({ item: x.label, grams: x.g || null })), steps: r.steps, categories: r.categories, diet_tags: r.diet, tips: r.tips, sort_order: i, is_published: true, image_url: null, created_at: iso(30) };
   });
-  t.exercises = EXERCISES.map((e, i) => ({ id: `ex-${i}`, ...e, video_url: null, is_published: true, sort_order: i }));
+  t.exercises = EXERCISES.map((e, i) => ({ id: `ex-${i}`, ...e, video_url: null, is_published: true, sort_order: i, created_at: '2026-10-31T22:26:39Z', updated_at: '2026-10-31T22:26:39Z' }));
+  // One built-in exercise the coach gave his own video, and one of his own.
+  Object.assign(t.exercises.find((e) => e.slug === 'plank'), { video_url: 'https://www.youtube.com/shorts/iWRdD4RAnfk', summary: 'My version of the plank.', updated_at: '2026-12-30T10:00:00Z' });
+  t.exercises.push({ id: 'ex-own', slug: 'desk-push-up', name: 'Desk push-up', muscle_group: 'chest', equipment: 'bodyweight', level: 'beginner', summary: 'Push-ups on your desk.', steps: ['Hands on the desk.', 'Lower.', 'Push.'], cues: [], mistakes: [], substitutions: [], video_url: null, is_published: true, created_at: '2027-01-01T08:00:00Z', updated_at: '2027-01-01T08:00:00Z' });
   t.resources = RESOURCES.map((r, i) => ({ id: `res-${i}`, ...r, kind: 'guide', access: 'public', is_published: true, sort_order: i }));
   t.foods = [
     { id: 'f1', name: 'Paneer', category: 'protein', serving_label: '100 g', serving_g: 100, calories: 265, protein_g: 18.3, carbs_g: 1.2, fat_g: 20.8 },

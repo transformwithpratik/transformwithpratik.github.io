@@ -2,7 +2,8 @@
 // contact links from settings, and a "My portal" link when signed in.
 import { $, $$, safeUrl, waLink } from './util.js';
 import { getSettings } from './settings.js';
-import { initActionBar, drawWhenSeen } from './motion.js';
+import { drawWhenSeen } from './motion.js';
+import { initApp } from './app.js';
 import { AUTH_STORAGE_KEY } from '../config.js';
 
 function initHeader() {
@@ -31,7 +32,8 @@ function initHeader() {
 
   let signedIn = false;
   try { signedIn = !!JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null')?.access_token; } catch { /* ignore */ }
-  if (signedIn) $$('[data-portal-link]').forEach((a) => { a.textContent = 'My portal'; a.href = '/portal/'; });
+  if (signedIn) { $$('[data-portal-link]').forEach((a) => { a.textContent = 'My portal'; a.href = '/portal/'; }); const t = $('[data-tab-portal]'); if (t) { t.href = '/portal/'; $('span', t).textContent = 'My plan'; } }
+  $$('[data-tab]').forEach((a) => { if (new RegExp(a.dataset.tab).test(location.pathname)) a.setAttribute('aria-current', 'page'); });
 }
 
 // Instagram opens a chat for https://ig.me/m/<handle>.
@@ -59,11 +61,11 @@ async function initContact() {
   $$('[data-contact-text="email"]').forEach((el) => { el.textContent = c.email || ''; });
   $$('[data-contact-text="instagram_handle"]').forEach((el) => { el.textContent = c.instagram_handle || ''; });
   $$('[data-contact-text="response_time"]').forEach((el) => { el.textContent = c.response_time || ''; });
-  initActionBar({ dmUrl: links.dm });
   return s;
 }
 
 export function initSite() {
+  initApp();
   initHeader();
   $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
   drawWhenSeen();

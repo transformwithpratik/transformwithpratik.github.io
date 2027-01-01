@@ -1,0 +1,772 @@
+# Exercise library source: lower back, legs, glutes, calves, core, full body, mobility. Same format as upper.txt.
+@deadlift | Barbell deadlift | lowerback | glutes, hamstrings, upper back, grip | barbell | intermediate | 3 sets of 3 to 6
+Lifting a weight off the floor with your whole body. Learn the hinge with a Romanian deadlift first.
+1 Stand with the bar over the middle of your feet and grip it just outside your legs.
+1 Bend until your shins touch the bar, chest up and back flat.
+1 Take a big breath, brace, and push the floor away.
+1 Stand tall with the bar close to your legs, then lower it the same way.
++ Pull the slack out of the bar before you lift
++ Bar stays against your legs
++ Hips and shoulders rise together
+! Rounding the lower back
+! Jerking the bar off the floor
+= trap-bar-deadlift, romanian-deadlift, back-extension
+@trap-bar-deadlift | Trap-bar deadlift | lowerback | glutes, quads, hamstrings, grip | barbell | beginner | 3 sets of 5 to 8
+You stand inside the bar, so the weight is in line with your body. Easier to learn than a barbell deadlift.
+1 Step into the middle of the bar and hold the handles.
+1 Bend your knees and hips with your chest up.
+1 Brace and push the floor away until you stand tall.
+1 Lower with control, hips and knees together.
++ High handles make it easier
++ Weight through the whole foot
++ Long arms, tight back
+! Letting the knees cave in
+! Looking up at the ceiling
+= deadlift, romanian-deadlift, goblet-squat
+@back-extension | Back extension | lowerback | glutes, hamstrings | machine | beginner | 3 sets of 10 to 15
+Builds the lower back muscles that keep you upright at a desk.
+1 Set the pad just below your hip bones so you can bend freely.
+1 Cross your arms on your chest and hinge down with a flat back.
+1 Squeeze your glutes to come up.
+1 Stop when your body is in a straight line.
++ Move from the hips
++ Slow on the way down
++ Hold a plate once 15 reps are easy
+! Arching back past a straight line
+! Swinging up
+= superman, bird-dog, good-morning
+@superman | Superman | lowerback | glutes | bodyweight | beginner | 3 sets of 8 to 12
+A floor exercise for the lower back. No equipment needed.
+1 Lie face down with arms stretched ahead.
+1 Lift your arms, chest and legs a few inches off the floor.
+1 Hold for 2 to 3 seconds.
+1 Lower slowly.
++ Reach long rather than high
++ Look at the floor
++ Squeeze your glutes
+! Throwing yourself up
+! Cranking the neck back
+= bird-dog, back-extension
+@bird-dog | Bird dog | lowerback | core, glutes | bodyweight | beginner | 3 sets of 8 each side, slow
+Teaches your trunk to stay still while your arms and legs move. Often used for stiff backs.
+1 Start on hands and knees with a flat back.
+1 Reach one arm forward and the opposite leg back.
+1 Hold for 3 to 5 seconds without your hips tipping.
+1 Return and switch sides.
++ Imagine a cup of chai on your lower back
++ Reach long, not high
++ Breathe out as you reach
+! Arching the back to lift the leg higher
+! Rushing
+= dead-bug, superman, plank
+@good-morning | Good morning | lowerback | hamstrings, glutes | barbell | advanced | 3 sets of 8 to 10
+A hinge with the bar on your back. Start with an empty bar and earn every kilo.
+1 Set a light bar on your upper back as for a squat.
+1 Soften your knees and push your hips back.
+1 Lower your chest until you feel your hamstrings stretch.
+1 Drive your hips forward to stand.
++ Flat back from start to finish
++ Hips go back, the chest follows
++ Small jumps in weight
+! Rounding under load
+! Bending the knees into a squat
+= romanian-deadlift, back-extension, cable-pull-through
+@barbell-back-squat | Barbell back squat | quads | glutes, lower back, core | barbell | intermediate | 3 to 4 sets of 5 to 8
+@front-squat | Front squat | quads | glutes, upper back, core | barbell | advanced | 3 sets of 5 to 8
+The bar sits in front, so you stay more upright and your quads do more.
+1 Rest the bar on the front of your shoulders with elbows high.
+1 Take it out of the rack and step back.
+1 Sit straight down between your hips.
+1 Drive up with your elbows leading.
++ Elbows up, chest up
++ Cross your arms if your wrists are stiff
++ Knees forward is fine here
+! Elbows dropping so the bar rolls
+! Leaning forward
+= goblet-squat, hack-squat, barbell-back-squat
+@goblet-squat | Goblet squat | quads | glutes, core | dumbbell | beginner | 3 sets of 8 to 12
+@bodyweight-squat | Bodyweight squat | quads | glutes | bodyweight | beginner | 3 sets of 12 to 20
+@hack-squat | Hack squat | quads | glutes | machine | intermediate | 3 sets of 8 to 12
+A machine squat with your back supported. Your quads work hard while your spine rests.
+1 Put your back and hips flat on the pad, shoulders under the supports.
+1 Place your feet shoulder-width apart in the middle of the plate.
+1 Release the locks and lower as deep as you can with heels down.
+1 Push up through the whole foot without snapping your knees straight.
++ Lower feet for more quads, higher feet for more glutes
++ Hips stay on the pad
++ 3 seconds down
+! Heels lifting
+! Lower back rolling off the pad at the bottom
+= leg-press, smith-squat, goblet-squat
+@smith-squat | Smith machine squat | quads | glutes | machine | beginner | 3 sets of 8 to 12
+A squat on rails. You can put your feet slightly forward, which helps if your ankles are stiff.
+1 Set the bar on your upper back and your feet a little in front of you.
+1 Turn the bar to unlock it.
+1 Lower until your thighs are about level with the floor or deeper.
+1 Push up, then lock the bar after your last rep.
++ Set the safety stops first
++ Back stays in contact with the bar path
++ Knees follow your toes
+! Feet so far forward that you slide
+! Half squats with too much weight
+= hack-squat, goblet-squat, barbell-back-squat
+@leg-press | Leg press | quads | glutes, hamstrings | machine | beginner | 3 sets of 10 to 15
+Heavy leg work without loading your back. Depth matters more than plates.
+1 Sit with your back and hips flat and feet shoulder-width apart on the plate.
+1 Release the handles and lower until your knees are at about 90 degrees or deeper.
+1 Stop before your hips curl off the seat.
+1 Press up without locking your knees hard.
++ Feet low and narrow for quads, high and wide for glutes
++ Push through the whole foot
++ Hands on the handles, not your knees
+! Lower back rounding at the bottom
+! Tiny reps with a huge weight
+= hack-squat, goblet-squat, bulgarian-split-squat
+@leg-extension | Leg extension | quads |  | machine | beginner | 3 sets of 10 to 15
+Quads only. Good after squats or when your back needs a rest.
+1 Line up your knees with the pivot of the machine and set the pad above your ankles.
+1 Hold the handles and sit back.
+1 Straighten your legs and squeeze for a second.
+1 Lower for 3 seconds.
++ Hips stay on the seat
++ Lean back slightly for a longer stretch
++ Smooth, no kicking
+! Swinging the weight up
+! Lifting off the seat
+= leg-press, wall-sit, split-squat
+@bulgarian-split-squat | Bulgarian split squat | quads | glutes, hamstrings | dumbbell | intermediate | 3 sets of 8 to 12 each leg
+@split-squat | Split squat (static lunge) | quads | glutes, hamstrings | bodyweight | beginner | 3 sets of 8 to 12 each leg
+A lunge that stays in place. Learn this before walking lunges or Bulgarian split squats.
+1 Take a long step forward and keep both feet where they are.
+1 Lower straight down until your back knee almost touches the floor.
+1 Keep your front heel flat.
+1 Push up through the front foot.
++ Feet hip-width apart, like train tracks
++ Drop down, not forward
++ Hold a wall for balance at first
+! Front heel lifting
+! Feet in one line, so you wobble
+= reverse-lunge, bulgarian-split-squat, step-up
+@walking-lunge | Walking lunge | quads | glutes, hamstrings | dumbbell | intermediate | 3 sets of 10 steps each leg
+@reverse-lunge | Reverse lunge | quads | glutes, hamstrings | dumbbell | beginner | 3 sets of 8 to 12 each leg
+Stepping back is easier on the knees than stepping forward.
+1 Stand tall with feet hip-width apart.
+1 Step one foot back and lower your back knee towards the floor.
+1 Keep most of your weight on the front foot.
+1 Push through the front heel to stand.
++ Lean slightly forward for more glutes
++ Long step back
++ Front knee follows your toes
+! Pushing off the back foot
+! Front knee caving in
+= split-squat, step-up, walking-lunge
+@step-up | Step-up | quads | glutes | dumbbell | beginner | 3 sets of 8 to 12 each leg
+@wall-sit | Wall sit | quads | glutes | bodyweight | beginner | 3 holds of 20 to 60 seconds
+A hold against the wall. Simple, and it burns.
+1 Stand with your back to a wall and walk your feet out.
+1 Slide down until your knees are at about 90 degrees.
+1 Press your back flat into the wall and hold.
+1 Push up to stand.
++ Knees over ankles
++ Weight in your heels
++ Keep breathing
+! Hands pushing on your thighs
+! Sitting too high
+= bodyweight-squat, leg-extension
+@romanian-deadlift | Romanian deadlift | hamstrings | glutes, lower back | dumbbell | beginner | 3 sets of 8 to 12
+@single-leg-rdl | Single-leg Romanian deadlift | hamstrings | glutes, core | dumbbell | intermediate | 3 sets of 8 to 10 each leg
+Trains balance and fixes left-right differences.
+1 Stand on one leg with a dumbbell in the opposite hand.
+1 Hinge forward as your free leg goes straight back.
+1 Stop when your body is almost level with the floor.
+1 Squeeze your glute and stand back up.
++ Hips stay square to the floor
++ Soft knee on the standing leg
++ Touch a wall with one finger if you wobble
+! Opening the hip to the side
+! Rounding the back to reach down
+= romanian-deadlift, glute-bridge, cable-pull-through
+@lying-leg-curl | Lying leg curl | hamstrings | calves | machine | beginner | 3 sets of 10 to 15
+Direct hamstring work, lying face down.
+1 Lie down with your knees just past the edge of the pad.
+1 Set the roller just above your heels.
+1 Curl your heels towards your glutes.
+1 Lower for 3 seconds to almost straight.
++ Hips pressed into the pad
++ Squeeze at the top
++ Slow on the way down
+! Hips popping up
+! Letting the stack drop
+= seated-leg-curl, stability-ball-leg-curl, romanian-deadlift
+@seated-leg-curl | Seated leg curl | hamstrings | calves | machine | beginner | 3 sets of 10 to 15
+Sitting stretches the hamstrings at the hip, which makes this one of the best curls for growth.
+1 Line your knees up with the pivot and lock the thigh pad down.
+1 Start with legs almost straight.
+1 Curl your heels under the seat.
+1 Return slowly to the stretch.
++ Lean slightly forward for more stretch
++ Thighs stay down
++ Control both directions
+! Thigh pad too loose
+! Short reps
+= lying-leg-curl, romanian-deadlift, nordic-curl
+@nordic-curl | Nordic hamstring curl | hamstrings | glutes, core | bodyweight | advanced | 3 sets of 3 to 6
+One of the hardest bodyweight leg exercises. Runners and footballers use it to protect their hamstrings.
+1 Kneel on a pad with your ankles held by a partner or a fixed bar.
+1 Keep a straight line from knees to head.
+1 Lower yourself forward as slowly as you can.
+1 Catch yourself with your hands and push back up.
++ Hips stay straight
++ Only do 1 or 2 sets at first: the soreness is real
++ A band around your chest makes it easier
+! Bending at the hips
+! Dropping straight away
+= seated-leg-curl, stability-ball-leg-curl, lying-leg-curl
+@stability-ball-leg-curl | Stability ball leg curl | hamstrings | glutes, core | other | beginner | 3 sets of 8 to 12
+A leg curl for home with a gym ball. Towels on a smooth floor work too.
+1 Lie on your back with your heels on the ball.
+1 Lift your hips into a straight line.
+1 Pull the ball in with your heels.
+1 Roll it out slowly with your hips still up.
++ Hips stay high the whole time
++ Arms on the floor for balance
++ One leg at a time when it gets easy
+! Hips dropping
+! Rushing the way out
+= lying-leg-curl, glute-bridge, nordic-curl
+@hip-thrust | Hip thrust | glutes | hamstrings | barbell | beginner | 3 to 4 sets of 8 to 12
+@glute-bridge | Glute bridge | glutes | hamstrings | bodyweight | beginner | 3 sets of 12 to 20
+@single-leg-glute-bridge | Single-leg glute bridge | glutes | hamstrings, core | bodyweight | intermediate | 3 sets of 8 to 12 each leg
+Twice the work of a normal bridge, no weight needed.
+1 Lie on your back with one foot flat and the other leg lifted.
+1 Push through your heel to lift your hips.
+1 Squeeze your glute for a second at the top.
+1 Lower slowly.
++ Hips stay level
++ Ribs down
++ Heel close to your glutes
+! One hip dropping
+! Arching the lower back to get higher
+= glute-bridge, hip-thrust, single-leg-rdl
+@cable-glute-kickback | Cable glute kickback | glutes | hamstrings | cable | beginner | 3 sets of 12 to 15 each leg
+Works one glute at a time with light weight.
+1 Fix an ankle strap to the low pulley and face the machine.
+1 Lean forward slightly and hold on.
+1 Push your leg back and a little out.
+1 Return slowly without touching down.
++ Move from the hip, not the back
++ Soft standing knee
++ Squeeze for a second
+! Arching the lower back to kick higher
+! Swinging
+= glute-bridge, cable-pull-through, hip-thrust
+@hip-abduction-machine | Hip abduction machine | glutes |  | machine | beginner | 3 sets of 12 to 20
+Trains the side of your hip, which keeps your knees from caving in.
+1 Sit with the pads on the outside of your knees.
+1 Push your legs apart as far as you can.
+1 Hold for a second.
+1 Return slowly.
++ Lean forward a little to feel it more in the glutes
++ Hips stay on the seat
++ Control the way in
+! Bouncing out of the start
+! Using a weight that only lets you move a little
+= band-lateral-walk, clamshell, cable-glute-kickback
+@band-lateral-walk | Banded lateral walk | glutes |  | band | beginner | 2 to 3 sets of 12 steps each way
+A small band, side steps, warm hips. Good before squats and runs.
+1 Put a loop band above your knees or around your ankles.
+1 Sit into a quarter squat.
+1 Step sideways, keeping tension in the band.
+1 Follow with the other foot without letting the knees fall in.
++ Toes point forward
++ Stay low
++ Small, controlled steps
+! Rocking side to side
+! Feet touching, so the band goes slack
+= hip-abduction-machine, clamshell
+@cable-pull-through | Cable pull-through | glutes | hamstrings | cable | beginner | 3 sets of 10 to 15
+A safe way to learn the hip hinge with weight.
+1 Set a rope on the low pulley and face away with it between your legs.
+1 Step forward until the cable is tight.
+1 Push your hips back with a flat back.
+1 Drive your hips forward to stand and squeeze.
++ Arms are just hooks
++ Soft knees
++ Finish tall, not leaning back
+! Squatting instead of hinging
+! Pulling with the arms
+= romanian-deadlift, hip-thrust, kettlebell-swing
+@sumo-deadlift | Sumo deadlift | glutes | quads, hamstrings, upper back | barbell | intermediate | 3 sets of 4 to 8
+A wide-stance deadlift that keeps your back more upright.
+1 Stand wide with toes turned out and the bar over the middle of your feet.
+1 Hold the bar inside your knees.
+1 Push your knees out, chest up, and brace.
+1 Push the floor apart and stand tall.
++ Shins close to vertical
++ Knees follow your toes
++ Be patient off the floor
+! Hips shooting up first
+! Knees caving in
+= trap-bar-deadlift, deadlift, hip-thrust
+@clamshell | Clamshell | glutes |  | bodyweight | beginner | 2 to 3 sets of 15 to 20 each side
+A gentle floor exercise for the side of the hip. Add a band above the knees to make it harder.
+1 Lie on your side with hips and knees bent, feet together.
+1 Keep your feet touching and lift your top knee.
+1 Hold for a second.
+1 Lower slowly.
++ Hips stacked, one on top of the other
++ Small movement
++ Hand on your top hip to check it stays still
+! Rolling backwards to lift higher
+! Fast reps
+= band-lateral-walk, hip-abduction-machine
+@curtsy-lunge | Curtsy lunge | glutes | quads | dumbbell | intermediate | 3 sets of 8 to 12 each leg
+A lunge that steps behind and across. Works the side of the glute.
+1 Stand tall with feet hip-width apart.
+1 Step one foot back and across behind the other.
+1 Lower until your front thigh is almost level.
+1 Push through the front heel to stand.
++ Hips face forward
++ Front knee follows your toes
++ Start with no weight
+! Twisting the hips
+! Stepping so far across that the knee hurts
+= reverse-lunge, band-lateral-walk, hip-abduction-machine
+@hip-adduction-machine | Hip adduction machine | glutes | inner thighs | machine | beginner | 2 to 3 sets of 12 to 15
+Trains the inner thighs, which help you control squats and lunges.
+1 Sit with the pads on the inside of your knees.
+1 Start from a width that gives a mild stretch.
+1 Squeeze your legs together.
+1 Open slowly.
++ Sit tall
++ 2 to 3 seconds on the way out
++ Start light: this muscle strains easily
+! Starting wider than you can control
+! Slamming the pads together
+= curtsy-lunge, sumo-deadlift
+@standing-calf-raise | Standing calf raise | calves |  | bodyweight | beginner | 3 sets of 10 to 15
+@seated-calf-raise | Seated calf raise | calves |  | machine | beginner | 3 sets of 12 to 20
+Bent knees shift the work to the deeper calf muscle you use for walking and running.
+1 Sit with the pad on your lower thighs and the balls of your feet on the step.
+1 Drop your heels into a stretch.
+1 Push up as high as you can and hold for a second.
+1 Lower for 3 seconds.
++ Full stretch, full squeeze
++ Press through the big toe
++ At home, put a dumbbell on your knees
+! Bouncing
+! Half range with too much weight
+= standing-calf-raise, leg-press-calf-raise
+@leg-press-calf-raise | Leg press calf raise | calves |  | machine | beginner | 3 sets of 12 to 15
+Calf raises on the leg press. Easy to load without hurting your back.
+1 Sit in the leg press with the balls of your feet on the bottom edge of the plate.
+1 Keep your legs almost straight and the safety catch on.
+1 Push through your toes.
+1 Let your heels come back to a full stretch.
++ Soft knees, never locked
++ Pause at the stretch
++ Only your ankles move
+! Feet slipping off: wear shoes with grip
+! Bending the knees to help
+= standing-calf-raise, seated-calf-raise
+@single-leg-calf-raise | Single-leg calf raise | calves |  | bodyweight | beginner | 3 sets of 8 to 15 each leg
+All your weight on one calf. Any step at home will do.
+1 Stand on one foot with your heel hanging off a step.
+1 Hold a wall for balance.
+1 Lower your heel below the step.
+1 Push up as high as you can.
++ 2 seconds up, 3 seconds down
++ Press through the big toe
++ Same reps on both sides
+! Rolling onto the outside of the foot
+! Short reps at the top only
+= standing-calf-raise, seated-calf-raise
+@tibialis-raise | Tibialis raise | calves | shins | bodyweight | beginner | 2 to 3 sets of 15 to 20
+Trains the front of your shins. Useful for runners and anyone who gets shin pain when walking.
+1 Stand with your back against a wall and feet about 30 cm in front.
+1 Keep your legs straight.
+1 Lift your toes as high as you can.
+1 Lower slowly.
++ Further from the wall is harder
++ Heels stay down
++ Steady pace
+! Bending the knees
+! Dropping the toes
+= standing-calf-raise, ankle-mobility
+@plank | Plank | core | shoulders, glutes | bodyweight | beginner | 3 holds of 20 to 45 seconds
+@side-plank | Side plank | core | obliques, shoulders | bodyweight | beginner | 3 holds of 15 to 30 seconds each side
+@dead-bug | Dead bug | core | hip flexors | bodyweight | beginner | 3 sets of 8 each side, slow
+@crunch | Crunch | core |  | bodyweight | beginner | 3 sets of 12 to 20
+A small curl of the ribs towards the hips. Done properly it is harder than it looks.
+1 Lie on your back with knees bent and hands lightly behind your head.
+1 Breathe out and curl your shoulder blades off the floor.
+1 Hold for a second.
+1 Lower slowly.
++ Ribs to hips
++ Space between chin and chest
++ Lower back stays on the floor
+! Pulling on your neck
+! Sitting all the way up
+= cable-crunch, reverse-crunch, dead-bug
+@cable-crunch | Cable crunch | core | obliques | cable | beginner | 3 sets of 10 to 15
+The easiest way to add weight to your ab training.
+1 Kneel facing a high pulley and hold the rope beside your head.
+1 Keep your hips still.
+1 Curl your ribs towards your hips.
+1 Return slowly until you feel a stretch.
++ Round your back on purpose here
++ Arms only hold the rope
++ Breathe out at the bottom
+! Sitting back onto your heels
+! Pulling with the arms
+= crunch, ab-wheel-rollout, hanging-knee-raise
+@reverse-crunch | Reverse crunch | core | hip flexors | bodyweight | beginner | 3 sets of 10 to 15
+Brings the hips to the ribs, which works the lower part of the abs.
+1 Lie on your back with knees bent over your hips.
+1 Curl your hips off the floor towards your chest.
+1 Pause for a moment.
+1 Lower slowly without letting your feet drop.
++ Small lift, strong squeeze
++ Hands by your sides
++ Breathe out on the way up
+! Swinging the legs
+! Letting the lower back arch at the bottom
+= lying-leg-raise, dead-bug, hanging-knee-raise
+@bicycle-crunch | Bicycle crunch | core | obliques | bodyweight | beginner | 3 sets of 10 to 15 each side
+A crunch with a twist. Slow beats fast every time.
+1 Lie on your back with hands lightly behind your head and legs lifted.
+1 Bring one knee in as you turn the opposite shoulder towards it.
+1 Straighten the other leg low.
+1 Switch sides with control.
++ Turn the shoulder, not just the elbow
++ 2 seconds each side
++ Lower back stays down
+! Pedalling fast
+! Yanking the neck
+= crunch, russian-twist, dead-bug
+@lying-leg-raise | Lying leg raise | core | hip flexors | bodyweight | intermediate | 3 sets of 8 to 15
+Lower your legs only as far as your back stays flat.
+1 Lie on your back with legs straight and hands under your hips.
+1 Press your lower back into the floor.
+1 Raise your legs to vertical.
+1 Lower slowly and stop before your back lifts.
++ Bend the knees to make it easier
++ Slow on the way down
++ Ribs down
+! Lower back arching off the floor
+! Dropping the legs
+= reverse-crunch, hanging-knee-raise, dead-bug
+@hanging-leg-raise | Hanging leg raise | core | hip flexors, grip | bodyweight | advanced | 3 sets of 6 to 12
+Straight legs from a hang. Get strong at knee raises first.
+1 Hang from a bar with shoulders engaged.
+1 Lift your legs in front of you without swinging.
+1 Curl your hips up at the top.
+1 Lower slowly to a dead stop.
++ Tuck the hips: that is the ab part
++ Breathe out as you lift
++ No momentum
+! Swinging between reps
+! Only lifting the legs, with no curl of the hips
+= hanging-knee-raise, lying-leg-raise, ab-wheel-rollout
+@hanging-knee-raise | Hanging knee raise | core | hip flexors, grip | bodyweight | intermediate | 3 sets of 8 to 15
+The step before hanging leg raises. Also works on the captain's chair.
+1 Hang from a bar or rest your forearms on the pads.
+1 Bring your knees up towards your chest.
+1 Curl your hips under at the top.
+1 Lower slowly.
++ Knees to chest, not just to hip height
++ Stop the swing before the next rep
++ Breathe out at the top
+! Kicking the knees up
+! Hanging loose at the shoulders
+= reverse-crunch, hanging-leg-raise, lying-leg-raise
+@ab-wheel-rollout | Ab wheel rollout | core | lats, shoulders | other | advanced | 3 sets of 5 to 10
+Very hard, very effective. Stop the moment your back wants to arch.
+1 Kneel on a mat with the wheel under your shoulders.
+1 Tuck your hips and brace.
+1 Roll forward as far as you can hold that shape.
+1 Pull back with your abs.
++ Roll towards a wall to limit the distance at first
++ Hips and chest move together
++ Short range with good form first
+! Lower back sagging
+! Leaving the hips behind
+= plank, cable-crunch, dead-bug
+@pallof-press | Pallof press | core | obliques | cable | beginner | 3 sets of 8 to 12 each side
+You resist a twist instead of making one. A good core exercise for anyone with a cranky back.
+1 Stand side-on to a cable or band set at chest height.
+1 Hold the handle at your chest with both hands.
+1 Press it straight out and hold for 2 seconds.
+1 Bring it back without letting it pull you round.
++ Knees soft, hips square
++ Step further away to make it harder
++ Breathe normally
+! Turning towards the machine
+! Shrugging
+= side-plank, dead-bug, cable-woodchop
+@russian-twist | Russian twist | core | obliques | bodyweight | intermediate | 3 sets of 10 to 15 each side
+Turns the trunk from side to side. Keep it slow and light.
+1 Sit with knees bent and lean back until your abs switch on.
+1 Hold your hands or a light weight in front of your chest.
+1 Turn your chest to one side.
+1 Turn to the other side.
++ Chest turns, not just your arms
++ Long spine
++ Heels down to make it easier
+! Rounding the back
+! Flinging the weight
+= cable-woodchop, bicycle-crunch, pallof-press
+@cable-woodchop | Cable woodchop | core | obliques, shoulders | cable | intermediate | 3 sets of 10 to 12 each side
+A standing twist with weight, useful for cricket, tennis and badminton.
+1 Set the cable high and stand side-on with feet wide.
+1 Hold the handle with both hands.
+1 Pull down and across to the opposite hip, turning your body.
+1 Return slowly.
++ Turn from the hips and ribs together
++ Arms stay long
++ Back foot can pivot
+! Pulling with the arms only
+! Jerking the start
+= pallof-press, russian-twist, side-plank
+@hollow-hold | Hollow body hold | core | hip flexors | bodyweight | intermediate | 3 holds of 15 to 40 seconds
+A gymnast's hold. The lower your arms and legs, the harder it gets.
+1 Lie on your back and press your lower back into the floor.
+1 Lift your shoulders and legs a little.
+1 Reach your arms overhead.
+1 Hold while breathing in small breaths.
++ Lower back glued to the floor
++ Bend your knees to make it easier
++ Chin slightly tucked
+! Back arching off the floor
+! Holding your breath
+= dead-bug, plank, lying-leg-raise
+@mountain-climber | Mountain climber | core | shoulders, hip flexors | bodyweight | beginner | 3 rounds of 20 to 40 seconds
+A moving plank that also raises your heart rate.
+1 Start at the top of a push-up.
+1 Bring one knee towards your chest.
+1 Switch legs without bouncing your hips.
+1 Keep a steady rhythm.
++ Shoulders over wrists
++ Hips low and level
++ Go slow first, then faster
+! Hips rising into the air
+! Short, sloppy steps
+= plank, burpee, jump-rope
+@kettlebell-swing | Kettlebell swing | fullbody | glutes, hamstrings, core, grip | kettlebell | intermediate | 5 rounds of 10 to 15
+Power from the hips, heart rate up, done in ten minutes.
+1 Stand with feet a little wider than your hips, the bell about 30 cm in front.
+1 Hinge, hold it, and hike it back between your legs.
+1 Snap your hips forward so the bell floats to chest height.
+1 Let it fall back and hinge again.
++ It's a hinge, not a squat
++ Arms are ropes
++ Stand tall and tight at the top
+! Lifting with the arms
+! Rounding the back at the bottom
+= cable-pull-through, romanian-deadlift, rowing-machine
+@thruster | Dumbbell thruster | fullbody | quads, glutes, shoulders, triceps | dumbbell | intermediate | 3 to 4 sets of 8 to 12
+A squat and a press in one. A lot of work in little time.
+1 Hold dumbbells at your shoulders.
+1 Squat as deep as you can with control.
+1 Drive up fast.
+1 Use that speed to press the weights overhead.
++ One smooth movement
++ Breathe at the top
++ Lighter than you think
+! Pausing between the squat and the press
+! Heels lifting
+= goblet-squat, dumbbell-shoulder-press, burpee
+@burpee | Burpee | fullbody | chest, quads, core | bodyweight | intermediate | 4 rounds of 6 to 12
+No equipment, no excuses, very tiring. Step instead of jumping if your joints or neighbours object.
+1 Squat down and put your hands on the floor.
+1 Step or jump back to the top of a push-up.
+1 Lower your chest to the floor and push up.
+1 Step or jump your feet in, then stand or jump up.
++ Land softly
++ Step it to lower the impact
++ Keep an even pace
+! Hips sagging when you jump back
+! Landing on stiff legs
+= mountain-climber, thruster, jump-rope
+@rowing-machine | Rowing machine | fullbody | legs, back, arms | machine | beginner | 10 to 20 minutes
+Low-impact cardio that uses most of your body.
+1 Strap in, sit tall and hold the handle with straight arms.
+1 Push with your legs first.
+1 Lean back slightly, then pull the handle to your ribs.
+1 Return in reverse: arms, body, legs.
++ Legs do most of the work
++ Push hard, come back slowly
++ Set the damper around 4 to 5
+! Pulling with the arms first
+! Hunching the back
+= stationary-bike, incline-treadmill-walk, kettlebell-swing
+@jump-rope | Jump rope | fullbody | calves, shoulders | other | intermediate | 5 rounds of 30 to 60 seconds
+Cheap, portable cardio. Start with short rounds to let your calves adapt.
+1 Hold the handles at hip height with elbows close.
+1 Turn the rope with your wrists.
+1 Jump just high enough to clear it.
+1 Land softly on the balls of your feet.
++ Small jumps
++ Look ahead
++ Good shoes and a surface with some give
+! Jumping too high
+! Swinging the whole arm
+= mountain-climber, stationary-bike, brisk-walk
+@incline-treadmill-walk | Incline treadmill walk | fullbody | glutes, calves, heart | machine | beginner | 15 to 30 minutes
+Gets your heart rate up at walking speed, with far less pounding than running.
+1 Warm up flat for 3 minutes.
+1 Raise the incline to 5 to 12%.
+1 Walk at a pace where you can talk in short sentences.
+1 Bring it down flat for the last 3 minutes.
++ Let go of the handrails
++ Short, quick steps
++ Raise the incline before the speed
+! Hanging on to the rails
+! Leaning far forward
+= brisk-walk, stationary-bike
+@stationary-bike | Stationary cycling | fullbody | quads, heart | machine | beginner | 15 to 30 minutes
+Easy on the knees and hips, and you can listen to a meeting recording while you do it.
+1 Set the seat so your knee stays slightly bent at the bottom of the pedal stroke.
+1 Start easy for 3 minutes.
+1 Hold a steady pace where you can still talk.
+1 Ease off for the last few minutes.
++ Hips still, not rocking
++ Shoulders relaxed
++ 80 to 95 turns a minute suits most people
+! Seat too low, which loads the knees
+! So little resistance that you bounce
+= incline-treadmill-walk, rowing-machine, brisk-walk
+@brisk-walk | Brisk walk | fullbody | legs, heart | bodyweight | beginner | 20 to 30 minutes, most days
+@hip-flexor-stretch | Half-kneeling hip flexor stretch | mobility | hips | bodyweight | beginner | 2 holds of 30 seconds each side
+@hamstring-stretch | Lying hamstring stretch | mobility | hamstrings | bodyweight | beginner | 2 holds of 30 seconds each side
+For tight backs of the legs after sitting or training. Lying down keeps your back out of it.
+1 Lie on your back with one leg straight on the floor.
+1 Lift the other leg and hold behind the thigh, or loop a towel round your foot.
+1 Straighten the knee gently until you feel a stretch behind your thigh.
+1 Breathe slowly, hold, then switch.
++ Hips and lower back stay on the floor
++ A slight bend in the knee is fine
++ Mild stretch, never pain
+! Pulling so hard that your hips lift
+! Bouncing
+= calf-stretch, romanian-deadlift
+@doorway-chest-stretch | Doorway chest stretch | mobility | chest, front shoulders | bodyweight | beginner | 2 holds of 30 seconds
+Opens the chest after hours over a laptop. Any doorway works.
+1 Rest your forearms on both sides of a door frame, elbows at shoulder height.
+1 Step one foot through.
+1 Lean forward until your chest stretches.
+1 Hold and breathe.
++ Ribs down
++ Move your elbows higher or lower to change the spot
++ Shoulders away from your ears
+! Arching the lower back
+! Pushing into shoulder pain
+= open-book, band-pull-apart, wall-slide
+@cat-cow | Cat-cow | mobility | spine | bodyweight | beginner | 8 to 10 slow rounds
+Gentle movement for a stiff back. Good first thing in the morning.
+1 Start on hands and knees.
+1 Breathe out and round your back up to the ceiling.
+1 Breathe in and let your belly sink while your chest lifts.
+1 Move slowly between the two.
++ Follow your breath
++ Move every part of the spine
++ Hands under shoulders, knees under hips
+! Rushing
+! Forcing the end position
+= childs-pose, open-book, bird-dog
+@open-book | Open book rotation | mobility | upper back, chest | bodyweight | beginner | 6 to 8 each side
+Helps the upper back turn, which office chairs make stiff.
+1 Lie on your side with knees bent and arms straight out in front.
+1 Keep your knees together on the floor.
+1 Open your top arm across to the other side and follow it with your eyes.
+1 Breathe out, then return.
++ Knees stay stacked
++ Let your chest open, don't force the hand down
++ Slow breath out at the end
+! Knees lifting apart
+! Rolling the hips with the arm
+= cat-cow, doorway-chest-stretch
+@childs-pose | Child's pose | mobility | lower back, lats | bodyweight | beginner | 2 holds of 30 to 60 seconds
+A resting stretch for the back and shoulders.
+1 Kneel with your big toes together and knees apart.
+1 Sit back towards your heels.
+1 Reach your arms forward and rest your forehead on the floor.
+1 Breathe into your back.
++ Cushion under your hips if your knees hurt
++ Walk your hands to one side to stretch the other
++ Relax the neck
+! Forcing your hips down
+! Holding your breath
+= cat-cow, cobra-stretch
+@worlds-greatest-stretch | World's greatest stretch | mobility | hips, upper back, hamstrings | bodyweight | beginner | 4 to 5 each side
+Several stretches in one. The best warm-up if you only have two minutes.
+1 Step into a long lunge with both hands inside your front foot.
+1 Drop your elbow towards the floor.
+1 Turn and reach that arm to the ceiling.
+1 Straighten the front leg, then switch sides.
++ Back leg long and strong
++ Eyes follow your hand
++ Take your time
+! Front heel lifting
+! Rushing the turn
+= hip-flexor-stretch, open-book, hamstring-stretch
+@figure-four-stretch | Figure-four glute stretch | mobility | glutes, hips | bodyweight | beginner | 2 holds of 30 seconds each side
+For tight glutes and hips. You can also do it sitting on a chair.
+1 Lie on your back with both knees bent.
+1 Rest one ankle on the opposite knee.
+1 Pull the lower leg towards your chest.
+1 Hold and breathe, then switch.
++ Head and shoulders stay down
++ Push the crossed knee gently away
++ Stretch in the glute, not the knee
+! Twisting the knee
+! Lifting the hips high off the floor
+= hip-flexor-stretch, childs-pose
+@wall-slide | Wall slide | mobility | shoulders, upper back | bodyweight | beginner | 2 sets of 8 to 12
+Teaches your shoulder blades to move well when you reach overhead. Good before pressing.
+1 Stand facing a wall with your forearms on it, elbows at shoulder height.
+1 Push gently into the wall so your upper back spreads.
+1 Slide your forearms up as far as you can, keeping that pressure.
+1 Slide back down slowly.
++ Ribs down, no arching
++ Keep the forearms parallel
++ Slow and smooth
+! Shrugging up to your ears
+! Leaning your whole body into the wall
+= band-pull-apart, doorway-chest-stretch
+@ankle-mobility | Knee-to-wall ankle mobility | mobility | ankles, calves | bodyweight | beginner | 2 sets of 8 to 10 each side
+Stiff ankles make squats hard. This is the fix.
+1 Face a wall with one foot about 10 cm away.
+1 Keep your heel down and push your knee to the wall.
+1 Hold for 2 seconds.
+1 Move your foot back a little when it gets easy.
++ Heel stays down
++ Knee goes over the middle toes
++ Compare both sides
+! Heel lifting
+! Arch of the foot collapsing in
+= calf-stretch, tibialis-raise
+@calf-stretch | Wall calf stretch | mobility | calves | bodyweight | beginner | 2 holds of 30 seconds each side
+For tight calves after running, walking or a day in formal shoes.
+1 Put your hands on a wall and one foot behind you.
+1 Keep the back leg straight and heel down.
+1 Lean in until your calf stretches.
+1 Bend the back knee to reach the deeper muscle.
++ Back foot points straight ahead
++ Both versions, straight and bent
++ Breathe
+! Heel lifting
+! Foot turned out
+= ankle-mobility, standing-calf-raise
+@cobra-stretch | Cobra stretch | mobility | abs, hip flexors | bodyweight | beginner | 2 holds of 15 to 30 seconds
+Undoes some of the bent-forward position of desk work.
+1 Lie face down with hands under your shoulders.
+1 Press up gently, lifting your chest.
+1 Keep your hips on the floor.
+1 Hold, breathe, and lower.
++ Elbows can stay bent
++ Shoulders away from your ears
++ Stop if it pinches your lower back
+! Pushing through back pain
+! Hips lifting off the floor
+= childs-pose, cat-cow, hip-flexor-stretch

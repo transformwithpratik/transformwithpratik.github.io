@@ -3,6 +3,7 @@ import { supa } from './supabase.js';
 import { requireUser, signOut, isStaff } from './auth.js';
 import { $, $$, html, raw, setHTML, timeAgo, safeUrl, confirmDialog } from './util.js';
 import { icon } from './icons.js';
+import { initApp } from './app.js';
 
 const NAV = [
   { key: 'dashboard', href: '/portal/dashboard/', label: 'Dashboard', icon: 'home' },
@@ -20,6 +21,7 @@ const brand = raw(`<a class="brand" href="/" aria-label="Transform with Pratik w
 
 export async function mountPortal({ active, title, mode = 'client' }) {
   document.body.classList.add('app');
+  initApp();
   const ctx = await requireUser(mode);
   if (!ctx) return null;
   const { profile } = ctx;
@@ -73,6 +75,8 @@ function openMore() {
     <li><a href="/portal/ask/">Food helper</a></li>
     <li><a href="/portal/library/">Library</a></li>
     <li><a href="/portal/profile/">Profile</a></li>
+    <li><a href="/workouts/">Exercises with videos</a></li>
+    <li><a href="/food-pairing/">What to add to your food</a></li>
     <li><a href="/">Website</a></li>
     <li><button type="button" data-signout>Sign out</button></li>
   </ul>`);

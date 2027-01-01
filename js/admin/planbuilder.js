@@ -1,5 +1,6 @@
 // Plan tab in the client detail: targets, structured training plan and nutrition plan.
 // Everything is stored as data, so plans change without touching code.
+import { mergedExercises } from '../lib/exercises.js';
 import { q, supa, touch } from './shell.js';
 import { $, $$, html, raw, setHTML, toast, busy, intOrNull, numOrNull, fmtDate, ymd, slugify, confirmDialog } from '../lib/util.js';
 import { openModal } from '../lib/portal.js';
@@ -12,7 +13,7 @@ export async function renderPlanTab(el, c) {
     q(supa.from('plans').select('*').eq('client_id', c.id).eq('is_active', true).maybeSingle()),
     q(supa.from('workout_plans').select('*').eq('client_id', c.id).eq('is_active', true).maybeSingle()),
     q(supa.from('nutrition_plans').select('*').eq('client_id', c.id).eq('is_active', true).maybeSingle()),
-    q(supa.from('exercises').select('name,video_url').order('name')),
+    q(supa.from('exercises').select('*')).then(mergedExercises),
     q(supa.from('profiles').select('id,full_name').eq('role', 'client').neq('id', c.id).order('full_name')),
     q(supa.from('progress_records').select('weight_kg').eq('client_id', c.id).not('weight_kg', 'is', null).order('record_date', { ascending: false }).limit(1).maybeSingle()),
   ]);

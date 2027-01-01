@@ -15,3 +15,6 @@ exclude:
   - vercel.json
   - package.json
   - node_modules
+# For the Play Store app later: /.well-known/assetlinks.json proves the site belongs to the app.
+include:
+  - .well-known

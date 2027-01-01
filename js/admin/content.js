@@ -5,6 +5,8 @@ import { publicFileUrl } from '../lib/rest.js';
 import { signedUrl, signedUrls } from '../lib/supabase.js';
 import { icon } from '../lib/icons.js';
 import { recipeArt } from '../lib/render.js';
+import { mergedExercises, builtInText } from '../lib/exercises.js';
+import { MUSCLES } from '../content/muscles.js';
 
 async function uploadPublic(bucket, file, prefix) {
   if (!file) return null;
@@ -78,21 +80,27 @@ function recipeModal(r) {
 
 // ---------------------------------------------------------------- Exercises
 route('exercises', async (view) => {
-  const rows = await q(supa.from('exercises').select('*').order('muscle_group').order('name'));
+  const db = await q(supa.from('exercises').select('*')); const ids = Object.fromEntries(db.map((r) => [r.slug, r.id]));
+  const hidden = db.filter((r) => r.is_published === false); const rows = await mergedExercises(db);
+  const line = (x) => html`<tr data-x="${`${x.name} ${MUSCLES[x.muscle]?.name || ''} ${x.equipment}`.toLowerCase()}"><td><b>${x.name}</b>${x.edited ? html`<br><span class="small muted">${x.own ? 'Added by you' : 'Edited by you'}${x.is_published === false ? ', hidden' : ''}</span>` : ''}</td><td>${MUSCLES[x.muscle]?.name || label('muscle', x.muscle_group)}</td><td>${label('equipment', x.equipment)}</td><td>${x.video_url ? html`<a href="${safeUrl(x.video_url)}" target="_blank" rel="noopener">Watch</a>` : html`<span class="muted">None</span>`}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${x.slug}">Edit</button></td></tr>`;
   setHTML(view, html`
-    <div class="page-intro"><div><h2>Exercise library</h2><p>${rows.length} exercises. ${rows.filter((x) => x.video_url).length} have demo videos.</p></div><button class="btn btn-primary btn-sm" type="button" data-new>New exercise</button></div>
-    <div class="notice" style="margin-bottom:16px"><span>Add a YouTube link (your own demo, unlisted is fine) to show the video in the public library and in client plans.</span></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>Exercise</th><th>Muscle</th><th>Equipment</th><th>Video</th><th></th></tr></thead>
-    <tbody>${rows.map((x) => html`<tr><td><b>${x.name}</b></td><td>${label('muscle', x.muscle_group)}</td><td>${label('equipment', x.equipment)}</td><td>${x.video_url ? 'Yes' : html`<span class="muted">None</span>`}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${x.id}">Edit</button></td></tr>`)}</tbody></table></div>`);
+    <div class="page-intro"><div><h2>Exercise library</h2><p>${rows.length} exercises, ${rows.filter((x) => x.video_url).length} with a video${hidden.length ? `, ${hidden.length} hidden` : ''}. <a href="/workouts/" target="_blank">See it as a visitor</a></p></div><button class="btn btn-primary btn-sm" type="button" data-new>New exercise</button></div>
+    <div class="notice" style="margin-bottom:16px"><span>Swap any video for your own: tap Edit and paste your YouTube link (unlisted is fine). It changes in the public library and in client plans.</span></div>
+    <input class="input" type="search" placeholder="Search exercises" aria-label="Search exercises" data-find style="margin-bottom:14px">
+    <div class="table-wrap"><table class="table"><thead><tr><th>Exercise</th><th>Muscle</th><th>Equipment</th><th>Video</th><th></th></tr></thead><tbody>${rows.map(line)}</tbody></table></div>`);
+  $('[data-find]').addEventListener('input', (e) => { const t = e.target.value.trim().toLowerCase(); $$('[data-x]', view).forEach((tr) => { tr.hidden = !!t && !tr.dataset.x.includes(t); }); });
   $('[data-new]').addEventListener('click', () => exerciseModal({}));
-  $$('[data-edit]').forEach((b) => b.addEventListener('click', () => exerciseModal(rows.find((r) => r.id === b.dataset.edit))));
+  $$('[data-edit]').forEach((b) => b.addEventListener('click', async () => {
+    const x = rows.find((r) => r.slug === b.dataset.edit);
+    try { exerciseModal(x.edited ? { ...x, builtin: !x.own } : { ...x, ...(await builtInText(x)), id: ids[x.slug], builtin: true }); } catch (err) { toast(err.message, 'error'); }
+  }));
 });
 
 function exerciseModal(x) {
-  const isEdit = !!x.id;
+  const isEdit = !!x.slug; const saved = !!x.id;
   const sel = (name, opts, cur) => html`<select class="input" name="${name}" id="x-${name}">${Object.entries(opts).map(([k, v]) => html`<option value="${k}" ${k === cur ? raw('selected') : ''}>${v}</option>`)}</select>`;
   openModal({
-    title: isEdit ? `Edit ${x.name}` : 'New exercise', wide: true, danger: isEdit ? 'Delete' : null,
+    title: isEdit ? `Edit ${x.name}` : 'New exercise', wide: true, danger: !saved ? null : x.builtin ? (x.edited ? 'Undo my changes' : null) : 'Delete',
     body: html`<div class="form-row"><div class="field"><label for="x-n">Name</label><input class="input" id="x-n" name="name" value="${x.name || ''}" required maxlength="80"></div>
         <div class="field"><label for="x-video_url">Demo video URL</label><input class="input" id="x-video_url" name="video_url" type="url" value="${x.video_url || ''}" placeholder="https://youtu.be/..."></div></div>
       <div class="form-row"><div class="field"><label for="x-muscle_group">Muscle group</label>${sel('muscle_group', LABELS.muscle, x.muscle_group || 'legs')}</div>
@@ -103,18 +111,18 @@ function exerciseModal(x) {
       <div class="form-row"><div class="field"><label for="x-c">Cues, one per line</label><textarea class="input" id="x-c" name="cues">${(x.cues || []).join('\n')}</textarea></div>
         <div class="field"><label for="x-m">Common mistakes, one per line</label><textarea class="input" id="x-m" name="mistakes">${(x.mistakes || []).join('\n')}</textarea></div></div>
       <div class="field"><label for="x-sub">Substitutions, comma separated</label><input class="input" id="x-sub" name="substitutions" value="${(x.substitutions || []).join(', ')}"></div>
-      <label class="check"><input type="checkbox" name="is_published" ${x.is_published !== false ? raw('checked') : ''}> Published</label>`,
+      <label class="check" ${x.builtin ? raw('hidden') : ''}><input type="checkbox" name="is_published" ${x.is_published !== false ? raw('checked') : ''}> Published</label>`,
     onSubmit: async (f) => {
       const e = f.elements;
       const row = { name: e.name.value.trim(), slug: x.slug || slugify(e.name.value), video_url: e.video_url.value.trim() || null, muscle_group: e.muscle_group.value, equipment: e.equipment.value, level: e.level.value, summary: e.summary.value.trim() || null, steps: lines(e.steps.value), cues: lines(e.cues.value), mistakes: lines(e.mistakes.value), substitutions: e.substitutions.value.split(',').map((s) => s.trim()).filter(Boolean), is_published: e.is_published.checked };
       if (!row.name) throw new Error('Add a name.');
       if (row.video_url && !/^https:\/\//.test(row.video_url)) throw new Error('Video link must start with https://');
-      if (isEdit) await q(supa.from('exercises').update(row).eq('id', x.id)); else await q(supa.from('exercises').insert(row));
+      if (saved) await q(supa.from('exercises').update(row).eq('id', x.id)); else await q(supa.from('exercises').insert(row));
       toast('Saved'); go('exercises');
     },
   });
   $('[data-danger]')?.addEventListener('click', async () => {
-    if (!(await confirmDialog({ title: `Delete ${x.name}?`, body: 'It is removed from the library. Client plans that mention it keep the name.' }))) return;
+    if (!(await confirmDialog(x.builtin ? { title: `Undo your changes to ${x.name}?`, body: 'The library goes back to the built-in text and video.', confirm: 'Undo my changes' } : { title: `Delete ${x.name}?`, body: 'It is removed from the library. Client plans that mention it keep the name.' }))) return;
     await q(supa.from('exercises').delete().eq('id', x.id)); document.querySelector('dialog.modal')?.remove(); go('exercises');
   });
 }

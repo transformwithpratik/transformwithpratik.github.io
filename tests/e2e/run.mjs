@@ -29,12 +29,8 @@ const fail = (where, msg) => { failures.push(`${where}: ${msg}`); };
 async function newContext(width) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, deviceScaleFactor: 1, isMobile: width < 600, hasTouch: width < 600 });
   await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
-  // E2E_FONT can point to a local Archivo variable woff2 so screenshots match the real site.
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, async (r) => (process.env.E2E_FONT && r.request().url().endsWith('.woff2')
-    ? r.fulfill({ status: 200, contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: await readFile(process.env.E2E_FONT) })
-    : r.fulfill({ status: 200, contentType: 'text/css', body: process.env.E2E_FONT ? "@font-face{font-family:Archivo;src:url(https://fonts.gstatic.com/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:block}" : '' })));
   // Stand-in thumbnails: E2E_THUMBS is a folder with <videoId>.jpg files, otherwise a plain picture.
-  await ctx.route('https://i.ytimg.com/**', async (r) => r.fulfill({ status: 200, contentType: 'image/png', body: await readFile(process.env.E2E_THUMBS ? join(process.env.E2E_THUMBS, `${r.request().url().split('/')[4]}.jpg`) : join(root, 'assets/og-default.png')) }));
+  await ctx.route('https://i.ytimg.com/**', async (r) => r.fulfill({ status: 200, contentType: 'image/png', body: await readFile(join(process.env.E2E_THUMBS || '/none', `${r.request().url().split('/')[4]}.jpg`)).catch(() => readFile(join(root, 'assets/og-default.png'))) }));
   await ctx.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fakeClient }));
   await ctx.route('https://trerqtscrsrlcfsnfetn.supabase.co/**', async (r) => {
     const req = r.request();
@@ -164,7 +160,7 @@ async function login(page, user) {
   await settle(page);
 }
 
-const PUBLIC = ['/', '/transformations/', '/transformations/story/?slug=test-fat-loss', '/calculator/', '/book/', '/review/', '/science/', '/nutrition/', '/nutrition/recipes/paneer-bhurji/', '/nutrition/recipe-book/', '/workouts/', '/library/', '/library/nutrition-fundamentals/', '/library/weekly-grocery-list/', '/about/', '/contact/', '/privacy/', '/portal/login/', '/portal/register/', '/portal/forgot/'];
+const PUBLIC = ['/', '/transformations/', '/transformations/story/?slug=test-fat-loss', '/calculator/', '/book/', '/review/', '/science/', '/app/', '/offline/', '/food-pairing/', '/food-pairing/#palak-paneer', '/workouts/quads/#leg-press', '/workouts/mobility/', '/nutrition/', '/nutrition/recipes/paneer-bhurji/', '/nutrition/recipe-book/', '/workouts/', '/library/', '/library/nutrition-fundamentals/', '/library/weekly-grocery-list/', '/about/', '/contact/', '/privacy/', '/portal/login/', '/portal/register/', '/portal/forgot/'];
 const PORTAL = ['/portal/dashboard/', '/portal/logs/', '/portal/ask/', '/portal/progress/', '/portal/checkins/', '/portal/plan/', '/portal/library/', '/portal/profile/'];
 const ADMIN_VIEWS = ['overview', 'calls', 'drafts', 'draft/dr1', 'draft/dr2', `plan-page/${CLIENT.id}`, 'today', 'automation', 'leads', 'lead/ld1', 'clients', `client/${CLIENT.id}/overview`, `client/${CLIENT.id}/plan`, `client/${CLIENT.id}/checkins`, `client/${CLIENT.id}/food`, `client/${CLIENT.id}/workouts`, `client/${CLIENT.id}/progress`, `client/${CLIENT.id}/files`, `client/${CLIENT.id}/notes`, `client/${CLIENT.id}/payments`, `client/${CLIENT.id}/profile`, 'checkins', 'payments', 'recipes', 'exercises', 'resources', 'transformations', 'reviews', 'settings', 'emails', 'audit'];
 

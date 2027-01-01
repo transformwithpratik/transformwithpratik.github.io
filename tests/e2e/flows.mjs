@@ -460,18 +460,60 @@ export default async function flows(t) {
     expect(/youtube-nocookie\.com\/embed\/[\w-]{11}\?/.test(await page.getAttribute('dialog.player iframe', 'src')), where, 'player did not open');
     await page.keyboard.press('Escape');
     expect(!(await page.$('dialog.player')), where, 'Escape did not close the player');
-    const bar = () => page.$eval('.action-bar', (b) => b.classList.contains('on'));
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(200);
-    expect(!(await bar()), where, 'action bar shown over the hero');
-    await page.evaluate(() => window.scrollTo({ top: 1800, behavior: 'instant' })); await page.waitForTimeout(200);
-    expect(await bar(), where, 'action bar missing after the hero');
-    await page.screenshot({ path: join(shots, 'flow-home-actionbar-390.png') });
+    const tabs = await page.$$eval('.app-tabs a', (as) => as.map((x) => { const r = x.getBoundingClientRect(); return [x.textContent.trim(), Math.round(r.height), r.bottom <= innerHeight + 1, x.getAttribute('aria-current')]; }));
+    expect(tabs.length === 5 && tabs.every(([, h, inView]) => h >= 48 && inView) && tabs[0][3] === 'page', where, `tab bar wrong: ${JSON.stringify(tabs)}`);
     for (const [sel, want] of [['.site-footer [data-contact=youtube]', 'youtube.com/channel/UCSYAA21xKuYOWtXsIkpOUsw'], ['.site-footer [data-contact=instagram]', 'instagram.com/transform.withpratik'], ['.follow [data-contact=dm]', 'ig.me/m/transform.withpratik'], ['[data-subscribe]', 'sub_confirmation=1']]) expect((await page.getAttribute(sel, 'href')).includes(want) && !(await page.$eval(sel, (a) => a.hidden)), where, `${sel} link is wrong`);
     await page.$eval('[data-compare] input', (i) => { i.value = 80; i.dispatchEvent(new Event('input')); });
     expect((await page.$eval('[data-compare]', (e) => e.style.getPropertyValue('--pos'))) === '80%', where, 'before and after slider does not move');
     await page.goto(`${BASE}/science/`); await settle(page);
     await page.click('[data-filter-topic=sleep]');
     expect((await page.$$('.fact-row:not([hidden])')).length === 2, where, 'sleep filter wrong');
+    await ctx.close();
+  });
+
+  await suite('flow: exercise library', async () => {
+    const { ctx, page } = await page390(); const where = 'exercise library';
+    await page.goto(`${BASE}/workouts/`); await settle(page);
+    expect((await page.$$('[data-muscle]')).length === 15, where, 'muscle list wrong');
+    for (const k of await page.$$eval('.body-map [data-m]', (gs) => gs.map((g) => g.dataset.m))) expect(!!(await page.$(`[data-muscle="${k}"]`)), where, `the body has ${k} but the list does not`);
+    await page.click('.body-map [data-m="chest"]'); await page.waitForURL('**/workouts/chest/'); await settle(page);
+    expect((await page.textContent('h1')).includes('Chest'), where, 'tapping the chest did not open the chest page');
+    expect((await page.$('#desk-push-up')) !== null, where, 'the coach\'s own exercise is missing');
+    await page.click('[data-eq=barbell]'); const shown = await page.$$eval('.ex:not([hidden])', (d) => d.map((x) => x.dataset.eq));
+    expect(shown.length >= 2 && shown.every((e) => e === 'barbell'), where, `barbell filter shows ${shown}`);
+    await page.click('[data-eq=""]'); await page.click('#push-up summary');
+    expect(page.url().endsWith('#push-up') && await page.isVisible('#push-up ol li'), where, 'exercise did not open');
+    expect(!(await page.$('iframe')), where, 'a video loaded before play was pressed');
+    await page.click('#push-up [data-play]'); expect(/youtube-nocookie\.com\/embed\/[\w-]{11}/.test(await page.getAttribute('dialog.player iframe', 'src')), where, 'video did not open'); await page.keyboard.press('Escape');
+    await page.click('#push-up .ex-swaps a >> nth=0'); await page.waitForTimeout(300);
+    const slug = new URL(page.url()).hash.slice(1); expect(slug !== 'push-up' && await page.$eval(`#${slug}`, (d) => d.open), where, 'swap link did not open the other exercise');
+    await page.goto(`${BASE}/workouts/#goblet-squat`); await page.waitForURL('**/workouts/quads/#goblet-squat'); await settle(page); expect(await page.$eval('#goblet-squat', (d) => d.open), where, 'old links no longer open the exercise');
+    await page.goto(`${BASE}/workouts/core/#plank`); await settle(page); expect((await page.textContent('#plank .ex-text p')).includes('My version') && (await page.getAttribute('#plank [data-play]', 'data-play')) === 'iWRdD4RAnfk', where, 'the coach\'s edit is not shown');
+    await page.goto(`${BASE}/workouts/`); await settle(page); await page.fill('[data-q]', 'curl'); await page.waitForTimeout(250);
+    const hits = await page.$$eval('.ex-hits b', (b) => b.map((x) => x.textContent)); expect(hits.length > 10 && hits.every((h) => /curl/i.test(h)), where, `search for curl shows ${hits.slice(0, 5)}`);
+    await page.fill('[data-q]', 'zzz'); await page.waitForTimeout(250); await page.click('[data-clear]'); expect(await page.isVisible('[data-pick]'), where, 'clear did not bring the muscles back');
+    await ctx.close();
+  });
+
+  await suite('flow: food pairing', async () => {
+    const { ctx, page } = await page390(); const where = 'food pairing';
+    await page.goto(`${BASE}/food-pairing/`); await settle(page);
+    expect(/Sprouts/.test(await page.textContent('.fp-eq')) && /lemon/.test(await page.textContent('.fp-b')), where, 'does not start with sprouts and lemon');
+    await page.fill('[data-q]', 'anda'); expect((await page.textContent('[data-sug] b')) === 'Eggs', where, 'anda does not find eggs'); await page.keyboard.press('Enter');
+    expect((await page.textContent('.fp-a')) === 'Eggs' && page.url().endsWith('#eggs'), where, 'Enter did not pick eggs');
+    await page.click('.fp-more .fp-row summary >> nth=0'); expect(await page.isVisible('.fp-more .fp-row[open] .fp-why'), where, 'reason did not open');
+    await page.fill('[data-q]', 'pizza'); expect(/don’t have “pizza”/.test(await page.textContent('[data-sug]')), where, 'unknown food gives no help'); await page.keyboard.press('Escape');
+    await page.click('.fp-list [data-food=haldi]'); await page.waitForTimeout(400); expect(/pepper/.test(await page.textContent('.fp-b')), where, 'list row did not open haldi');
+    await page.goto(`${BASE}/food-pairing/#chai`); await page.reload(); await settle(page); expect(/Chai/.test(await page.textContent('.fp-a')), where, 'link to one food does not work');
+    await ctx.close();
+  });
+
+  await suite('flow: phone app', async () => {
+    const { ctx, page } = await page390(); const where = 'phone app';
+    await page.goto(`${BASE}/app/`); await settle(page); expect(await page.isVisible('[data-install-help]') && !(await page.isVisible('[data-hello]')), where, 'browser should show install help');
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
+    await page.goto(`${BASE}/app/?open=1`); await settle(page); expect(!(await page.isVisible('[data-install-help]')) && await page.isVisible('[data-hello]'), where, 'installed app should not show install help');
+    expect((await page.getAttribute('.app-tabs a', 'href')) === '/app/', where, 'Home tab leaves the app home');
     await ctx.close();
   });
 

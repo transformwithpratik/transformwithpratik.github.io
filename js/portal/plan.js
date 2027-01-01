@@ -3,6 +3,7 @@ import { supa, q, signedUrl } from '../lib/supabase.js';
 import { $, html, raw, setHTML, fmtNum, fmtDate, safeUrl, youtubeEmbed, toast, busy, plural } from '../lib/util.js';
 import { icon } from '../lib/icons.js';
 import { targetsOf } from './data.js';
+import { mergedExercises, exUrl } from '../lib/exercises.js';
 import { loadKit, buildPlanPage, showInFrame } from '../lib/plan-page.js';
 
 const ctx = await mountPortal({ active: 'plan', title: 'My plan' });
@@ -11,7 +12,7 @@ if (ctx) render(ctx).catch((err) => setHTML(ctx.content, html`<div class="notice
 async function render({ user, content }) {
   const [plans, exercises, foods, page] = await Promise.all([
     loadPlans(user.id),
-    q(supa.from('exercises').select('name,slug,video_url,summary')),
+    q(supa.from('exercises').select('*')).then(mergedExercises),
     q(supa.from('foods').select('*').order('name')),
     q(supa.from('plan_pages').select('id,title,plan,path,updated_at').eq('client_id', user.id).eq('is_active', true).order('created_at', { ascending: false }).limit(1).maybeSingle()),
   ]);
@@ -53,7 +54,7 @@ async function render({ user, content }) {
     const lib = exByName[(x.name || '').toLowerCase()];
     const video = safeUrl(x.video_url) || safeUrl(lib?.video_url);
     const embed = youtubeEmbed(video);
-    return html`<tr><td><div class="ex-name">${lib ? html`<a href="/workouts#${lib.slug}" target="_blank">${x.name}</a>` : x.name}</div>
+    return html`<tr><td><div class="ex-name">${lib ? html`<a href="${exUrl(lib.slug, lib.muscle)}">${x.name}</a>` : x.name}</div>
             ${x.notes ? html`<div class="ex-note pre-wrap">${x.notes}</div>` : ''}
             ${x.substitutions ? html`<div class="ex-note">Swap: ${x.substitutions}</div>` : ''}
             ${video ? html`<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--accent)">Watch demo</summary>${embed ? html`<div class="video-wrap" style="margin-top:8px;max-width:420px"><iframe src="${embed}" title="${x.name} demo" loading="lazy" allowfullscreen></iframe></div>` : html`<a class="small" href="${video}" target="_blank" rel="noopener">Open video</a>`}</details>` : ''}</td>
