@@ -31,13 +31,8 @@ setHTML($('[data-coach-name]'), html`${coach.name || 'Pratik Jain'}`);
 setHTML($('[data-coach-title]'), html`${coach.title || ''}`);
 setHTML($('[data-coach-story]'), coach.story?.length ? coachStory(coach) : html`<p>Coaching built for busy professionals who want sustainable, measurable progress.</p>`);
 setHTML($('[data-coach-credentials]'), (coach.credentials || []).map((c) => html`<span class="tag tag-dark">${c}</span>`));
-const photo = coachPhoto(coach);
-if (photo) {
-  const fig = $('[data-coach-photo]');
-  setHTML(fig, photo);
-  fig.hidden = false;
-  $('[data-coach-wrap]').classList.add('split');
-}
+const photo = coachPhoto(coach); // a photo from Site settings replaces the drawing
+if (photo) setHTML($('[data-coach-photo]'), photo);
 setHTML($('[data-plans]'), planCards(settings.plans));
 setHTML($('[data-faq]'), faqList(settings.faq));
 if (settings.booking?.mode === 'paid') $$('[data-free-call]').forEach((x) => { x.hidden = true; });

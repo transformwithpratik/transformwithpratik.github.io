@@ -113,6 +113,7 @@ style, visuals, transitions, music mix, thumbnail, QA), `references/instagram-re
 - Food pairing ("What to add to your food"): `js/content/pairings.js`, built by `scripts/build-pairings.mjs` into `/food-pairing/`. Say what to add, why, who was tested, and whether it was people or a lab test. Say "nothing" when nothing helps. Numbers must match the PubMed record.
 - App: the site installs from the browser (`/app/`, `site.webmanifest`, `sw.js` from `scripts/build-sw.mjs`). Exercises, food pairing and calculators work offline; client data is never stored by the service worker. Play Store steps: `docs/play-store.md`.
 - Latest videos: YouTube's push service updates `site_settings.youtube_videos`. Do not scrape or poll YouTube.
+- Picture of Pratik (his choice, 2027-01-02): the drawing in `assets/pratik/`, always cut out on brand yellow. Never use its original background: it shows Spider-Man and manga covers. The chart mark stays the logo and app icon.
 - Inspect existing pages before changing them; extend the portal and calculator rather than replace them.
 - SEO: one primary keyword per page, fast mobile load, embed reels/YouTube, link from Instagram bio.
 - Repo conventions: keep a `CLAUDE.md` at repo root pointing to this skill.
@@ -123,7 +124,7 @@ style, visuals, transitions, music mix, thumbnail, QA), `references/instagram-re
 - Daily message: email first, WhatsApp by one tap; automatic WhatsApp later (Pratik, 2026-12-29).
 - A plan page shows the client's real numbers. Never start a client from another client's page; use New plan (`starterPlan`), which takes their targets and diet.
 - `plan-kit/` is generated from the `fitness-plan-page` skill by `scripts/build-plan-kit.mjs`; change the skill, then rebuild.
-- Status: _review form, science page, videos and black and yellow theme live since 2026-12-29; booking, Google link, plan drafts, food helper and daily message (PR #3) and the phone version with exercises, food pairing and the app (branch `phone-app-library`, includes PR #3) wait for Pratik's OK to go live. Owner steps are the checklist at the top of SETUP-V3.md_
+- Status: _live since 2027-01-02: booking, plan drafts, food helper, daily message, phone version, exercises, food pairing and the app. Waiting for Pratik: Google link, Gemini key, sign-up emails. Owner steps are the checklist at the top of SETUP-V3.md_
 
 ### WS4 — YouTube launch
 - Decide: channel name (consistent with IG handle decision), positioning, format mix (long-form explainers + Shorts repurposed from reels), upload cadence, thumbnail style.
@@ -165,3 +166,4 @@ _Add decisions as `YYYY-MM-DD — WSx — decision`._
 - 2026-12-29 — v1.1: correction — booking is Monday to Friday and editable from his login; free intro call now, paid clients later; daily message by email first. Added the booking-to-plan path, Google script, AI rules and daily message to WS1 and WS3. Old brand name removed from the setup guides.
 - 2026-12-29 — v1.2: two test agents (a client and Pratik himself) went through the site; about 40 problems fixed. New rules: text on a plan page must follow its targets (`syncWords`) and the client's diet (`dietClashes`); no fat-loss target for anyone underweight or under 18; unsaved work is never lost silently; every fix has a browser test in `tests/e2e/flows.mjs`. Capacity and hosting limits are in SETUP-V3.md.
 - 2027-01-01 — v1.3: correction — he opened the site on his iPhone and the menu did not open; most clients use only a phone. Added the phone-first rules, bottom tab bar, 152-exercise library with videos by muscle, the food pairing section and the installable app to WS3; Play Store plan in docs/play-store.md. Four phone test agents went through it; their fixes are tested in `flow: phone test round`.
+- 2027-01-02 — v1.4: phone version, booking and food helper live. Pratik's drawing added to the homepage banner, coach section, About, Book, Contact and the share image.
