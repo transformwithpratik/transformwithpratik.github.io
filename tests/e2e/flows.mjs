@@ -545,6 +545,18 @@ export default async function flows(t) {
     await page.reload(); await settle(page); expect(/fit my week/.test(await page.inputValue('#storyForm [name=feedback]')), where, 'review text lost on reload');
     await page.goto(`${BASE}/portal/login/`); await settle(page); expect(await page.isVisible('.app-tabs'), where, 'login page has no bar');
     issuesSince(page, n, where); await ctx.close();
+    // Coach on a phone: a second copy of a built-in exercise is refused, edits keep the dose, own exercises go to the right page.
+    const c2 = await newContext(390); const ap = await c2.newPage(); watch(ap); await t.login(ap, ADMIN); const k = ap.__issues.length;
+    await ap.goto(`${BASE}/admin/#exercises`); await settle(ap); await ap.click('[data-new]'); await ap.fill('#x-n', 'Barbell curl'); await ap.click('dialog [data-submit]'); await ap.waitForTimeout(300);
+    expect(/already have/.test(await ap.textContent('dialog [data-error-for=form]')), where, 'second Barbell curl was accepted');
+    await ap.fill('#x-n', 'Towel curl'); await ap.fill('#x-video_url', 'https://youtu.be/abc'); await ap.click('dialog [data-submit]'); await ap.waitForTimeout(300); expect(/YouTube link/.test(await ap.textContent('dialog [data-error-for=form]')), where, 'broken video link was accepted');
+    await ap.fill('#x-video_url', ''); await ap.selectOption('#x-target_muscle', 'forearms'); await ap.click('dialog [data-submit]'); await ap.waitForTimeout(600);
+    const row = db.table('exercises').find((r) => r.slug === 'towel-curl'); expect(row?.target_muscle === 'forearms' && row?.muscle_group === 'arms', where, `own exercise saved as ${JSON.stringify(row)?.slice(0, 160)}`);
+    await ap.fill('[data-find]', 'hammer curls'); await ap.click('[data-slug="hammer-curl"] [data-edit]'); await ap.waitForSelector('#x-video_url'); await ap.fill('#x-video_url', 'https://youtube.com/shorts/abcdefghijk'); await ap.click('dialog [data-submit]'); await ap.waitForTimeout(700);
+    issuesSince(ap, k, where);
+    await ap.goto(`${BASE}/workouts/forearms/`); await settle(ap); expect(/Towel curl/.test(await ap.textContent('main')), where, 'own exercise not on the forearms page');
+    await ap.goto(`${BASE}/workouts/biceps/`); await settle(ap); const hc = await ap.$eval('#hammer-curl', (e) => [e.querySelector('[data-play]')?.dataset.play, !!e.querySelector('.ex-dose'), !!e.querySelector('.ex-swaps')]); expect(hc[0] === 'abcdefghijk' && hc[1] && hc[2], where, `edited exercise lost something: ${hc}`);
+    await c2.close();
   });
 
   await suite('flow: phone app', async () => {

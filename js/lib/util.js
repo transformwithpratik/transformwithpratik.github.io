@@ -98,6 +98,8 @@ export function showErrors(form, errors = {}, { quiet = false } = {}) {
     const box = first.closest('.field, fieldset') || first; const r = box.getBoundingClientRect();
     if (r.top < 84 || r.bottom > innerHeight - 90) box.scrollIntoView({ block: 'center' });
   }
+  // Only a general message: bring it into view, for example at the end of a long form.
+  if (!first && !quiet && errors.form && general) general.scrollIntoView({ block: 'center' });
   return Object.keys(errors).length === 0;
 }
 
@@ -162,13 +164,6 @@ export function waLink(number, text = '') {
   if (digits.length < 10) return '';
   const full = digits.length === 10 ? `91${digits}` : digits;
   return `https://wa.me/${full}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
-}
-
-// Turn a YouTube URL into a privacy-friendly embed URL, or '' if it is not YouTube.
-export function youtubeEmbed(url) {
-  if (!url) return '';
-  const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
-  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : '';
 }
 
 export function downloadFile(name, content, type = 'text/plain') {

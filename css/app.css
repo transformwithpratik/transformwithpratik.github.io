@@ -337,3 +337,6 @@ fieldset.ed-block, .ps-row, .ph-item { min-width: 0; min-inline-size: 0; }
   .builder-row .input { font-size: 16px; min-height: 44px; }
   .app .btn-sm { min-height: 44px; }
 }
+.ex-demo { margin: 4px 0 0 -12px; color: var(--accent); } .ex-demo svg { width: 18px; height: 18px; }
+.cards-sm td:has(> .btn) { margin-left: auto; }
+.modal .field-error { scroll-margin-block: 90px; }

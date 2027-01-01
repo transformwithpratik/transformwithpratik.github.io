@@ -1,12 +1,14 @@
 import { mountPortal, loadPlans } from '../lib/portal.js';
 import { supa, q, signedUrl } from '../lib/supabase.js';
-import { $, html, raw, setHTML, fmtNum, fmtDate, safeUrl, youtubeEmbed, toast, busy, plural } from '../lib/util.js';
+import { $, html, raw, setHTML, fmtNum, fmtDate, safeUrl, toast, busy, plural } from '../lib/util.js';
 import { icon } from '../lib/icons.js';
 import { targetsOf } from './data.js';
 import { onBack } from '../lib/back.js';
-import { mergedExercises, exUrl } from '../lib/exercises.js';
+import { initPlayers } from '../lib/videos.js';
+import { mergedExercises, exUrl, videoId } from '../lib/exercises.js';
 import { loadKit, buildPlanPage, showInFrame } from '../lib/plan-page.js';
 
+initPlayers();
 const ctx = await mountPortal({ active: 'plan', title: 'My plan' });
 if (ctx) render(ctx).catch((err) => setHTML(ctx.content, html`<div class="notice danger">Could not load your plan. ${err.message}</div>`));
 
@@ -39,11 +41,11 @@ async function render({ user, content }) {
         <tbody>${(d.exercises || []).map((x) => {
     const lib = exByName[(x.name || '').toLowerCase()];
     const video = safeUrl(x.video_url) || safeUrl(lib?.video_url);
-    const embed = youtubeEmbed(video);
+    const vid = videoId(video || '');
     return html`<tr><td><div class="ex-name">${lib ? html`<a href="${exUrl(lib.slug, lib.muscle)}">${x.name}</a>` : x.name}</div>
             ${x.notes ? html`<div class="ex-note pre-wrap">${x.notes}</div>` : ''}
             ${x.substitutions ? html`<div class="ex-note">Swap: ${x.substitutions}</div>` : ''}
-            ${video ? html`<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--accent)">Watch demo</summary>${embed ? html`<div class="video-wrap" style="margin-top:8px;max-width:420px"><iframe src="${embed}" title="${x.name} demo" loading="lazy" allowfullscreen></iframe></div>` : html`<a class="small" href="${video}" target="_blank" rel="noopener">Open video</a>`}</details>` : ''}</td>
+            ${vid ? html`<button class="btn btn-quiet btn-sm ex-demo no-print${/shorts\//.test(video) ? '' : ' vid-wide'}" type="button" data-play="${vid}" data-title="${x.name}">${raw(icon('play'))} Watch the form</button>` : video ? html`<a class="btn btn-quiet btn-sm ex-demo no-print" href="${video}" target="_blank" rel="noopener">${raw(icon('play'))} Open video</a>` : ''}</td>
             <td data-l="Sets">${x.sets || '-'}</td><td data-l="Reps">${x.reps || '-'}</td><td data-l="Rest">${x.rest || '-'}</td></tr>`;
   })}</tbody></table></details>`)}
       <p class="no-print" style="margin-top:14px"><a class="btn btn-primary" href="/portal/logs/#session">Log today's session</a></p>

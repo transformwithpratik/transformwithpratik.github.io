@@ -2,7 +2,7 @@
 // Keeps the exercise library, food pairing and calculators working without a connection.
 // Pages and code come from the network first, so a new version of the site shows up straight away.
 // Anything from Supabase (client data), YouTube or another site is never stored.
-const CACHE = 'twp-2027010101-01e83567';
+const CACHE = 'twp-2027010101-2be492bb';
 const FILES = [
  "/app/",
  "/offline/",

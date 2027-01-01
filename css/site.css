@@ -824,13 +824,13 @@ dialog.player::backdrop { background: rgba(10, 10, 10, 0.82); }
 
 /* Visitor fixes from the phone test round */
 .label-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; } .label-row .link-btn { padding: 10px 0; margin: -10px 0; }
-.calc-result { scroll-margin-top: 84px; }
+.calc-result, .tabs { scroll-margin-top: 84px; }
 .input { scroll-margin-top: 120px; }
 .mobile-nav ul a[aria-current] { color: var(--accent); }
 .picked-plan { margin: 16px 0 0; }
 @media (max-width: 759px) {
   .site-footer li a { display: block; padding: 11px 0; } .site-footer li { margin: 0; }
   .photo-tools .btn { min-height: 44px; }
-  .recipe-table th:last-child, .recipe-table td:last-child { display: none; } .recipe-table td:first-child { min-width: 130px; }
+  .recipe-table th:last-child, .recipe-table td:last-child { display: none; } .recipe-table td:first-child { min-width: 120px; } .recipe-table .num { white-space: nowrap; padding-inline: 6px; }
 }
 @media (max-width: 759px) { body:has(> .app-tabs) .auth-main { padding-bottom: calc(var(--tabs) + 28px); } }

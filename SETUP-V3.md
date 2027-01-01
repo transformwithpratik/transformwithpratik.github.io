@@ -12,13 +12,14 @@ Project `trerqtscrsrlcfsnfetn` (Singapore region).
 |---|---|
 | Database schema (`supabase/migrations/2026110100*.sql`, 8 files) | Applied. Existing clients, plans, logs, bookings and feedback were kept and migrated. |
 | Row level security on every table, private storage buckets, audit log | Applied |
-| Content seed (19 recipes, 27 exercises, 26 foods, 10 guides) | Applied. Edit them in the coach dashboard. |
+| Content seed (19 recipes, 27 exercises, 26 foods, 10 guides) | Applied. Edit them in the coach dashboard. The library now has 152 exercises: the rest ship with the site, and your own edits always win. |
 | Edge function `send-email` (transactional email from an outbox table) | Deployed. Sends nothing until you add an email provider key (step 3). |
 | Edge function `delete-account` (client self-service deletion) | Deployed |
 | Edge function `youtube-push` (latest videos) | Deployed, JWT check off (it checks YouTube's signature itself) |
 | Edge function `ai-coach` (meal photos, food chat, plan drafts) | **Not yet** (PR #3). JWT check on. Needs the secret `GEMINI_API_KEY` |
 | Migrations `20261229000100` and `20261229000200` (reviews, YouTube) | Applied |
 | Migrations `20261229000300` and `20261229000400` (calls, plans, food helper) | **Not yet** (PR #3) |
+| Migration `20270101000100` (muscle page for your own exercises, one FAQ answer) | **Not yet** (phone version) |
 | Cron `daily-message` (every 30 min) | Arrives with PR #3. The daily message stays off until you switch it on |
 | Cron `mailer-retry` (every 10 min) | Running. Retries queued emails. |
 | Cron `daily-reminders` (09:00 IST) | Running, but **reminders are switched off** in Site settings until you turn them on (step 6). |
@@ -27,13 +28,13 @@ Nothing in this repo contains a secret. `js/config.js` holds the public anon key
 designed to be public because every table is protected by row level security. The
 service-role key only exists inside Supabase's edge function environment.
 
-## Going live with booking, plans and the food helper (PR #3)
+## Going live with booking, plans, the food helper and the phone version
 
-Built and tested on the branch `booking-ai-coach`, **not live yet**. In this order:
+Built and tested on the branches `booking-ai-coach` (PR #3) and `phone-app-library` (contains PR #3), **not live yet**. In this order:
 
-1. Apply `supabase/migrations/20261229000300_calls_and_google_link.sql`, then `20261229000400_plans_ai_daily.sql`.
+1. Apply `supabase/migrations/20261229000300_calls_and_google_link.sql`, `20261229000400_plans_ai_daily.sql`, then `20270101000100_exercise_muscle.sql`.
 2. Deploy `ai-coach` with the JWT check **on**, and redeploy `send-email` and `delete-account`.
-3. Merge PR #3, then open `/book/` and the dashboard's **Calls** page to check them.
+3. Merge the phone version's pull request into `main` (it brings PR #3 with it). Then open `/book/`, `/workouts/`, `/food-pairing/` and the dashboard's **Calls** page on a phone to check them.
 
 ## Your checklist (after that)
 
@@ -243,6 +244,16 @@ when a client asks (clients can export their data and delete their account from 
 `supabase/optional/retention_job.sql` contains an optional scheduled clean-up (old leads,
 old email logs). It is **not** applied. If you want it, read it, adjust the periods, run it
 in the SQL editor, and update the privacy page to match.
+
+## The phone app, exercises and food pairing
+
+- **App:** the site installs from the browser. `/app/` shows people how on iPhone and Android. Play Store steps, costs and the
+  12-tester rule are in `docs/play-store.md`.
+- **Exercises:** 152 exercises on 15 muscle pages, each with a checked YouTube video. Swap any video for your own in the
+  dashboard under Exercises (paste a YouTube or Shorts link). Your own exercises go on the muscle page you pick.
+- **What to add to your food:** 49 foods in `js/content/pairings.js`. Every number comes from a study listed on the page.
+- After changing CSS or JavaScript, raise `assetVersion` in `site.config.json` and run `npm run build:offline`, so phones
+  that installed the app get the new version.
 
 ## Working on the site
 

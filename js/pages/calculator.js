@@ -270,6 +270,8 @@ waForm.addEventListener('change', () => { waForm.dataset.touched = '1'; });
 const tabs = initTabs($('[data-tabs]'), (key) => { shareBody(); if (history.replaceState) history.replaceState(null, '', key === 'calories' ? location.pathname : `#${key}`); });
 const fromHash = location.hash.replace('#', '');
 if (['protein', 'bmi', 'whtr', 'water'].includes(fromHash)) tabs.select(fromHash);
+// Links to one calculator also work from this page, for example in the footer.
+addEventListener('hashchange', () => { const k = location.hash.slice(1); if (['calories', 'protein', 'bmi', 'whtr', 'water'].includes(k)) { tabs.select(k); $('[data-tabs]').scrollIntoView({ block: 'start' }); } });
 
 
 // Going to the booking page and back keeps the numbers and the result, for this visit only.

@@ -173,7 +173,8 @@ export function openModal({ title, body, submit = 'Save', wide = false, onSubmit
       if (ok !== false) close();
     } catch (err) {
       const slot = form.querySelector('[data-error-for="form"]');
-      if (slot) slot.textContent = err.message || 'Something went wrong.';
+      if (slot) { slot.textContent = err.message || 'Something went wrong.'; slot.scrollIntoView({ block: 'center' }); }
+      document.dispatchEvent(new Event('app:error'));
     } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
   });
   d.showModal();
