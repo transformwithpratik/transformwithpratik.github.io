@@ -61,10 +61,10 @@ functions (live). Next: owner setup steps in SETUP-V3.md, then Vercel and analyt
 `/science` with 14 checked studies, latest YouTube videos, protein thali, before and after slider,
 rename to Transform with Pratik.
 
-**Booking and AI round (PR #3, not live yet):** slot booking, Google link, plan drafts and plan pages, food helper,
+**Booking and AI round (live since 2027-01-02; Google and Gemini still to be connected):** slot booking, Google link, plan drafts and plan pages, food helper,
 daily message. Steps only Pratik can do are the checklist at the top of SETUP-V3.md.
 
-**Phone version (2027-01-01, branch `phone-app-library`, not live yet):** bottom tab bar, installable app that works offline,
+**Phone version (live since 2027-01-02):** bottom tab bar, installable app that works offline,
 152 exercises by muscle with videos, "What to add to your food", and the fixes from four phone test agents. Includes PR #3.
 
 ## Log
@@ -75,3 +75,4 @@ daily message. Steps only Pratik can do are the checklist at the top of SETUP-V3
 - 2026-12-29 — black and yellow site put live (PR #1 merged). Booking, Google link, plan drafts, food helper and daily message built on branch `booking-ai-coach`.
 - 2026-12-29 — a client agent and an admin agent tested the new build on a private copy; all reported problems that block or annoy people fixed. Found that the phone menu on the live site opens only as a strip: fix in PR #4. Hosting decision needed: GitHub Pages does not allow business sites.
 - 2027-01-01 — correction from Pratik: the site must be easy on a phone, because most clients only use one. Four test agents used it as a visitor, a learner, a client and a coach in the iPhone browser engine; their findings are fixed and each has a browser test (`flow: phone test round`). Built on branch `phone-app-library`.
+- 2027-01-02 — Pratik merged PR #5 and the phone version, booking, plan drafts and food helper went live (three migrations, three functions). His drawing added to the homepage, About, Book, Contact and the share image.

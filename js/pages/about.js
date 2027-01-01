@@ -10,4 +10,4 @@ setHTML($('[data-coach-story]'), coachStory(coach));
 setHTML($('[data-coach-credentials]'), (coach.credentials || []).map((c) => html`<span class="tag tag-dark">${c}</span>`));
 setHTML($('[data-coach-stats]'), (coach.stats || []).map((st) => html`<li><span>${st.label}</span><span>${st.value}</span></li>`));
 const photo = coachPhoto(coach);
-if (photo) { setHTML($('[data-coach-photo]'), photo); $('[data-coach-photo]').hidden = false; $('[data-coach-wrap]').classList.add('split'); }
+if (photo) setHTML($('[data-coach-photo]'), photo); // otherwise the drawing stays

@@ -510,6 +510,8 @@ export default async function flows(t) {
 
   await suite('flow: phone test round', async () => {
     const { ctx, page } = await page390(); const where = 'phone round'; const n = page.__issues.length;
+    // His drawing loads, and the black card hides the cut edge at the waist.
+    await page.goto(`${BASE}/`); await settle(page); const fig = await page.$eval('.hero-figure', async (x) => { await x.decode(); const a = x.getBoundingClientRect(); const b = x.nextElementSibling.getBoundingClientRect(); return [x.naturalWidth, a.bottom - b.top, a.left >= 0 && a.right <= innerWidth]; }); expect(fig[0] === 760 && fig[1] > 10 && fig[2], where, `banner picture: ${fig}`);
     // Arrows stay under the thumb.
     await page.goto(`${BASE}/`); await settle(page); const at = async () => (await (await page.$('[data-fact-next]')).boundingBox()).x; const x0 = await at();
     await page.click('[data-fact-next]'); await page.waitForTimeout(150); const x1 = await at(); await page.click('[data-fact-next]'); await page.waitForTimeout(150); expect(Math.abs(x1 - x0) < 1 && Math.abs((await at()) - x1) < 1, where, `fact arrows move: ${x0} ${x1}`);
