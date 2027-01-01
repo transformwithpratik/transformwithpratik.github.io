@@ -32,6 +32,7 @@ Deno.serve(async (req) => {
 
   await removeFolder(db, 'client-photos', user.id);
   await removeFolder(db, 'client-plans', user.id);
+  await removeFolder(db, 'plan-pages', user.id);
   const leadFilter = [profile?.lead_id ? `id.eq.${profile.lead_id}` : null, `converted_profile_id.eq.${user.id}`].filter(Boolean).join(',');
   await db.from('leads').delete().or(leadFilter);
   await db.from('client_invites').delete().eq('email', (profile?.email || user.email || '').toLowerCase());

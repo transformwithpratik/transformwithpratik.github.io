@@ -1,6 +1,6 @@
 // Photo picker that resizes in the browser, strips location data (by redrawing the picture)
 // and lets the person cover faces before anything leaves their device.
-import { $, html, setHTML } from './util.js';
+import { $, html, setHTML, confirmDialog } from './util.js';
 
 const MAX_SIDE = 1400;
 const TYPES = 'image/jpeg,image/png,image/webp';
@@ -41,7 +41,7 @@ export function photoPicker(root, { label, name }) {
       canvas.addEventListener('click', (e) => { const b = canvas.getBoundingClientRect(); add((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height); });
       $('[data-cover]', root).addEventListener('click', () => add(0.5, 0.14 + 0.16 * (covers.length % 3)));
       $('[data-undo]', root).addEventListener('click', () => { covers.pop(); draw(); });
-      $('[data-remove]', root).addEventListener('click', () => { empty(); $('input', root).focus(); });
+      $('[data-remove]', root).addEventListener('click', async () => { if (!(await confirmDialog({ title: 'Remove this photo?', body: 'You can add it again from your phone.', confirm: 'Remove', cancel: 'Keep it' }))) return; empty(); $('input', root).focus(); });
       draw();
     } catch (err) { empty(err.message); }
   }

@@ -1,7 +1,7 @@
 -- SUPERSEDED: kept for history. The live schema is built by supabase/migrations/ (applied in order).
 -- Do not run this file against the live project.
 -- ============================================================
--- GETFITWITHPRATIK — Supabase Schema
+-- TRANSFORM WITH PRATIK: Supabase schema
 -- Run this entire file in Supabase SQL Editor on first setup.
 -- It's idempotent: safe to re-run; uses IF NOT EXISTS where possible.
 -- ============================================================

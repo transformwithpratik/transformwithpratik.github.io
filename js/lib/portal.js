@@ -1,12 +1,15 @@
 // Client portal shell: sidebar on desktop, tab bar on mobile, notifications, sign-out.
 import { supa } from './supabase.js';
 import { requireUser, signOut, isStaff } from './auth.js';
-import { $, $$, html, raw, setHTML, timeAgo, safeUrl } from './util.js';
+import { $, $$, html, raw, setHTML, timeAgo, safeUrl, confirmDialog } from './util.js';
 import { icon } from './icons.js';
+import { initApp } from './app.js';
+import { onBack } from './back.js';
 
 const NAV = [
   { key: 'dashboard', href: '/portal/dashboard/', label: 'Dashboard', icon: 'home' },
   { key: 'logs', href: '/portal/logs/', label: 'Food and workouts', icon: 'log' },
+  { key: 'ask', href: '/portal/ask/', label: 'Food helper', icon: 'chat' },
   { key: 'progress', href: '/portal/progress/', label: 'Progress', icon: 'chart' },
   { key: 'checkins', href: '/portal/checkins/', label: 'Weekly check-in', icon: 'calendar' },
   { key: 'plan', href: '/portal/plan/', label: 'My plan', icon: 'plan' },
@@ -19,6 +22,7 @@ const brand = raw(`<a class="brand" href="/" aria-label="Transform with Pratik w
 
 export async function mountPortal({ active, title, mode = 'client' }) {
   document.body.classList.add('app');
+  initApp();
   const ctx = await requireUser(mode);
   if (!ctx) return null;
   const { profile } = ctx;
@@ -53,31 +57,39 @@ export async function mountPortal({ active, title, mode = 'client' }) {
     </div>
     <nav class="tabbar" aria-label="Portal">
       ${TABBAR.map((k) => { const n = NAV.find((x) => x.key === k); return html`<a href="${n.href}" ${k === active ? raw('aria-current="page"') : ''}>${raw(icon(n.icon))}<span>${k === 'logs' ? 'Log' : k === 'checkins' ? 'Check-in' : n.label.split(' ')[0]}</span></a>`; })}
-      <button type="button" data-more ${['plan', 'library', 'profile'].includes(active) ? raw('aria-current="page"') : ''}>${raw(icon('more'))}<span>More</span></button>
+      <button type="button" data-more ${['plan', 'ask', 'library', 'profile'].includes(active) ? raw('aria-current="page"') : ''}>${raw(icon('more'))}<span>More</span></button>
     </nav>
     <div class="toasts" aria-live="polite" data-toasts></div>
   `);
 
-  $$('[data-signout]').forEach((b) => b.addEventListener('click', signOut));
+  $$('[data-signout]').forEach((b) => b.addEventListener('click', askSignOut));
   $('[data-more]').addEventListener('click', openMore);
   initNotifications(ctx.user.id);
   return { ...ctx, content: $('[data-content]') };
 }
 
+const askSignOut = async () => { if (await confirmDialog({ title: 'Sign out?', body: 'You will need your password to come back in.', confirm: 'Sign out', danger: false })) signOut(); };
+
 function openMore() {
+  const more = $('[data-more]'); const open = $('.sheet-backdrop'); if (open) { open.click(); return; }
+  more.setAttribute('aria-expanded', 'true');
   const back = document.createElement('div'); back.className = 'sheet-backdrop';
   const sheet = document.createElement('div'); sheet.className = 'more-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'More');
   sheet.innerHTML = String(html`<ul>
     <li><a href="/portal/plan/">My plan</a></li>
+    <li><a href="/portal/ask/">Food helper</a></li>
     <li><a href="/portal/library/">Library</a></li>
     <li><a href="/portal/profile/">Profile</a></li>
+    <li><a href="/workouts/">Exercises with videos</a></li>
+    <li><a href="/food-pairing/">What to add to your food</a></li>
     <li><a href="/">Website</a></li>
     <li><button type="button" data-signout>Sign out</button></li>
   </ul>`);
-  const close = () => { back.remove(); sheet.remove(); };
+  const gone = () => { back.remove(); sheet.remove(); more.setAttribute('aria-expanded', 'false'); };
+  const done = onBack(gone); const close = () => { gone(); done(); };
   back.addEventListener('click', close);
   sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  sheet.querySelector('[data-signout]').addEventListener('click', signOut);
+  sheet.querySelector('[data-signout]').addEventListener('click', askSignOut);
   document.body.append(back, sheet);
   sheet.querySelector('a').focus();
 }
@@ -139,9 +151,18 @@ export function openModal({ title, body, submit = 'Save', wide = false, onSubmit
     </div></form>`);
   (document.querySelector('.app') || document.body).appendChild(d);
   const form = d.querySelector('form');
-  const close = () => { d.close(); d.remove(); };
-  d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-  d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  const shut = () => { d.close(); d.remove(); };
+  let done = () => {}; const close = () => { shut(); done(); };
+  // Escape and the X ask first when something was typed. Cancel means cancel.
+  let typed = false; form.addEventListener('input', () => { typed = true; });
+  const sure = async () => !typed || confirmDialog({ title: 'Discard what you typed?', confirm: 'Discard', cancel: 'Keep editing' });
+  const leave = async () => { if (await sure()) close(); };
+  // In the client portal, Back closes the form and not the page. The dashboard keeps its own routes.
+  if (location.pathname.startsWith('/portal')) done = onBack(async () => { if (!(await sure())) return false; shut(); return true; });
+  // Tapping a number that is already filled in selects it, so typing replaces it.
+  form.addEventListener('focusin', (e) => { if (e.target.type === 'number' && e.target.value) setTimeout(() => e.target.select(), 0); });
+  d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => (b.classList.contains('icon-btn') ? leave() : close())));
+  d.addEventListener('cancel', (e) => { if (e.target !== d) return; e.preventDefault(); leave(); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!onSubmit) { close(); return; }
@@ -152,7 +173,8 @@ export function openModal({ title, body, submit = 'Save', wide = false, onSubmit
       if (ok !== false) close();
     } catch (err) {
       const slot = form.querySelector('[data-error-for="form"]');
-      if (slot) slot.textContent = err.message || 'Something went wrong.';
+      if (slot) { slot.textContent = err.message || 'Something went wrong.'; slot.scrollIntoView({ block: 'center' }); }
+      document.dispatchEvent(new Event('app:error'));
     } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
   });
   d.showModal();

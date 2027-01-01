@@ -31,7 +31,7 @@ export async function openQuickLog({ clientId, date, targets, plan, foodEntries 
       <div class="field"><label for="ql-carb">Carbs (g)</label><input class="input" id="ql-carb" name="carbs_g" type="number" inputmode="numeric" min="0" max="1500" value="${l.carbs_g ?? ''}"></div>
       <div class="field"><label for="ql-fat">Fat (g)</label><input class="input" id="ql-fat" name="fat_g" type="number" inputmode="numeric" min="0" max="500" value="${l.fat_g ?? ''}"></div>
     </div>`}
-    ${custom.length ? html`<div class="form-row">${custom.map((f) => html`<div class="field"><label for="cf-${f.key}">${f.label}</label><input class="input" id="cf-${f.key}" name="custom_${f.key}" type="${f.type === 'number' ? 'number' : 'text'}" value="${(l.custom_data || {})[f.key] ?? ''}" placeholder="${f.placeholder || ''}"></div>`)}</div>` : ''}
+    ${custom.length ? html`<div class="form-row">${custom.map((f) => (f.type === 'checkbox' ? html`<label class="check"><input type="checkbox" id="cf-${f.key}" name="custom_${f.key}" ${[true, 'true'].includes((l.custom_data || {})[f.key]) ? raw('checked') : ''}> <span>${f.label}</span></label>` : html`<div class="field"><label for="cf-${f.key}">${f.label}</label><input class="input" id="cf-${f.key}" name="custom_${f.key}" type="${f.type === 'number' ? 'number' : 'text'}" value="${(l.custom_data || {})[f.key] ?? ''}" placeholder="${f.placeholder || ''}"></div>`))}</div>` : ''}
     <div class="field"><label for="ql-notes">Notes for the day</label><textarea class="input" id="ql-notes" name="notes" maxlength="1000" style="min-height:80px" placeholder="Energy, cravings, anything you want your coach to know">${l.notes || ''}</textarea></div>`;
   openModal({
     title: 'Daily checklist',
@@ -51,6 +51,7 @@ export async function openQuickLog({ clientId, date, targets, plan, foodEntries 
         Object.assign(row, { calories: intOrNull(f.calories.value), protein_g: intOrNull(f.protein_g.value), carbs_g: intOrNull(f.carbs_g.value), fat_g: intOrNull(f.fat_g.value) });
       }
       for (const c of custom) {
+        if (c.type === 'checkbox') { row.custom_data[c.key] = !!f[`custom_${c.key}`]?.checked; continue; }
         const v = f[`custom_${c.key}`]?.value?.trim();
         if (v) row.custom_data[c.key] = c.type === 'number' ? Number(v) : v; else delete row.custom_data[c.key];
       }

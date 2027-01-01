@@ -62,13 +62,19 @@ export function calorieTargets(input) {
   if (!g) errors.goal = 'Choose a goal.';
   if (Object.keys(errors).length) return { ok: false, errors };
 
+  // No calorie deficit for people who are underweight or under 18: maintenance instead, and say why.
+  const bmiNow = weightKg / (heightCm / 100) ** 2;
+  let held = g.adjust < 0 && bmiNow < 18.5 ? 'underweight' : g.adjust < 0 && age < 18 ? 'young' : null;
   const bmr = bmrMifflin({ sex, weightKg, heightCm, age });
   const bmrKatchValue = bodyFatPct ? bmrKatch({ weightKg, bodyFatPct }) : null;
   const tdee = bmr * act.factor;
   const floor = sex === 'female' ? 1200 : 1500;
-  let target = tdee * (1 + g.adjust);
+  // Small or older people can have a maintenance close to the safe minimum. Then there is no deficit left to suggest.
+  if (!held && g.adjust < 0 && tdee - floor < 50) held = 'small';
+  const adjust = held ? 0 : g.adjust;
+  let target = tdee * (1 + adjust);
   let floored = false;
-  if (g.adjust < 0 && target < Math.max(floor, bmr)) { target = Math.max(floor, bmr); floored = true; }
+  if (adjust < 0 && target < Math.max(floor, bmr)) { target = Math.max(floor, bmr); floored = true; }
   target = round(target, 10);
 
   const refWeight = bodyFatPct
@@ -85,7 +91,8 @@ export function calorieTargets(input) {
     bmrKatch: bmrKatchValue ? Math.round(bmrKatchValue) : null,
     tdee: Math.round(tdee),
     target,
-    adjustPct: Math.round(g.adjust * 100),
+    adjustPct: Math.round(adjust * 100),
+    held,
     floored,
     protein, fat, carbs,
     proteinPerKg: g.protein,

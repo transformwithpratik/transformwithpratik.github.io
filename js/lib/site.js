@@ -1,8 +1,10 @@
 // Shared behaviour for public pages: header, mobile menu, current-page link,
 // contact links from settings, and a "My portal" link when signed in.
+import { onBack } from './back.js';
 import { $, $$, safeUrl, waLink } from './util.js';
 import { getSettings } from './settings.js';
-import { initActionBar, drawWhenSeen } from './motion.js';
+import { drawWhenSeen } from './motion.js';
+import { initApp } from './app.js';
 import { AUTH_STORAGE_KEY } from '../config.js';
 
 function initHeader() {
@@ -16,12 +18,16 @@ function initHeader() {
   const menu = $('[data-menu]');
   const openBtn = $('[data-menu-open]');
   const closeBtn = $('[data-menu-close]');
-  const open = () => { menu.hidden = false; openBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; closeBtn.focus(); };
-  const close = () => { menu.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; openBtn.focus(); };
+  // preventScroll: without it the page behind jumps a little every time the menu opens or closes.
+  let done = () => {};
+  const shut = () => { menu.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; };
+  const open = () => { menu.hidden = false; openBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; closeBtn.focus({ preventScroll: true }); done = onBack(shut); };
+  const close = () => { shut(); done(); openBtn.focus({ preventScroll: true }); };
   openBtn?.addEventListener('click', open);
   closeBtn?.addEventListener('click', close);
   menu?.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  $$('a', menu).forEach((a) => a.addEventListener('click', () => { menu.hidden = true; document.body.style.overflow = ''; }));
+  // A link in the menu first takes the menu out of the history, so Back from the next page comes straight here.
+  $$('a', menu).forEach((a) => a.addEventListener('click', (e) => { shut(); if (e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank') { done(); return; } e.preventDefault(); done(() => { location.href = a.href; }); }));
 
   const path = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/(.)\/$/, '$1');
   $$('.nav-list a, .mobile-nav ul a').forEach((a) => {
@@ -31,7 +37,8 @@ function initHeader() {
 
   let signedIn = false;
   try { signedIn = !!JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null')?.access_token; } catch { /* ignore */ }
-  if (signedIn) $$('[data-portal-link]').forEach((a) => { a.textContent = 'My portal'; a.href = '/portal/'; });
+  if (signedIn) { $$('[data-portal-link]').forEach((a) => { a.textContent = 'My portal'; a.href = '/portal/'; }); const t = $('[data-tab-portal]'); if (t) { t.href = '/portal/'; $('span', t).textContent = 'My plan'; } }
+  $$('[data-tab]').forEach((a) => { if (new RegExp(a.dataset.tab).test(location.pathname)) a.setAttribute('aria-current', 'page'); });
 }
 
 // Instagram opens a chat for https://ig.me/m/<handle>.
@@ -59,11 +66,11 @@ async function initContact() {
   $$('[data-contact-text="email"]').forEach((el) => { el.textContent = c.email || ''; });
   $$('[data-contact-text="instagram_handle"]').forEach((el) => { el.textContent = c.instagram_handle || ''; });
   $$('[data-contact-text="response_time"]').forEach((el) => { el.textContent = c.response_time || ''; });
-  initActionBar({ dmUrl: links.dm });
   return s;
 }
 
 export function initSite() {
+  initApp();
   initHeader();
   $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
   drawWhenSeen();

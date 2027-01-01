@@ -1,13 +1,16 @@
 // Coach dashboard shell, hash router and shared helpers.
 import { supa, q } from '../lib/supabase.js';
 import { requireUser, signOut } from '../lib/auth.js';
-import { $, $$, html, raw, setHTML, timeAgo, safeUrl } from '../lib/util.js';
+import { $, $$, html, raw, setHTML, timeAgo, safeUrl, confirmDialog } from '../lib/util.js';
 import { icon } from '../lib/icons.js';
 
 export const NAV = [
   { key: 'overview', label: 'Overview', icon: 'home' },
+  { key: 'calls', label: 'Calls', icon: 'phone', count: 'calls_upcoming' },
   { key: 'leads', label: 'Leads', icon: 'inbox', count: 'leads_new' },
   { key: 'clients', label: 'Clients', icon: 'users', count: 'clients_pending' },
+  { key: 'drafts', label: 'Plan drafts', icon: 'plan', count: 'drafts_ready' },
+  { key: 'today', label: 'Today\'s messages', icon: 'chat' },
   { key: 'checkins', label: 'Check-ins', icon: 'calendar', count: 'checkins_pending' },
   { key: 'payments', label: 'Payments and renewals', icon: 'money', count: 'renewals_due' },
   { section: 'Content' },
@@ -18,6 +21,7 @@ export const NAV = [
   { key: 'reviews', label: 'Reviews', icon: 'star', count: 'reviews_pending' },
   { section: 'Settings' },
   { key: 'settings', label: 'Site settings', icon: 'settings' },
+  { key: 'automation', label: 'Google and AI', icon: 'link' },
   { key: 'emails', label: 'Email log', icon: 'mail', count: 'emails_failed' },
   { key: 'audit', label: 'Activity log', icon: 'shield', admin: true },
 ];
@@ -72,17 +76,27 @@ function openMobileNav() {
   const back = document.createElement('div'); back.className = 'sheet-backdrop';
   const sheet = document.createElement('div'); sheet.className = 'more-sheet'; sheet.style.maxHeight = '80vh'; sheet.style.overflowY = 'auto';
   sheet.innerHTML = String(html`<ul>${NAV.filter((n) => !n.section && (!n.admin || store.ctx.profile.role === 'admin')).map((n) => html`<li><a href="#${n.key}">${n.label}${n.count && store.stats[n.count] ? ` (${store.stats[n.count]})` : ''}</a></li>`)}<li><a href="/portal/dashboard/">Client portal view</a></li><li><button type="button" data-signout>Sign out</button></li></ul>`);
-  const close = () => { back.remove(); sheet.remove(); };
+  const opener = document.activeElement;
+  const close = (focus) => { back.remove(); sheet.remove(); window.removeEventListener('hashchange', close); if (focus === true) opener?.focus(); };
+  sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Menu'); sheet.setAttribute('aria-modal', 'true');
   back.addEventListener('click', close);
+  window.addEventListener('hashchange', close);
   sheet.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+  sheet.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { close(true); return; }
+    if (e.key !== 'Tab') return;
+    const f = $$('a,button', sheet); const edge = e.shiftKey ? f[0] : f.at(-1);
+    if (document.activeElement === edge) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); }
+  });
   sheet.querySelector('[data-signout]').addEventListener('click', signOut);
   document.body.append(back, sheet);
+  sheet.querySelector('a').focus();
 }
 
 export async function refreshCounts() {
   try {
-    const { data } = await supa.rpc('admin_overview');
-    store.stats = data || {};
+    const [{ data }, { data: more }] = await Promise.all([supa.rpc('admin_overview'), supa.rpc('coach_counts')]);
+    store.stats = { ...(data || {}), ...(more || {}) };
     $$('[data-count]').forEach((el) => { const n = store.stats[el.dataset.count] || 0; el.hidden = !n; el.textContent = String(n); });
   } catch { /* counts are optional */ }
   return store.stats;
@@ -103,6 +117,7 @@ async function initNotifs(uid) {
   };
   bell.addEventListener('click', () => { pop.hidden = !pop.hidden; bell.setAttribute('aria-expanded', String(!pop.hidden)); });
   document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target) && !bell.contains(e.target)) pop.hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; bell.setAttribute('aria-expanded', 'false'); bell.focus(); } });
   await load();
   setInterval(() => { load(); refreshCounts(); }, 90000);
 }
@@ -110,13 +125,38 @@ async function initNotifs(uid) {
 // Router: #view/arg1/arg2
 const routes = {};
 export const route = (name, fn) => { routes[name] = fn; };
-export function go(hash) { if (location.hash === `#${hash}`) render(); else location.hash = hash; }
+export function go(hash) { if (location.hash === `#${hash}`) render(true); else location.hash = hash; }
 
-export async function render() {
+// ---------- Unsaved work. A form counts as unsaved from the first change until it is submitted.
+export const touch = (form) => { if (form) form.dataset.unsaved = '1'; };
+export const saved = (form) => { if (form) delete form.dataset.unsaved; };
+const unsaved = () => $$('[data-view] [data-unsaved]');
+function watchForms() {
+  document.addEventListener('input', (e) => { const f = e.target.closest('[data-view] form'); if (f && !f.matches('[data-noguard]') && e.target.type !== 'search') touch(f); });
+  // Cleared on submit, and put back if that save ends in an error message, so nothing typed is lost quietly.
+  let last = null;
+  document.addEventListener('submit', (e) => { last = e.target.dataset.unsaved ? { form: e.target, at: Date.now() } : null; saved(e.target); }, true);
+  document.addEventListener('app:error', () => { if (last && Date.now() - last.at < 30000 && last.form.isConnected) touch(last.form); last = null; });
+  window.addEventListener('beforeunload', (e) => { if (unsaved().length) e.preventDefault(); });
+  window.addEventListener('hashchange', async (e) => {
+    if (!unsaved().length) { render(); return; }
+    const to = location.hash; history.replaceState(null, '', new URL(e.oldURL).hash || '#overview');
+    if (!(await confirmDialog({ title: 'Leave without saving?', body: 'You have changes on this page that are not saved yet.', confirm: 'Leave', cancel: 'Stay here' }))) return;
+    history.replaceState(null, '', to); render();
+  });
+}
+// A page that redraws itself after one form is saved keeps what was typed in the others.
+const changed = (x) => (x.type === 'checkbox' || x.type === 'radio' ? x.checked !== x.defaultChecked : x.tagName === 'SELECT' ? !(x.selectedOptions[0]?.defaultSelected ?? x.selectedIndex === 0) : x.value !== x.defaultValue);
+const keepTyped = () => unsaved().map((f) => $$('input[id],select[id],textarea[id]', f).filter((x) => x.type !== 'file' && changed(x)).map((x) => [x.id, x.value, x.checked])).filter((f) => f.length);
+const putBack = (kept) => kept.forEach((fields) => { let form; fields.forEach(([id, v, on]) => { const x = document.getElementById(id); if (!x) return; if (x.type === 'checkbox' || x.type === 'radio') x.checked = on; else x.value = v; form ||= x.closest('form'); }); touch(form); });
+
+export async function render(same = false) {
   const [name = 'overview', ...args] = location.hash.slice(1).split('/').map(decodeURIComponent);
-  const view = $('[data-view]');
+  const kept = same === true ? keepTyped() : []; const wasAt = scrollY;
+  // A fresh element each time, so nothing from the last page keeps listening.
+  const old = $('[data-view]'); const view = old.cloneNode(false); old.replaceWith(view);
   const fn = routes[name] || routes.overview;
-  const navKey = { lead: 'leads', client: 'clients', recipe: 'recipes' }[name] || name;
+  const navKey = { lead: 'leads', client: 'clients', recipe: 'recipes', draft: 'drafts', 'plan-page': 'clients' }[name] || name;
   $$('[data-nav]').forEach((a) => (a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const item = NAV.find((n) => n.key === navKey);
   $('[data-title]').textContent = item?.label || 'Coach dashboard';
@@ -124,16 +164,16 @@ export async function render() {
   setHTML(view, html`<div class="skeleton" style="height:36px;max-width:320px"></div><div class="skeleton" style="height:280px;margin-top:20px"></div>`);
   try {
     await fn(view, ...args);
+    putBack(kept);
   } catch (err) {
     console.error(err);
     setHTML(view, html`<div class="notice danger">${err.message || 'Something went wrong.'}</div>`);
   }
-  view.focus({ preventScroll: true });
-  window.scrollTo({ top: 0 });
+  if (same !== true) { view.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); } else window.scrollTo({ top: wasAt, behavior: 'instant' });
 }
 
 export function start() {
-  window.addEventListener('hashchange', render);
+  watchForms();
   render();
 }
 

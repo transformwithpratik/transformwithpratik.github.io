@@ -1,3 +1,4 @@
+import { onBack } from '../lib/back.js';
 import { mountPortal, loadPlans, openModal } from '../lib/portal.js';
 import { supa, q, uploadOwn, shrinkImage, signedUrls } from '../lib/supabase.js';
 import { $, $$, html, raw, setHTML, fmtNum, fmtDate, ymd, addDays, mondayOf, numOrNull, toast, confirmDialog, initTabs, downloadFile, toCSV } from '../lib/util.js';
@@ -311,6 +312,15 @@ async function renderReports() {
   $('[data-month]').addEventListener('change', (e) => drawMonth(e.target.value));
   $('[data-print]').addEventListener('click', () => window.print());
 }
+
+// Tapping a progress photo shows it large.
+document.addEventListener('click', (e) => {
+  const img = e.target.closest('.photo img'); if (!img) return;
+  const d = document.createElement('dialog'); d.className = 'player photo-big';
+  setHTML(d, html`<img src="${img.src}" alt="${img.alt}"><div class="player-bar"><span>${img.alt}</span><button class="btn btn-sm btn-ghost" type="button" data-close autofocus>Close</button></div>`);
+  document.body.appendChild(d); const shut = () => { d.close(); d.remove(); }; const done = onBack(shut); const close = () => { shut(); done(); };
+  d.addEventListener('click', (ev) => { if (ev.target === d || ev.target.closest('[data-close]')) close(); }); d.addEventListener('cancel', (ev) => { ev.preventDefault(); close(); }); d.showModal();
+});
 
 // Start last, so every module-level constant above is initialised first.
 const ctx = await mountPortal({ active: 'progress', title: 'Progress' });

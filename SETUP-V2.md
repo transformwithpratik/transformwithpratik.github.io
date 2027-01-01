@@ -1,4 +1,4 @@
-# GetFitWithPratik — Full Setup Guide (v2)
+# Transform with Pratik — Full Setup Guide (v2)
 
 > **Superseded.** This describes the previous version. Use [SETUP-V3.md](./SETUP-V3.md).
 
@@ -30,7 +30,7 @@ You need 3 free accounts (you may already have some):
 3. Click **"New Project"**
 
 ### 1.2 — Configure the project
-- **Name:** `getfitwithpratik`
+- **Name:** `transformwithpratik`
 - **Database Password:** Generate a strong one and **save it** (you won't normally need it, but keep it safe)
 - **Region:** Pick the closest to India — **Mumbai (ap-south-1)** is best
 - **Pricing Plan:** Free
@@ -84,7 +84,7 @@ const SUPABASE_CONFIG = {
   anonKey: '',     // ← paste anon public key here
   web3formsKey: '',
   googleSheetsUrl: '',
-  adminEmail: 'letsgetfitwithpratik@gmail.com'
+  adminEmail: 'transformwithpratik@gmail.com'
 };
 ```
 
@@ -103,7 +103,7 @@ The portal currently has zero users. You need to create yourself an admin accoun
 1. Open your website locally (or after deploying — see Step 6)
 2. Go to `/portal/signup.html`
 3. Sign up with:
-   - **Email:** `letsgetfitwithpratik@gmail.com` (or any email you'll use to admin)
+   - **Email:** `transformwithpratik@gmail.com` (or any email you'll use to admin)
    - A strong password
    - Your name and phone
 
@@ -123,7 +123,7 @@ That's it. Now when you log in via `/portal/login.html`, you'll be redirected to
 This lets you get an email whenever someone books a session or submits feedback.
 
 1. Go to **https://web3forms.com**
-2. Enter `letsgetfitwithpratik@gmail.com` → Click **"Create Access Key"**
+2. Enter `transformwithpratik@gmail.com` → Click **"Create Access Key"**
 3. **Check your email** — you'll get a 36-character key (looks like `a1b2c3d4-...`)
 4. Copy that key
 5. Open `js/supabase-client.js` and paste it into `web3formsKey`:
@@ -140,7 +140,7 @@ This appends every booking/feedback to a Google Sheet — useful as a familiar i
 
 ### 5.1 — Create the Sheet
 1. Go to **https://sheets.google.com** → Create a new sheet
-2. Name it: `GetFitWithPratik Submissions`
+2. Name it: `Transform with Pratik Submissions`
 3. Create two tabs: `Bookings` and `Feedback`
 4. Add header rows to each:
 
@@ -190,9 +190,9 @@ googleSheetsUrl: 'https://script.google.com/macros/s/.../exec',
 The easiest way to get your site live:
 
 1. Go to **https://app.netlify.com/drop**
-2. Drag the **entire `getfitwithpratik` folder** onto the page
+2. Drag the **entire `transformwithpratik` folder** onto the page
 3. Wait ~30 seconds → you get a free URL like `random-name.netlify.app`
-4. (Later) Connect your domain `getfitwithpratik.com`:
+4. (Later) Connect your domain `transformwithpratik.com`:
    - Netlify → Site settings → Domain management → Add custom domain
    - Follow their DNS instructions
 

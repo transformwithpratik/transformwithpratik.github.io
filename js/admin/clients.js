@@ -1,5 +1,5 @@
 import { route, go, rowLinks, statusTag, refreshCounts, store, q, supa } from './shell.js';
-import { $, $$, html, raw, setHTML, fmtNum, fmtDate, fmtDateTime, fmtMoney, timeAgo, label, LABELS, waLink, toast, confirmDialog, busy, debounce, downloadFile, toCSV, ymd, addDays, numOrNull, initTabs } from '../lib/util.js';
+import { $, $$, html, raw, setHTML, fmtNum, fmtDate, fmtDateTime, fmtMoney, timeAgo, label, LABELS, waLink, toast, confirmDialog, busy, debounce, downloadFile, toCSV, ymd, addDays, numOrNull, initTabs, cleanPhone, plural } from '../lib/util.js';
 import { openModal } from '../lib/portal.js';
 import { signedUrls } from '../lib/supabase.js';
 import { lineChart } from '../lib/charts.js';
@@ -16,14 +16,14 @@ route('clients', async (view, filter = '') => {
     q(supa.from('profiles').select('*').eq('role', 'client').order('created_at', { ascending: false })),
     q(supa.from('client_invites').select('*').is('used_at', null).order('created_at', { ascending: false })),
   ]);
-  const state = { status: filter || (rows.some((r) => r.status === 'pending') ? 'pending' : 'active'), term: '' };
+  const state = { status: filter || (rows.some((r) => r.status === 'active') ? 'active' : 'pending'), term: '' };
   const counts = Object.fromEntries(STATUS_ORDER.map((s) => [s, rows.filter((r) => r.status === s).length]));
   setHTML(view, html`
     <div class="page-intro"><div><h2>Clients</h2><p>${counts.active} active, ${counts.pending} waiting for approval.</p></div>
       <div class="cluster"><button class="btn btn-primary btn-sm" type="button" data-add>Add client</button><button class="btn btn-quiet btn-sm" type="button" data-csv>Export CSV</button></div></div>
     <div class="toolbar">
       <div class="chip-row" role="group" aria-label="Status">${[...STATUS_ORDER, ''].map((s) => html`<button class="chip" type="button" data-s="${s}" aria-pressed="${state.status === s}">${s ? label('status', s) : 'All'}${s ? ` (${counts[s]})` : ''}</button>`)}</div>
-      <input class="input" type="search" placeholder="Search name or email" data-q aria-label="Search clients">
+      <input class="input" type="search" placeholder="Search all clients" data-q aria-label="Search clients">
     </div>
     <div data-list></div>
     ${invites.length ? html`<section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Pre-approved, not registered yet</h3></div>
@@ -33,22 +33,22 @@ route('clients', async (view, filter = '') => {
 
   const draw = () => {
     const t = state.term.toLowerCase();
-    const list = rows.filter((r) => (!state.status || r.status === state.status) && (!t || `${r.full_name || ''} ${r.email || ''} ${r.phone || ''}`.toLowerCase().includes(t)));
+    const list = rows.filter((r) => (t || !state.status || r.status === state.status) && (!t || `${r.full_name || ''} ${r.email || ''} ${r.phone || ''}`.toLowerCase().includes(t)));
     $$('[data-s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === state.status)));
-    setHTML($('[data-list]'), list.length ? html`<div class="table-wrap"><table class="table">
+    setHTML($('[data-list]'), list.length ? html`<div class="table-wrap"><table class="table cards-sm">
       <thead><tr><th>Client</th><th>Status</th><th>Plan</th><th>Ends</th><th>Goal</th><th>Joined</th></tr></thead>
       <tbody>${list.map((r) => html`<tr class="click-row" tabindex="0" data-href="client/${r.id}"><td><b>${r.full_name || '(no name)'}</b><div class="small muted">${r.email || ''}</div></td>
-        <td>${statusTag(r.status, label('status', r.status))}</td><td>${r.plan_name || '-'}</td>
-        <td>${r.plan_end ? html`<span class="${r.plan_end <= addDays(ymd(), 14) ? 'tag tag-warn' : ''}">${fmtDate(r.plan_end, { day: 'numeric', month: 'short', year: '2-digit' })}</span>` : '-'}</td>
-        <td>${label('goal', r.goal) || '-'}</td><td>${fmtDate(r.created_at, { day: 'numeric', month: 'short', year: '2-digit' })}</td></tr>`)}</tbody></table></div>`
-      : html`<div class="empty"><h3>No clients ${state.status ? `with status "${label('status', state.status)}"` : ''}</h3><p>${rows.length ? 'Try another filter.' : 'Share /portal/register with new clients, or add one here.'}</p></div>`);
+        <td data-l="Status">${statusTag(r.status, label('status', r.status))}</td><td data-l="Plan">${r.plan_name || '-'}</td>
+        <td data-l="Ends">${r.plan_end ? html`<span class="${r.plan_end <= addDays(ymd(), 14) ? 'tag tag-warn' : ''}">${fmtDate(r.plan_end, { day: 'numeric', month: 'short', year: '2-digit' })}</span>` : '-'}</td>
+        <td data-l="Goal">${label('goal', r.goal) || '-'}</td><td data-l="Joined">${fmtDate(r.created_at, { day: 'numeric', month: 'short', year: '2-digit' })}</td></tr>`)}</tbody></table></div>`
+      : html`<div class="empty"><h3>No clients ${t ? 'match that search' : state.status ? `with status "${label('status', state.status)}"` : ''}</h3><p>${rows.length ? 'Try another filter.' : 'Share /portal/register with new clients, or add one here.'}</p></div>`);
     rowLinks(view);
   };
   $$('[data-s]').forEach((b) => b.addEventListener('click', () => { state.status = b.dataset.s; draw(); }));
   $('[data-q]').addEventListener('input', debounce((e) => { state.term = e.target.value; draw(); }, 150));
   $('[data-csv]').addEventListener('click', () => downloadFile(`clients-${ymd()}.csv`, toCSV(rows), 'text/csv'));
   $$('[data-copy-link]').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(`${location.origin}/portal/register/`); toast('Sign-up link copied'); } catch { toast(`${location.origin}/portal/register/`); } }));
-  $$('[data-del-invite]').forEach((b) => b.addEventListener('click', async () => { await supa.from('client_invites').delete().eq('id', b.dataset.delInvite); go('clients'); }));
+  $$('[data-del-invite]').forEach((b) => b.addEventListener('click', async () => { if (!(await confirmDialog({ title: 'Remove this pre-approval?', body: 'If they sign up later, you approve them by hand.', confirm: 'Remove' }))) return; await supa.from('client_invites').delete().eq('id', b.dataset.delInvite); go('clients'); }));
   $('[data-add]').addEventListener('click', addClientModal);
   draw();
 });
@@ -208,18 +208,21 @@ async function food(el, c) {
   const rows = await q(supa.from('food_logs').select('*').eq('client_id', c.id).gte('log_date', from).order('log_date', { ascending: false }).order('created_at'));
   const daily = await q(supa.from('daily_logs').select('*').eq('client_id', c.id).gte('log_date', from));
   const days = [...new Set([...rows.map((r) => r.log_date), ...daily.map((d) => d.log_date)])].sort().reverse();
-  setHTML(el, days.length ? html`<p class="small muted">Last 14 days.</p>${days.map((d) => {
+  const chat = (await q(supa.from('ai_messages').select('id,created_at,role,body,flag').eq('client_id', c.id).order('id', { ascending: false }).limit(60))).reverse();
+  const flagged = chat.some((m) => m.flag);
+  const chatPanel = chat.length ? html`<details class="panel" style="margin-bottom:16px" ${flagged ? raw('open') : ''}><summary style="cursor:pointer;font-weight:700">Food helper chat ${flagged ? html`<span class="tag tag-yellow">Needs a look</span>` : ''}</summary><div class="chat-log" style="margin-top:14px;max-height:420px">${chat.map((m) => html`<div class="msg ${m.role === 'user' ? 'me' : ''}"><p class="small muted" style="margin:0">${m.role === 'user' ? c.full_name || 'Client' : 'AI helper'}, ${fmtDateTime(m.created_at)}${m.flag ? ` (${m.flag === 'medical' ? 'health question' : 'please check in with them'})` : ''}</p><p class="pre-wrap">${m.body}</p></div>`)}</div></details>` : '';
+  setHTML(el, html`${chatPanel}${days.length ? html`<p class="small muted">Last 14 days.</p>${days.map((d) => {
     const items = rows.filter((r) => r.log_date === d); const t = sumMacros(items); const dl = daily.find((x) => x.log_date === d);
     return html`<details class="day" style="margin-bottom:10px"><summary>${fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}<span>${items.length ? `${fmtNum(t.calories)} kcal · P ${fmtNum(t.protein_g)} g · C ${fmtNum(t.carbs_g)} · F ${fmtNum(t.fat_g)}` : dl?.calories ? `Totals: ${fmtNum(dl.calories)} kcal · P ${fmtNum(dl.protein_g || 0)} g` : 'No food'}${dl ? ` · ${dl.steps ? `${fmtNum(dl.steps)} steps` : ''}${dl.workout_done ? ' · trained' : ''}` : ''}</span></summary>
       ${items.length ? html`<table class="ex-table"><tbody>${items.map((r) => html`<tr><td><b>${label('meal', r.meal)}</b> ${r.food_name}${r.quantity ? html` <span class="muted">${fmtNum(r.quantity, 1)} ${r.unit || ''}</span>` : ''}${r.notes ? html`<div class="ex-note">${r.notes}</div>` : ''}</td><td>${fmtNum(r.calories || 0)} kcal</td><td>P ${fmtNum(r.protein_g || 0)}</td></tr>`)}</tbody></table>` : ''}
       ${dl?.notes ? html`<p class="small" style="padding:10px 16px;margin:0">${dl.notes}</p>` : ''}</details>`;
-  })}` : html`<div class="empty"><h3>No food logged in the last 14 days</h3></div>`);
+  })}` : html`<div class="empty"><h3>No food logged in the last 14 days</h3></div>`}`);
 }
 
 async function workouts(el, c) {
   const rows = await q(supa.from('workout_logs').select('*').eq('client_id', c.id).gte('log_date', addDays(ymd(), -41)).order('log_date', { ascending: false }).order('created_at'));
   const days = [...new Set(rows.map((r) => r.log_date))];
-  setHTML(el, days.length ? html`<p class="small muted">Last 6 weeks: ${days.length} sessions.</p>${days.map((d) => html`<details class="day" style="margin-bottom:10px"><summary>${fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}<span>${rows.filter((r) => r.log_date === d).length} exercises</span></summary>
+  setHTML(el, days.length ? html`<p class="small muted">Last 6 weeks: ${days.length} sessions.</p>${days.map((d) => html`<details class="day" style="margin-bottom:10px"><summary>${fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}<span>${plural(rows.filter((r) => r.log_date === d).length, 'exercise')}</span></summary>
     <table class="ex-table"><tbody>${rows.filter((r) => r.log_date === d).map((r) => html`<tr><td class="ex-name">${r.exercise}${r.notes ? html`<div class="ex-note">${r.notes}</div>` : ''}</td><td>${r.sets || '-'} x ${r.reps || '-'}</td><td>${r.weight_kg != null ? `${fmtNum(r.weight_kg, 1)} kg` : ''}${r.duration_min ? ` ${fmtNum(r.duration_min)} min` : ''}</td><td class="muted">${r.est_1rm ? `1RM ~${fmtNum(r.est_1rm, 1)}` : ''}</td></tr>`)}</tbody></table></details>`)}`
     : html`<div class="empty"><h3>No workouts logged in the last 6 weeks</h3></div>`);
 }
@@ -289,7 +292,7 @@ async function notes(el, c) {
   $('[data-add]', el).addEventListener('submit', async (e) => {
     e.preventDefault();
     const body = e.target.elements.body.value.trim(); if (!body) return;
-    try { await q(supa.from('coach_notes').insert({ client_id: c.id, body, pinned: e.target.elements.pinned.checked })); notes(el, c); } catch (err) { toast(err.message, 'error'); }
+    busy(e.target.querySelector('[type=submit]') || e.target.querySelector('button'), async () => { try { await q(supa.from('coach_notes').insert({ client_id: c.id, body, pinned: e.target.elements.pinned.checked })); notes(el, c); } catch (err) { toast(err.message, 'error'); } });
   });
   $$('[data-pin]', el).forEach((b) => b.addEventListener('click', async () => { const n = rows.find((x) => x.id === b.dataset.pin); await supa.from('coach_notes').update({ pinned: !n.pinned }).eq('id', n.id); notes(el, c); }));
   $$('[data-del]', el).forEach((b) => b.addEventListener('click', async () => { if (await confirmDialog({ title: 'Delete note?', body: 'This cannot be undone.' })) { await supa.from('coach_notes').delete().eq('id', b.dataset.del); notes(el, c); } }));
@@ -299,8 +302,8 @@ export async function paymentsTab(el, c, isAdmin) {
   const rows = await q(supa.from('payments').select('*').eq('client_id', c.id).order('paid_on', { ascending: false }));
   const total = rows.reduce((s, r) => s + Number(r.amount), 0);
   setHTML(el, html`<section class="panel"><div class="panel-head"><h3>Payments</h3>${isAdmin ? html`<button class="btn btn-primary btn-sm" type="button" data-add>Record payment</button>` : ''}</div>
-    ${rows.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Paid on</th><th class="num">Amount</th><th>Plan</th><th>Covers</th><th>Method</th><th>Reference</th>${isAdmin ? html`<th></th>` : ''}</tr></thead>
-      <tbody>${rows.map((r) => html`<tr><td class="nowrap">${fmtDate(r.paid_on)}</td><td class="num">${fmtMoney(r.amount, r.currency)}</td><td>${r.plan_name || '-'}</td><td>${r.period_start ? `${fmtDate(r.period_start, { day: 'numeric', month: 'short' })} to ${fmtDate(r.period_end)}` : '-'}</td><td>${r.method || '-'}</td><td>${r.reference || ''}</td>${isAdmin ? html`<td><button class="btn btn-quiet btn-sm" type="button" data-edit="${r.id}">Edit</button></td>` : ''}</tr>`)}</tbody></table></div>
+    ${rows.length ? html`<div class="table-wrap"><table class="table cards-sm"><thead><tr><th>Paid on</th><th class="num">Amount</th><th>Plan</th><th>Covers</th><th>Method</th><th>Reference</th>${isAdmin ? html`<th></th>` : ''}</tr></thead>
+      <tbody>${rows.map((r) => html`<tr><td class="nowrap">${fmtDate(r.paid_on)}</td><td class="num"><b>${fmtMoney(r.amount, r.currency)}</b></td><td data-l="Plan">${r.plan_name || '-'}</td><td data-l="Covers">${r.period_start ? `${fmtDate(r.period_start, { day: 'numeric', month: 'short' })} to ${fmtDate(r.period_end)}` : '-'}</td><td data-l="Method">${r.method || '-'}</td><td data-l="Reference">${r.reference || '-'}</td>${isAdmin ? html`<td><button class="btn btn-quiet btn-sm" type="button" data-edit="${r.id}">Edit</button></td>` : ''}</tr>`)}</tbody></table></div>
       <p class="small muted" style="margin-top:8px">Total ${fmtMoney(total)}. The latest "covers until" date becomes the client's plan end date, which drives renewal reminders.</p>`
     : html`<p class="muted small">No payments recorded. Payments are taken outside the site (UPI, bank transfer); record them here to track renewals.</p>`}</section>`);
   const modal = async (r = {}) => {
@@ -368,12 +371,15 @@ async function profileTab(el, c, isAdmin) {
     e.preventDefault();
     const f = e.target.elements;
     const row = { full_name: f.full_name.value.trim() || null, phone: f.phone.value.trim() || null, plan_name: f.plan_name.value.trim() || null, plan_start: f.plan_start.value || null, plan_end: f.plan_end.value || null, start_weight: numOrNull(f.start_weight.value), target_weight: numOrNull(f.target_weight.value), height_cm: numOrNull(f.height_cm.value), goal: f.goal.value || null, diet_preference: f.diet_preference.value || null, checkin_day: Number(f.checkin_day.value), notes: f.notes.value.trim() || null };
+    const phone = cleanPhone(f.phone.value); if (phone === null) { toast('The WhatsApp number needs 10 to 15 digits.', 'error'); f.phone.focus(); return; }
+    row.phone = phone || null; f.phone.value = phone;
+    if (row.plan_start && row.plan_end && row.plan_end < row.plan_start) { toast('The plan ends before it starts. Check the dates.', 'error'); f.plan_end.focus(); return; }
     busy(e.target.querySelector('button'), async () => { try { await q(supa.from('profiles').update(row).eq('id', c.id)); toast('Saved'); } catch (err) { toast(err.message, 'error'); } });
   });
   $('[data-save-role]', el)?.addEventListener('click', async () => {
     const role = $('[data-role]', el).value;
     if (role === c.role) return;
-    if (!(await confirmDialog({ title: `Make ${c.full_name || 'this user'} ${role === 'client' ? 'a client' : `a ${role}`}?`, body: role === 'client' ? 'They lose access to the coach dashboard.' : 'They will be able to see every client\'s data.', confirm: 'Change role', danger: role !== 'client' }))) return;
+    if (!(await confirmDialog({ title: `Make ${c.full_name || 'this user'} ${{ client: 'a client', coach: 'a coach', admin: 'an admin' }[role]}?`, body: role === 'client' ? 'They lose access to the coach dashboard.' : 'They will be able to see every client\'s data.', confirm: 'Change role', danger: role !== 'client' }))) return;
     try { await q(supa.from('profiles').update({ role, status: 'active' }).eq('id', c.id)); toast('Role changed'); go(`client/${c.id}/profile`); } catch (err) { toast(err.message, 'error'); }
   });
 }

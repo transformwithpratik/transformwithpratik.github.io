@@ -86,8 +86,8 @@ export function createClient() {
     },
     storage: {
       from: (bucket) => ({
-        upload: (path) => call('storage', { action: 'upload', bucket, path }).then(() => ({ data: { path }, error: null })),
-        download: () => fetch('/tests/e2e/pixel.png').then((r) => r.blob()).then((data) => ({ data, error: null })),
+        upload: async (path, body) => { await call('storage', { action: 'upload', bucket, path, text: bucket === 'plan-pages' ? await body.text() : undefined }); return { data: { path }, error: null }; },
+        download: (path) => (bucket === 'plan-pages' ? call('storage', { action: 'download', bucket, path }).then((r) => (r.text ? { data: new Blob([r.text], { type: 'text/html' }), error: null } : { data: null, error: { message: 'Object not found' } })) : fetch('/tests/e2e/pixel.png').then((r) => r.blob()).then((data) => ({ data, error: null }))),
         createSignedUrl: (path) => P({ signedUrl: `/tests/e2e/pixel.png?${bucket}/${path}` }),
         createSignedUrls: (paths) => P(paths.map((path) => ({ path, signedUrl: `/tests/e2e/pixel.png?${bucket}/${path}` }))),
         remove: (paths) => call('storage', { action: 'remove', bucket, paths }).then(() => ({ data: [], error: null })),

@@ -2,8 +2,9 @@
 // Row level security is NOT simulated here; the access rules are tested in SQL against the real project.
 const NOW = () => new Date().toISOString();
 const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); });
-const NO_UUID = new Set(['site_settings', 'favorites']);
-const SERIAL = new Set(['email_outbox', 'audit_log']);
+const NO_UUID = new Set(['site_settings', 'favorites', 'coach_settings', 'ai_consents', 'ai_usage']);
+const PK = { site_settings: 'key', coach_settings: 'key', ai_consents: 'client_id' };
+const SERIAL = new Set(['email_outbox', 'audit_log', 'ai_messages']);
 
 function splitTop(s) {
   const out = []; let depth = 0; let cur = '';
@@ -131,7 +132,7 @@ export function createDB(state) {
       return hit;
     },
     upsert(table, rows, onConflict, uid) {
-      const keys = (onConflict || (table === 'site_settings' ? 'key' : 'id')).split(',');
+      const keys = (onConflict || PK[table] || 'id').split(',');
       return (Array.isArray(rows) ? rows : [rows]).map((row) => {
         const hit = T(table).find((r) => keys.every((k) => String(r[k]) === String(row[k])));
         if (hit) { Object.assign(hit, row); return hit; }

@@ -2,13 +2,18 @@ import { route, go, refreshCounts, statusTag, q, supa } from './shell.js';
 import { $, $$, html, raw, setHTML, fmtNum, timeAgo, label, LABELS, toast, confirmDialog, numOrNull, intOrNull, slugify, safeUrl } from '../lib/util.js';
 import { openModal } from '../lib/portal.js';
 import { publicFileUrl } from '../lib/rest.js';
-import { signedUrl, signedUrls } from '../lib/supabase.js';
+import { signedUrl, signedUrls, shrinkImage } from '../lib/supabase.js';
 import { icon } from '../lib/icons.js';
 import { recipeArt } from '../lib/render.js';
+import { mergedExercises, builtInText, searchExercises, videoId } from '../lib/exercises.js';
+import { MUSCLES } from '../content/muscles.js';
 
-async function uploadPublic(bucket, file, prefix) {
-  if (!file) return null;
-  if (file.size > 5e6) throw new Error('Image must be under 5 MB. Export a smaller JPG or WebP.');
+async function uploadPublic(bucket, original, prefix) {
+  if (!original) return null;
+  // Public photos are always redrawn: smaller, and without the GPS position phones hide inside them.
+  const file = await shrinkImage(original, 1800, 0.86, true);
+  if (file === original) throw new Error('This photo could not be read. Open it on your phone, take a screenshot of it, and add the screenshot.');
+  if (file.size > 5e6) throw new Error('This photo is too large even after shrinking. Crop it and try again.');
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
   const path = `${prefix}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const { error } = await supa.storage.from(bucket).upload(path, file, { contentType: file.type, cacheControl: '31536000' });
@@ -25,8 +30,8 @@ route('recipes', async (view) => {
   setHTML(view, html`
     <div class="page-intro"><div><h2>Recipes</h2><p>${rows.filter((r) => r.is_published).length} published in the Nutrition Hub.</p></div><button class="btn btn-primary btn-sm" type="button" data-new>New recipe</button></div>
     <div class="notice" style="margin-bottom:16px"><span>New and edited recipes show on the site straight away. Search engines see new recipes after the next site rebuild (<code>node scripts/build-recipe-pages.mjs</code>).</span></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>Recipe</th><th class="num">kcal</th><th class="num">Protein</th><th>Categories</th><th>Status</th><th></th></tr></thead>
-    <tbody>${rows.map((r) => html`<tr><td><b>${r.title}</b><div class="small muted">/nutrition/recipes/${r.slug}</div></td><td class="num">${fmtNum(r.calories)}</td><td class="num">${fmtNum(r.protein_g)} g</td><td class="small">${r.categories.map((c) => label('category', c)).join(', ')}</td><td>${statusTag(r.is_published ? 'published' : 'draft', r.is_published ? 'Published' : 'Hidden')}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${r.id}">Edit</button></td></tr>`)}</tbody></table></div>`);
+    <div class="table-wrap"><table class="table cards-sm"><thead><tr><th>Recipe</th><th class="num">kcal</th><th class="num">Protein</th><th>Categories</th><th>Status</th><th></th></tr></thead>
+    <tbody>${rows.map((r) => html`<tr><td><b>${r.title}</b><div class="small muted">/nutrition/recipes/${r.slug}</div></td><td class="num" data-l="kcal">${fmtNum(r.calories)}</td><td class="num" data-l="Protein">${fmtNum(r.protein_g)} g</td><td class="small">${r.categories.map((c) => label('category', c)).join(', ')}</td><td>${statusTag(r.is_published ? 'published' : 'draft', r.is_published ? 'Published' : 'Hidden')}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${r.id}">Edit</button></td></tr>`)}</tbody></table></div>`);
   $('[data-new]').addEventListener('click', () => recipeModal({}));
   $$('[data-edit]').forEach((b) => b.addEventListener('click', () => recipeModal(rows.find((r) => r.id === b.dataset.edit))));
 });
@@ -77,25 +82,33 @@ function recipeModal(r) {
 }
 
 // ---------------------------------------------------------------- Exercises
+let xFind = '';
 route('exercises', async (view) => {
-  const rows = await q(supa.from('exercises').select('*').order('muscle_group').order('name'));
+  const db = await q(supa.from('exercises').select('*')); const ids = Object.fromEntries(db.map((r) => [r.slug, r.id]));
+  const hidden = db.filter((r) => r.is_published === false); const rows = await mergedExercises(db);
+  const line = (x) => html`<div class="row" data-slug="${x.slug}"><button class="row-open grow" type="button" data-edit="${x.slug}"><b>${x.name}</b><span>${MUSCLES[x.muscle]?.name || label('muscle', x.muscle_group)}, ${label('equipment', x.equipment).toLowerCase()}${x.edited ? html`, <i>${x.own ? 'added by you' : 'edited by you'}${x.is_published === false ? ', hidden' : ''}</i>` : ''}</span></button>${x.video_url ? html`<a class="btn btn-quiet btn-sm" href="${safeUrl(x.video_url)}" target="_blank" rel="noopener">Watch<span class="sr-only"> ${x.name}</span></a>` : html`<span class="small muted">No video</span>`}</div>`;
   setHTML(view, html`
-    <div class="page-intro"><div><h2>Exercise library</h2><p>${rows.length} exercises. ${rows.filter((x) => x.video_url).length} have demo videos.</p></div><button class="btn btn-primary btn-sm" type="button" data-new>New exercise</button></div>
-    <div class="notice" style="margin-bottom:16px"><span>Add a YouTube link (your own demo, unlisted is fine) to show the video in the public library and in client plans.</span></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>Exercise</th><th>Muscle</th><th>Equipment</th><th>Video</th><th></th></tr></thead>
-    <tbody>${rows.map((x) => html`<tr><td><b>${x.name}</b></td><td>${label('muscle', x.muscle_group)}</td><td>${label('equipment', x.equipment)}</td><td>${x.video_url ? 'Yes' : html`<span class="muted">None</span>`}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${x.id}">Edit</button></td></tr>`)}</tbody></table></div>`);
-  $('[data-new]').addEventListener('click', () => exerciseModal({}));
-  $$('[data-edit]').forEach((b) => b.addEventListener('click', () => exerciseModal(rows.find((r) => r.id === b.dataset.edit))));
+    <div class="page-intro"><div><h2>Exercise library</h2><p>${rows.length} exercises, ${rows.filter((x) => x.video_url).length} with a video${hidden.length ? `, ${hidden.length} hidden` : ''}. <a href="/workouts/" target="_blank">See it as a visitor</a></p></div><button class="btn btn-primary btn-sm" type="button" data-new>New exercise</button></div>
+    <div class="notice" style="margin-bottom:16px"><span>Swap any video for your own: tap Edit and paste your YouTube link (unlisted is fine). It changes in the public library and in the plan list clients see. Animated plan pages keep the video they were made with.</span></div>
+    <input class="input" type="search" placeholder="Search exercises" aria-label="Search exercises" data-find style="margin-bottom:14px">
+    <p class="small muted">Tap an exercise to edit it.</p><section class="panel"><div class="rows" data-xlist>${rows.map(line)}</div><p class="muted" data-none hidden>Nothing matches. Try a muscle, or tap New exercise.</p></section>`);
+  const box = $('[data-find]'); const find = () => { xFind = box.value; const ok = new Set(searchExercises(rows, xFind).map((x) => x.slug)); let n = 0; $$('[data-slug]', view).forEach((r) => { r.hidden = !ok.has(r.dataset.slug); n += !r.hidden; }); $('[data-none]', view).hidden = n > 0; };
+  box.value = xFind; box.addEventListener('input', find); if (xFind) find();
+  $('[data-new]').addEventListener('click', () => exerciseModal({ rows }));
+  $$('[data-edit]').forEach((b) => b.addEventListener('click', async () => {
+    const x = rows.find((r) => r.slug === b.dataset.edit);
+    try { exerciseModal(x.edited ? { ...x, builtin: !x.own } : { ...x, ...(await builtInText(x)), id: ids[x.slug], builtin: true }); } catch (err) { toast(err.message, 'error'); }
+  }));
 });
 
 function exerciseModal(x) {
-  const isEdit = !!x.id;
+  const isEdit = !!x.slug; const saved = !!x.id;
   const sel = (name, opts, cur) => html`<select class="input" name="${name}" id="x-${name}">${Object.entries(opts).map(([k, v]) => html`<option value="${k}" ${k === cur ? raw('selected') : ''}>${v}</option>`)}</select>`;
   openModal({
-    title: isEdit ? `Edit ${x.name}` : 'New exercise', wide: true, danger: isEdit ? 'Delete' : null,
+    title: isEdit ? `Edit ${x.name}` : 'New exercise', wide: true, danger: !saved ? null : x.builtin ? (x.edited ? 'Undo my changes' : null) : 'Delete',
     body: html`<div class="form-row"><div class="field"><label for="x-n">Name</label><input class="input" id="x-n" name="name" value="${x.name || ''}" required maxlength="80"></div>
         <div class="field"><label for="x-video_url">Demo video URL</label><input class="input" id="x-video_url" name="video_url" type="url" value="${x.video_url || ''}" placeholder="https://youtu.be/..."></div></div>
-      <div class="form-row"><div class="field"><label for="x-muscle_group">Muscle group</label>${sel('muscle_group', LABELS.muscle, x.muscle_group || 'legs')}</div>
+      <div class="form-row"><div class="field"><label for="x-target_muscle">Muscle page</label>${sel('target_muscle', Object.fromEntries(Object.entries(MUSCLES).map(([k, m]) => [k, m.name])), x.muscle || 'chest')}</div>
         <div class="field"><label for="x-equipment">Equipment</label>${sel('equipment', LABELS.equipment, x.equipment || 'bodyweight')}</div>
         <div class="field"><label for="x-level">Level</label>${sel('level', LABELS.experience, x.level || 'beginner')}</div></div>
       <div class="field"><label for="x-s">Summary</label><input class="input" id="x-s" name="summary" value="${x.summary || ''}" maxlength="300"></div>
@@ -103,18 +116,20 @@ function exerciseModal(x) {
       <div class="form-row"><div class="field"><label for="x-c">Cues, one per line</label><textarea class="input" id="x-c" name="cues">${(x.cues || []).join('\n')}</textarea></div>
         <div class="field"><label for="x-m">Common mistakes, one per line</label><textarea class="input" id="x-m" name="mistakes">${(x.mistakes || []).join('\n')}</textarea></div></div>
       <div class="field"><label for="x-sub">Substitutions, comma separated</label><input class="input" id="x-sub" name="substitutions" value="${(x.substitutions || []).join(', ')}"></div>
-      <label class="check"><input type="checkbox" name="is_published" ${x.is_published !== false ? raw('checked') : ''}> Published</label>`,
+      <label class="check" ${x.builtin ? raw('hidden') : ''}><input type="checkbox" name="is_published" ${x.is_published !== false ? raw('checked') : ''}> Published</label>`,
     onSubmit: async (f) => {
       const e = f.elements;
-      const row = { name: e.name.value.trim(), slug: x.slug || slugify(e.name.value), video_url: e.video_url.value.trim() || null, muscle_group: e.muscle_group.value, equipment: e.equipment.value, level: e.level.value, summary: e.summary.value.trim() || null, steps: lines(e.steps.value), cues: lines(e.cues.value), mistakes: lines(e.mistakes.value), substitutions: e.substitutions.value.split(',').map((s) => s.trim()).filter(Boolean), is_published: e.is_published.checked };
+      const row = { name: e.name.value.trim(), slug: x.slug || slugify(e.name.value), video_url: e.video_url.value.trim() || null, muscle_group: MUSCLES[e.target_muscle.value].group, target_muscle: e.target_muscle.value, equipment: e.equipment.value, level: e.level.value, summary: e.summary.value.trim() || null, steps: lines(e.steps.value), cues: lines(e.cues.value), mistakes: lines(e.mistakes.value), substitutions: e.substitutions.value.split(',').map((s) => s.trim()).filter(Boolean), is_published: e.is_published.checked };
       if (!row.name) throw new Error('Add a name.');
-      if (row.video_url && !/^https:\/\//.test(row.video_url)) throw new Error('Video link must start with https://');
-      if (isEdit) await q(supa.from('exercises').update(row).eq('id', x.id)); else await q(supa.from('exercises').insert(row));
+      if (row.video_url && !videoId(row.video_url)) throw new Error('Paste a YouTube link, for example https://youtu.be/... or a Shorts link.');
+      const same = !isEdit && (x.rows || []).find((r) => r.slug === row.slug || r.name.toLowerCase() === row.name.toLowerCase());
+      if (same) throw new Error(`You already have “${same.name}”. Close this and edit that one instead.`);
+      if (saved) await q(supa.from('exercises').update(row).eq('id', x.id)); else await q(supa.from('exercises').insert(row));
       toast('Saved'); go('exercises');
     },
   });
   $('[data-danger]')?.addEventListener('click', async () => {
-    if (!(await confirmDialog({ title: `Delete ${x.name}?`, body: 'It is removed from the library. Client plans that mention it keep the name.' }))) return;
+    if (!(await confirmDialog(x.builtin ? { title: `Undo your changes to ${x.name}?`, body: 'The library goes back to the built-in text and video.', confirm: 'Undo my changes' } : { title: `Delete ${x.name}?`, body: 'It is removed from the library. Client plans that mention it keep the name.' }))) return;
     await q(supa.from('exercises').delete().eq('id', x.id)); document.querySelector('dialog.modal')?.remove(); go('exercises');
   });
 }
@@ -124,8 +139,8 @@ route('resources', async (view) => {
   const rows = await q(supa.from('resources').select('*').order('sort_order'));
   setHTML(view, html`
     <div class="page-intro"><div><h2>Resources and PDFs</h2><p>Public guides and client-only downloads.</p></div><button class="btn btn-primary btn-sm" type="button" data-new>Add resource</button></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>Title</th><th>Category</th><th>Who can see it</th><th>Type</th><th></th></tr></thead>
-    <tbody>${rows.map((r) => html`<tr><td><b>${r.title}</b><div class="small muted">${r.url || r.file_path}</div></td><td>${label('resourceCat', r.category)}</td><td>${r.access === 'clients' ? 'Active clients' : 'Everyone'}${r.is_published ? '' : ' (hidden)'}</td><td>${r.file_path ? 'File' : 'Link'}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${r.id}">Edit</button></td></tr>`)}</tbody></table></div>`);
+    <div class="table-wrap"><table class="table cards-sm"><thead><tr><th>Title</th><th>Category</th><th>Who can see it</th><th>Type</th><th></th></tr></thead>
+    <tbody>${rows.map((r) => html`<tr><td><b>${r.title}</b><div class="small muted">${r.url || r.file_path}</div></td><td>${label('resourceCat', r.category)}</td><td data-l="For">${r.access === 'clients' ? 'Active clients' : 'Everyone'}${r.is_published ? '' : ' (hidden)'}</td><td>${r.file_path ? 'File' : 'Link'}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${r.id}">Edit</button></td></tr>`)}</tbody></table></div>`);
   $('[data-new]').addEventListener('click', () => resourceModal({}));
   $$('[data-edit]').forEach((b) => b.addEventListener('click', () => resourceModal(rows.find((r) => r.id === b.dataset.edit))));
 });
@@ -173,8 +188,8 @@ route('transformations', async (view) => {
   const rows = await q(supa.from('transformations').select('*').order('sort_order').order('created_at', { ascending: false }));
   setHTML(view, html`
     <div class="page-intro"><div><h2>Transformations</h2><p>Stories you publish from <a href="#reviews">Reviews</a> appear here. You can also add one by hand.</p></div><button class="btn btn-primary btn-sm" type="button" data-new>Add transformation</button></div>
-    ${rows.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Client</th><th>Goal</th><th>Weeks</th><th>Consent</th><th>Status</th><th></th></tr></thead>
-    <tbody>${rows.map((t) => html`<tr><td><b>${t.client_display_name}</b><div class="small muted">${t.headline || ''}</div></td><td>${label('tf', t.goal_category)}</td><td>${t.duration_weeks || '-'}</td><td>${t.consent_confirmed ? 'Confirmed' : html`<span class="tag tag-warn">Missing</span>`}</td><td>${statusTag(t.status, t.status)}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${t.id}">Edit</button></td></tr>`)}</tbody></table></div>`
+    ${rows.length ? html`<div class="table-wrap"><table class="table cards-sm"><thead><tr><th>Client</th><th>Goal</th><th>Weeks</th><th>Consent</th><th>Status</th><th></th></tr></thead>
+    <tbody>${rows.map((t) => html`<tr><td><b>${t.client_display_name}</b><div class="small muted">${t.headline || ''}</div></td><td>${label('tf', t.goal_category)}</td><td data-l="Weeks">${t.duration_weeks || '-'}</td><td data-l="Consent">${t.consent_confirmed ? 'Confirmed' : html`<span class="tag tag-warn">Missing</span>`}</td><td>${statusTag(t.status, t.status)}</td><td><button class="btn btn-quiet btn-sm" type="button" data-edit="${t.id}">Edit</button></td></tr>`)}</tbody></table></div>`
     : html`<div class="empty"><h3>No transformations yet</h3><p>Send a client your <a href="#reviews">review link</a>. When they add their before and after and agree to share it, publish it from Reviews and it shows up here and on the Results page.</p></div>`}`);
   $('[data-new]').addEventListener('click', () => tfModal({}));
   $$('[data-edit]').forEach((b) => b.addEventListener('click', () => tfModal(rows.find((r) => r.id === b.dataset.edit))));

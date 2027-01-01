@@ -1,7 +1,7 @@
 // Login, registration, password recovery, post-login routing and the pending-approval screen.
 import { supa } from '../lib/supabase.js';
 import { getProfile, homeFor, safeNext, signOut, isStaff } from '../lib/auth.js';
-import { $, html, raw, setHTML, showErrors, formToObject, busy, toast, waLink, LABELS } from '../lib/util.js';
+import { $, html, raw, setHTML, showErrors, formToObject, busy, toast, waLink, LABELS, cleanPhone } from '../lib/util.js';
 import { getSettings } from '../lib/settings.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, BUSINESS_EMAIL } from '../config.js';
 
@@ -123,7 +123,7 @@ async function registerPage() {
   if (data.session) { await goHome(data.session); return; }
   const settings = await authSettings();
   if (settings.disable_signup) {
-    setHTML(box, html`${raw(brand)}<h1>Sign-ups are paused</h1><p class="muted">New accounts are created after a consult call. <a href="/book">Send your details</a> and I will get back to you.</p>`);
+    setHTML(box, html`${raw(brand)}<h1>Sign-ups are paused</h1><p class="muted">New accounts are created after an intro call. <a href="/book">Book one</a> and I will get back to you.</p>`);
     return;
   }
   setHTML(box, html`${raw(brand)}
@@ -133,7 +133,7 @@ async function registerPage() {
       ${googleButton(settings.external?.google)}
       <div class="field"><label for="full_name">Full name</label><input class="input" id="full_name" name="full_name" autocomplete="name" required maxlength="100"><p class="field-error" data-error-for="full_name" id="e1"></p></div>
       <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required><p class="hint">Use the same email you gave in your enquiry so your details link up.</p><p class="field-error" data-error-for="email" id="e2"></p></div>
-      <div class="field"><label for="phone">WhatsApp number <span class="muted">(optional)</span></label><input class="input" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20"></div>
+      <div class="field"><label for="phone">WhatsApp number <span class="muted">(optional)</span></label><input class="input" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20"><p class="field-error" data-error-for="phone" id="ph-err"></p></div>
       <div class="form-row">
         <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="8"><p class="hint">At least 8 characters.</p><p class="field-error" data-error-for="password" id="e3"></p></div>
         <div class="field"><label for="password2">Confirm password</label><input class="input" id="password2" name="password2" type="password" autocomplete="new-password" required><p class="field-error" data-error-for="password2" id="e4"></p></div>
@@ -152,6 +152,7 @@ async function registerPage() {
     const errs = {};
     if (!d.full_name || d.full_name.length < 2) errs.full_name = 'Enter your full name.';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) errs.email = 'Enter a valid email address.';
+    const phone = cleanPhone(d.phone); if (phone === null) errs.phone = 'Enter 10 to 15 digits, or leave it blank.';
     if ((d.password || '').length < 8) errs.password = 'Use at least 8 characters.';
     if (d.password !== d.password2) errs.password2 = 'Passwords do not match.';
     if (!d.consent) errs.consent = 'Please agree to continue.';
@@ -159,7 +160,7 @@ async function registerPage() {
     busy(form.querySelector('[type="submit"]'), async () => {
       const { data: res, error } = await supa.auth.signUp({
         email: d.email, password: d.password,
-        options: { data: { full_name: d.full_name, phone: d.phone || null }, emailRedirectTo: `${origin}/portal/` },
+        options: { data: { full_name: d.full_name, phone: phone || null }, emailRedirectTo: `${origin}/portal/` },
       });
       if (error) { showErrors(form, { form: friendly(error) }); return; }
       if (res.session) { await goHome(res.session); return; }
@@ -252,7 +253,7 @@ async function pendingPage() {
   const wa = waLink(s.contact?.whatsapp, `Hi Pratik, I just created my portal account (${data.session.user.email}).`);
   const status = profile?.status || 'pending';
   const copy = {
-    pending: { tag: 'Waiting for approval', h: 'Your account is created', p: 'Pratik approves every client account personally, usually within a day of your consult call. You will get an email when your portal is ready. Meanwhile, the free tools are open to you.' },
+    pending: { tag: 'Waiting for approval', h: 'Your account is created', p: 'Pratik approves every client account personally, usually within a day of your call. You will get an email when your portal is ready. Meanwhile, the free tools are open to you.' },
     rejected: { tag: 'Not active', h: 'Your account is not active', p: 'Coaching was not set up for this account. If you think this is a mistake, get in touch.' },
     inactive: { tag: 'Paused', h: 'Your coaching is paused', p: 'Your account is inactive right now. Get in touch to restart your coaching; your past logs are kept safe.' },
     completed: { tag: 'Completed', h: 'Your coaching programme has ended', p: 'Thank you for working together. Your history is kept safe. Get in touch to start a new block.' },

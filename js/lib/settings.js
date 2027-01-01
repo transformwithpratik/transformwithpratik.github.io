@@ -24,7 +24,7 @@ export const DEFAULT_SETTINGS = {
   faq: [],
 };
 
-const KEY = 'gfp-settings-v2';
+const KEY = 'twp-settings-v3';
 let pending = null;
 
 export function getSettings() {

@@ -5,7 +5,9 @@ import { getSettings } from '../lib/settings.js';
 
 route('leads', async (view, filter = '') => {
   let rows = await q(supa.from('leads').select('*').order('created_at', { ascending: false }).limit(1000));
-  const state = { status: filter || 'open', term: '' };
+  const kept = (() => { try { return JSON.parse(sessionStorage.getItem('leads-view') || 'null'); } catch { return null; } })();
+  const state = { status: 'open', term: '', ...kept, ...(filter ? { status: filter } : {}) };
+  const keep = () => { try { sessionStorage.setItem('leads-view', JSON.stringify(state)); } catch { /* private mode */ } };
   setHTML(view, html`
     <div class="page-intro"><div><h2>Leads</h2><p>Every enquiry from the website, newest first.</p></div>
       <div class="cluster"><button class="btn btn-ghost btn-sm" type="button" data-add>Add lead</button><button class="btn btn-quiet btn-sm" type="button" data-csv>Export CSV</button></div></div>
@@ -17,21 +19,21 @@ route('leads', async (view, filter = '') => {
       </select>
     </div>
     <div data-list></div>`);
-  $('[data-status]').value = state.status;
+  $('[data-status]').value = state.status; $('[data-q]').value = state.term;
   const draw = () => {
     const t = state.term.toLowerCase();
     const list = rows.filter((r) => (state.status === 'open' ? ['new', 'contacted', 'consult_booked'].includes(r.status) : !state.status || r.status === state.status)
       && (!t || `${r.name} ${r.email || ''} ${r.whatsapp || ''}`.toLowerCase().includes(t)));
-    setHTML($('[data-list]'), list.length ? html`<div class="table-wrap"><table class="table">
+    setHTML($('[data-list]'), list.length ? html`<div class="table-wrap"><table class="table cards-sm">
       <thead><tr><th>Name</th><th>Goal</th><th>Plan interest</th><th>Status</th><th>Follow up</th><th>Received</th></tr></thead>
       <tbody>${list.map((r) => html`<tr class="click-row" tabindex="0" data-href="lead/${r.id}"><td><b>${r.name}</b><div class="small muted">${r.email || ''}${r.whatsapp ? ` · ${r.whatsapp}` : ''}</div></td>
-        <td>${label('goal', r.goal) || '-'}</td><td>${r.plan_interest || '-'}</td><td>${statusTag(r.status, label('lead', r.status))}</td>
-        <td>${r.next_follow_up ? html`<span class="${r.next_follow_up <= ymd() ? 'tag tag-warn' : ''}">${fmtDate(r.next_follow_up, { day: 'numeric', month: 'short' })}</span>` : '-'}</td><td>${timeAgo(r.created_at)}</td></tr>`)}</tbody></table></div>`
+        <td data-l="Goal">${label('goal', r.goal) || '-'}</td><td data-l="Plan">${r.plan_interest || '-'}</td><td data-l="Status">${statusTag(r.status, label('lead', r.status))}</td>
+        <td data-l="Follow up">${r.next_follow_up ? html`<span class="${r.next_follow_up <= ymd() ? 'tag tag-warn' : ''}">${fmtDate(r.next_follow_up, { day: 'numeric', month: 'short' })}</span>` : '-'}</td><td data-l="Received">${timeAgo(r.created_at)}</td></tr>`)}</tbody></table></div>`
       : html`<div class="empty"><h3>No leads here</h3><p>${rows.length ? 'Try another filter.' : 'Enquiries from the Start your transformation form will appear here.'}</p></div>`);
     rowLinks(view);
   };
-  $('[data-q]').addEventListener('input', debounce((e) => { state.term = e.target.value; draw(); }, 150));
-  $('[data-status]').addEventListener('change', (e) => { state.status = e.target.value; draw(); });
+  $('[data-q]').addEventListener('input', debounce((e) => { state.term = e.target.value; keep(); draw(); }, 150));
+  $('[data-status]').addEventListener('change', (e) => { state.status = e.target.value; keep(); draw(); });
   $('[data-csv]').addEventListener('click', () => downloadFile(`leads-${ymd()}.csv`, toCSV(rows.map(({ utm, ...r }) => ({ ...r, utm: utm ? JSON.stringify(utm) : '' }))), 'text/csv'));
   $('[data-add]').addEventListener('click', () => openModal({
     title: 'Add a lead',
@@ -107,7 +109,7 @@ route('lead', async (view, id) => {
           <div class="field"><label for="cv-plan">Coaching plan</label><select class="input" id="cv-plan" data-plan><option value="">${lead.plan_interest || 'Choose later'}</option>${(settings.plans || []).map((p) => html`<option ${p.name === lead.plan_interest ? raw('selected') : ''}>${p.name}</option>`)}</select></div>
           <button class="btn btn-primary btn-sm" type="button" data-convert ${lead.email ? '' : raw('disabled')}>Convert to client</button>
           ${lead.email ? '' : html`<p class="small muted">Add an email address first.</p>`}`}
-          ${!account && lead.status === 'converted' ? html`<p class="small" style="margin-top:10px">Send them: <a href="/portal/register/" target="_blank">${location.origin}/portal/register/</a></p>` : ''}
+          ${!account && lead.status === 'converted' ? html`<p class="small" style="margin-top:10px">Next: send them the sign-up link. They must use ${lead.email}.</p><div class="cluster">${waLink(lead.whatsapp) ? html`<a class="btn btn-primary btn-sm" href="${waLink(lead.whatsapp, `Hi ${first}, welcome aboard! Create your account here with this email (${lead.email}): ${location.origin}/portal/register/`)}" target="_blank" rel="noopener">Send on WhatsApp</a>` : ''}<button class="btn btn-ghost btn-sm" type="button" data-copy-signup>Copy the link</button></div>` : ''}
         </section>
         <section class="panel"><div class="panel-head"><h3>Edit contact details</h3></div>
           <form class="form" data-contact-form>
@@ -128,7 +130,7 @@ route('lead', async (view, id) => {
   $('[data-note]').addEventListener('submit', async (e) => {
     e.preventDefault();
     const note = e.target.elements.note.value.trim(); if (!note) return;
-    try { await q(supa.from('lead_events').insert({ lead_id: id, kind: 'note', note })); reload(); } catch (err) { toast(err.message, 'error'); }
+    busy(e.target.querySelector('button'), async () => { try { await q(supa.from('lead_events').insert({ lead_id: id, kind: 'note', note })); reload(); } catch (err) { toast(err.message, 'error'); } });
   });
   $('[data-manage]').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -146,6 +148,7 @@ route('lead', async (view, id) => {
       try { await q(supa.from('leads').update({ name: f.name.value.trim() || lead.name, email: email || null, whatsapp: f.whatsapp.value.replace(/[^0-9+]/g, '') || null }).eq('id', id)); toast('Saved'); reload(); } catch (err) { toast(err.message, 'error'); }
     });
   });
+  $('[data-copy-signup]')?.addEventListener('click', async () => { await navigator.clipboard.writeText(`${location.origin}/portal/register/`); toast('Sign-up link copied'); });
   $('[data-convert]')?.addEventListener('click', (e) => busy(e.currentTarget, async () => {
     try {
       const { data, error } = await supa.rpc('convert_lead', { p_lead: id, p_plan: $('[data-plan]').value || null });

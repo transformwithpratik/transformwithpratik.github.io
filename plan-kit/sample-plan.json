@@ -1,0 +1,563 @@
+{
+ "brand": "Transform with Pratik",
+ "signoff": "Coached by Pratik, Transform with Pratik.",
+ "rest": {
+  "compound": "90–120 s",
+  "isolation": "60 s"
+ },
+ "rules": [
+  {
+   "h": "Add 2.5 kg when you earn it",
+   "p": "Track every lift. When every set hits the top of its rep range with clean form, go up 2.5 kg next week."
+  },
+  {
+   "h": "8,000–10,000 steps daily",
+   "p": "Walk 10 minutes after meals and pace during calls to counter long desk hours."
+  },
+  {
+   "h": "Sleep 7–8 hours",
+   "p": "Muscle is built and fat loss speeds up here, not in the gym. Protect it."
+  }
+ ],
+ "days": [
+  {
+   "day": "mon",
+   "tab": "Upper",
+   "title": "Upper body",
+   "note": "Strength and big compound lifts.",
+   "items": [
+    {
+     "ex": "bench",
+     "sets": 3,
+     "reps": "6–8"
+    },
+    {
+     "ex": "pulldown",
+     "sets": 3,
+     "reps": "8–10"
+    },
+    {
+     "ex": "ohp",
+     "sets": 3,
+     "reps": "8–10"
+    },
+    {
+     "ex": "row",
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "ex": "latraise",
+     "sets": 3,
+     "reps": "12–15"
+    },
+    {
+     "ex": "curl",
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "ex": "pushdown",
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "ex": "treadmill",
+     "dose": "15 min",
+     "detail": "Incline 10–12%, 4.0–4.5 km/h"
+    }
+   ]
+  },
+  {
+   "day": "tue",
+   "tab": "Lower",
+   "title": "Lower body and core",
+   "note": "Quads and strength first, core to finish.",
+   "items": [
+    {
+     "ex": "squat",
+     "sets": 3,
+     "reps": "6–8"
+    },
+    {
+     "ex": "rdl",
+     "sets": 3,
+     "reps": "8–10"
+    },
+    {
+     "ex": "legpress",
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "ex": "lyingcurl",
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "ex": "calf",
+     "sets": 4,
+     "reps": "12–15"
+    },
+    {
+     "ex": "legraise",
+     "sets": 3,
+     "reps": "12–15"
+    },
+    {
+     "ex": "plank",
+     "sets": 3,
+     "time": "45–60 s"
+    }
+   ]
+  },
+  {
+   "day": "wed",
+   "tab": "Recover",
+   "title": "Active recovery and mobility",
+   "note": "No heavy weights. About 10 minutes of stretching to undo the desk posture.",
+   "items": [
+    {
+     "ex": "walk",
+     "dose": "8,000–10,000",
+     "detail": "10-minute walks after meals"
+    },
+    {
+     "ex": "hipflexor",
+     "dose": "45 s each side",
+     "detail": "2 rounds"
+    },
+    {
+     "ex": "hamstring",
+     "dose": "45 s each side",
+     "detail": "2 rounds"
+    },
+    {
+     "ex": "doorway",
+     "dose": "45 s",
+     "detail": "2 rounds"
+    }
+   ]
+  },
+  {
+   "day": "thu",
+   "tab": "Push",
+   "title": "Push: chest, shoulders, triceps",
+   "note": "Muscle-building reps. Control beats load today.",
+   "items": [
+    {
+     "ex": "incline",
+     "sets": 3,
+     "reps": "8–10"
+    },
+    {
+     "ex": "pecdeck",
+     "sets": 3,
+     "reps": "12–15"
+    },
+    {
+     "ex": "machinepress",
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "ex": "cablelat",
+     "sets": 4,
+     "reps": "12–15"
+    },
+    {
+     "ex": "ohext",
+     "sets": 3,
+     "reps": "12–15"
+    },
+    {
+     "ex": "treadmill",
+     "dose": "15 min",
+     "detail": "Incline 10–12%, 4.0–4.5 km/h"
+    }
+   ]
+  },
+  {
+   "day": "fri",
+   "tab": "Pull",
+   "title": "Pull: back, rear shoulders, biceps, core",
+   "note": "Muscle-building reps, with core work at the end.",
+   "items": [
+    {
+     "ex": "pullup",
+     "sets": 3,
+     "reps": "8–12"
+    },
+    {
+     "ex": "dbrow",
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "ex": "facepull",
+     "sets": 3,
+     "reps": "15"
+    },
+    {
+     "ex": "inclinecurl",
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "ex": "hammer",
+     "sets": 3,
+     "reps": "12"
+    },
+    {
+     "ex": "cablecrunch",
+     "sets": 3,
+     "reps": "15"
+    },
+    {
+     "ex": "deadbug",
+     "sets": 3,
+     "reps": "16–20",
+     "per": "total"
+    }
+   ]
+  },
+  {
+   "day": "sat",
+   "tab": "Legs",
+   "title": "Legs: glutes, hamstrings, conditioning",
+   "note": "Finish on the bike, then stretch.",
+   "items": [
+    {
+     "ex": "splitsquat",
+     "sets": 3,
+     "reps": "10",
+     "per": "per leg"
+    },
+    {
+     "ex": "legext",
+     "sets": 3,
+     "reps": "12–15"
+    },
+    {
+     "ex": "seatcurl",
+     "sets": 3,
+     "reps": "12–15"
+    },
+    {
+     "ex": "hipthrust",
+     "sets": 3,
+     "reps": "10–12"
+    },
+    {
+     "ex": "seatcalf",
+     "sets": 4,
+     "reps": "15"
+    },
+    {
+     "ex": "bike",
+     "dose": "10 min",
+     "detail": "Easy to moderate pace"
+    },
+    {
+     "ex": "fold",
+     "dose": "10 min",
+     "detail": "About 30 s per stretch"
+    }
+   ]
+  },
+  {
+   "day": "sun",
+   "tab": "Reset",
+   "title": "Active recovery and weekly reset",
+   "note": "Move lightly and set up the week ahead.",
+   "items": [
+    {
+     "ex": "walk",
+     "dose": "8,000–10,000",
+     "detail": "10-minute walks after meals"
+    }
+   ],
+   "checklist": {
+    "title": "Weekly reset",
+    "items": [
+     "Review this week's body weight and workout log.",
+     "Mark which lifts go up 2.5 kg next week.",
+     "Prep groceries: low-fat paneer, eggs, oats, fruit and vegetables.",
+     "Lock in your session times for Monday to Saturday."
+    ]
+   }
+  }
+ ],
+ "food": {
+  "heading": "Eat about 2,150–2,200 calories",
+  "lead": "Eggetarian, high protein and moderate in fat. Each meal has two options: pick either one and mix them through the week. Tap a meal to see your day add up.",
+  "targets": {
+   "kcal": [
+    2150,
+    2200
+   ],
+   "protein": 160,
+   "carbs": 275,
+   "fat": 48,
+   "fatIsCap": true
+  },
+  "meals": [
+   {
+    "name": "Breakfast",
+    "about": "About 480–510 kcal",
+    "options": [
+     {
+      "name": "Egg and toast power plate",
+      "items": [
+       "6 egg whites + 1 whole egg, boiled or scrambled (non-stick, max ½ tsp oil, mild salt and pepper)",
+       "3 slices whole-wheat toast",
+       "1 medium apple or 1 bowl papaya"
+      ],
+      "p": 36,
+      "c": 62,
+      "f": 10,
+      "kcal": 485
+     },
+     {
+      "name": "Protein oats bowl",
+      "items": [
+       "60 g rolled oats cooked in 250 ml skimmed milk",
+       "1 scoop whey isolate stirred in once slightly cool, or 5 boiled egg whites on the side",
+       "1 small banana and a pinch of cinnamon"
+      ],
+      "p": 41,
+      "c": 74,
+      "f": 6,
+      "kcal": 510
+     }
+    ]
+   },
+   {
+    "name": "Mid-morning desk snack",
+    "about": "About 210 kcal",
+    "options": [
+     {
+      "name": "Dahi and fruit bowl",
+      "items": [
+       "150 g low-fat dahi",
+       "1 medium apple, guava or pomegranate",
+       "6 almonds, soaked and peeled"
+      ],
+      "p": 9,
+      "c": 31,
+      "f": 5,
+      "kcal": 210
+     },
+     {
+      "name": "Light steamed sprout cup",
+      "items": [
+       "50 g (raw weight) green moong sprouts, steamed, with cucumber, tomato, lemon and rock salt",
+       "1 glass low-fat chaas with roasted jeera"
+      ],
+      "p": 14,
+      "c": 34,
+      "f": 2,
+      "kcal": 210
+     }
+    ]
+   },
+   {
+    "name": "Lunch",
+    "about": "About 570–580 kcal",
+    "options": [
+     {
+      "name": "Soya and roti power plate",
+      "items": [
+       "3 whole-wheat or high-protein chapatis",
+       "60 g (dry weight) soya chunks, boiled then lightly sautéed in 1 tsp oil with turmeric and herbs",
+       "1 bowl low-oil sabzi: lauki, tinda, palak or beans",
+       "100 g low-fat dahi, cucumber and carrot salad"
+      ],
+      "p": 44,
+      "c": 78,
+      "f": 9,
+      "kcal": 570
+     },
+     {
+      "name": "Low-fat paneer and rice plate",
+      "items": [
+       "150 g low-fat paneer, grilled or mild bhurji in 1 tsp oil",
+       "2 whole-wheat chapatis + 1 small bowl steamed rice (40 g raw)",
+       "1 bowl mild dal and fresh salad"
+      ],
+      "p": 44,
+      "c": 81,
+      "f": 9,
+      "kcal": 575
+     }
+    ]
+   },
+   {
+    "name": "Evening, workout fuel",
+    "about": "About 375–435 kcal",
+    "options": [
+     {
+      "name": "Protein oats and banana shake or bowl",
+      "items": [
+       "1 scoop whey isolate or 6 boiled egg whites",
+       "40 g oats, 200 ml skimmed milk, 1 medium banana",
+       "Optional: 3–5 g creatine in plain water"
+      ],
+      "p": 36,
+      "c": 62,
+      "f": 5,
+      "kcal": 435
+     },
+     {
+      "name": "Savoury chilla and egg plate",
+      "items": [
+       "2 besan or moong dal chillas (½ tsp oil, mild spices)",
+       "4 boiled egg whites",
+       "1 cup mild green tea or black coffee. Skip it if caffeine causes acidity",
+       "Optional: 3–5 g creatine in water"
+      ],
+      "p": 30,
+      "c": 45,
+      "f": 8,
+      "kcal": 375
+     }
+    ]
+   },
+   {
+    "name": "Dinner",
+    "about": "About 440–450 kcal",
+    "options": [
+     {
+      "name": "Low-fat paneer and veggie plate",
+      "items": [
+       "150 g low-fat paneer, steamed, grilled or mild bhurji in 1 tsp oil",
+       "2 whole-wheat chapatis",
+       "1 bowl steamed or lightly sautéed veggies and green salad"
+      ],
+      "p": 36,
+      "c": 48,
+      "f": 11,
+      "kcal": 440
+     },
+     {
+      "name": "Mild egg-white bhurji and rice bowl",
+      "items": [
+       "7 egg whites + 1 whole egg, mild bhurji or boiled",
+       "150 g cooked rice (about 50 g raw)",
+       "1 bowl light dal or steamed veggies, and salad"
+      ],
+      "p": 38,
+      "c": 51,
+      "f": 10,
+      "kcal": 445
+     }
+    ]
+   }
+  ]
+ },
+ "anchor": {
+  "heading": "Never miss twice",
+  "p": "Missing one workout or one meal doesn't ruin a transformation. Missing two in a row starts a new habit of quitting. If work gets hectic, cut the session to 30 minutes or just hit your steps, but never break the chain."
+ },
+ "closing": "The comeback is always stronger than the setback. One workout, one meal, one day at a time.",
+ "title": "12-week comeback plan",
+ "headline": "Your 12-week comeback",
+ "intro": "More lean muscle, less body fat, and a gym habit that survives a desk job. No relying on motivation: this is a system you repeat for 12 weeks.",
+ "stats": [
+  [
+   "12 weeks",
+   "one repeatable system"
+  ],
+  [
+   "5 days",
+   "lifting each week"
+  ],
+  [
+   "160 g",
+   "protein a day"
+  ]
+ ],
+ "safety": "**New to lifting, or managing an injury, a medical condition or recent surgery?** Get your doctor's OK before Day 1. Stop any lift that causes sharp pain.",
+ "progress": {
+  "heading": "Check in every two weeks",
+  "weeks": 12,
+  "every": 2,
+  "whenHeading": "First thing in the morning, empty stomach",
+  "measure": [
+   "Weight in kg",
+   "Waist, chest, arms and thighs, in cm or inches",
+   "Three photos: front, side and back"
+  ]
+ },
+ "guidance": {
+  "nav": "Food rules",
+  "heading": "Six rules that make it stick",
+  "lead": "The plan works when most days look like this. It does not need every day to be perfect.",
+  "points": [
+   {
+    "h": "Cook light",
+    "p": "Boil, steam, grill, air-fry or use a non-stick pan with ½ to 1 tsp oil per meal. Season with turmeric, jeera, coriander and herbs."
+   },
+   {
+    "h": "Choose low-fat dairy",
+    "p": "Skimmed or double-toned milk, low-fat dahi and low-fat paneer give the protein without the extra fat."
+   },
+   {
+    "h": "Lean on egg whites",
+    "p": "Whites are nearly pure protein. Keep whole yolks to 1–2 a day on this plan."
+   },
+   {
+    "h": "Protein at every meal",
+    "p": "Spread your 160 g across the day so no single meal has to do all the work."
+   },
+   {
+    "h": "Replace the Maggi",
+    "p": "Instant noodles bring refined carbs, palm oil and little protein. Have oats, a boiled egg sandwich, or besan or moong chillas instead."
+   },
+   {
+    "h": "Five meals, 3–4 hours apart",
+    "p": "Regular meals keep energy steady at your desk and stop late-night raids on the kitchen."
+   }
+  ],
+  "boxes": [
+   {
+    "title": "First thing in the morning",
+    "items": [
+     [
+      "Warm water and ginger",
+      "1 large glass with a pinch of mild ginger. Add a light squeeze of lemon only if it suits you."
+     ],
+     [
+      "Or mild jeera water",
+      "Soak 1 tsp cumin seeds overnight, boil lightly, strain and drink warm."
+     ],
+     [
+      "Skip if your stomach is sensitive",
+      "Strong apple cider vinegar, other harsh acidic drinks and very spicy mixes."
+     ]
+    ]
+   },
+   {
+    "title": "Water and optional extras",
+    "items": [
+     [
+      "Water: 3.5 to 4 litres a day",
+      "Keep a 1-litre bottle at your desk and refill it 3–4 times."
+     ],
+     [
+      "Whey protein isolate (optional)",
+      "Lower in fat and lactose than concentrate, and an easy way to reach 160 g."
+     ],
+     [
+      "Creatine monohydrate (optional)",
+      "3–5 g daily with plenty of water, for strength and recovery."
+     ],
+     [
+      "Multivitamin (optional)",
+      "1 daily with breakfast to cover gaps while losing fat."
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 // Payments overview, site settings, email log and activity log.
 import { route, go, store, statusTag, auditText, refreshCounts, q, supa } from './shell.js';
-import { $, $$, html, raw, setHTML, fmtNum, fmtDate, fmtDateTime, fmtMoney, timeAgo, toast, busy, ymd, addDays, safeUrl, downloadFile, toCSV } from '../lib/util.js';
+import { $, $$, html, raw, setHTML, fmtNum, fmtDate, fmtDateTime, fmtMoney, timeAgo, toast, busy, ymd, addDays, safeUrl, downloadFile, toCSV, cleanPhone } from '../lib/util.js';
 import { barChart } from '../lib/charts.js';
 import { clearSettingsCache } from '../lib/settings.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
@@ -99,7 +99,7 @@ route('settings', async (view) => {
     <input class="input" name="p_summary" value="${p.summary || ''}" placeholder="One-line summary" aria-label="Summary">
     <textarea class="input" name="p_features" placeholder="Features, one per line" aria-label="Features" style="min-height:90px">${(p.features || []).join('\n')}</textarea>
     <div class="cluster" style="justify-content:space-between"><label class="check"><input type="checkbox" name="p_highlight" ${p.highlight ? raw('checked') : ''}> Highlight as most chosen</label><button class="btn btn-quiet btn-sm" type="button" data-rm-plan="${i}">Remove</button></div></div>`));
-  const readF = () => { F = $$('[data-faqi]').map((el) => ({ q: $('[name="q"]', el).value.trim(), a: $('[name="a"]', el).value.trim() })).filter((f) => f.q && f.a); };
+  const readF = () => { F = $$('[data-faqi]').map((el) => ({ q: $('[name="q"]', el).value.trim(), a: $('[name="a"]', el).value.trim() })); };
   const drawF = () => setHTML($('[data-faq]'), F.map((f, i) => html`<div class="list-editor-item" data-faqi="${i}"><input class="input" name="q" value="${f.q}" placeholder="Question" aria-label="Question"><textarea class="input" name="a" placeholder="Answer" aria-label="Answer" style="min-height:80px">${f.a}</textarea><button class="btn btn-quiet btn-sm" type="button" data-rm-faq="${i}" style="justify-self:start">Remove</button></div>`));
   drawP(); drawF();
   $('[data-add-plan]').addEventListener('click', () => { readP(); P.push({ name: '', features: [] }); drawP(); });
@@ -118,6 +118,8 @@ route('settings', async (view) => {
         if (key === 'contact') {
           const v = Object.fromEntries(['email', 'whatsapp', 'instagram', 'instagram_handle', 'youtube', 'city', 'response_time'].map((k) => [k, f[k].value.trim()]));
           if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) throw new Error('Enter a valid business email.');
+          const wa = cleanPhone(v.whatsapp); if (wa === null) throw new Error('The WhatsApp number needs 10 to 15 digits, with the country code. Leave it blank to hide the buttons.');
+          v.whatsapp = wa; f.whatsapp.value = wa;
           for (const k of ['instagram', 'youtube']) if (v[k] && !/^https:\/\//.test(v[k])) throw new Error(`${k} must be a full https:// link.`);
           await save(key, v);
         } else if (key === 'coach') {
@@ -136,8 +138,8 @@ route('settings', async (view) => {
             credentials: f.credentials.value.split('\n').map((x) => x.trim()).filter(Boolean),
             stats: f.stats.value.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter(([l, v]) => l && v).map(([label, value]) => ({ label, value })),
           });
-        } else if (key === 'plans') { readP(); await save(key, P); }
-        else if (key === 'faq') { readF(); await save(key, F); }
+        } else if (key === 'plans') { readP(); if (P.some((p) => !p.name)) throw new Error('Every plan needs a name.'); await save(key, P); }
+        else if (key === 'faq') { readF(); if (F.some((x) => !x.q || !x.a)) throw new Error('Every question needs an answer. Remove the ones you do not want.'); await save(key, F); }
         else if (key === 'notifications') await save(key, { reminders_enabled: f.reminders_enabled.checked, copy_coach_on_own_actions: f.copy_coach_on_own_actions.checked });
       } catch (err) { toast(err.message, 'error'); }
     });
@@ -154,8 +156,8 @@ route('emails', async (view) => {
   setHTML(view, html`
     <div class="page-intro"><div><h2>Email log</h2><p>Every notification email the platform has queued or sent.</p></div>
       <div class="cluster"><button class="btn btn-ghost btn-sm" type="button" data-kick>Send queued now</button></div></div>
-    ${rows.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Queued</th><th>To</th><th>Subject</th><th>Status</th><th>Details</th><th></th></tr></thead>
-    <tbody>${rows.map((r) => html`<tr><td>${timeAgo(r.created_at)}</td><td>${r.to_email}</td><td>${r.subject}<div class="small muted">${r.template}</div></td><td>${statusTag(r.status, r.status)}</td><td class="small">${r.sent_at ? `Sent ${fmtDateTime(r.sent_at)}` : ''}${r.last_error ? html`<span style="color:#F4A08D">${r.last_error}</span>` : ''}${r.attempts > 1 ? ` · ${r.attempts} attempts` : ''}</td>
+    ${rows.length ? html`<div class="table-wrap"><table class="table cards-sm"><thead><tr><th>Queued</th><th>To</th><th>Subject</th><th>Status</th><th>Details</th><th></th></tr></thead>
+    <tbody>${rows.map((r) => html`<tr><td>${timeAgo(r.created_at)}</td><td data-l="To">${r.to_email}</td><td data-l="Subject">${r.subject}<div class="small muted">${r.template}</div></td><td>${statusTag(r.status, r.status)}</td><td class="small">${r.sent_at ? `Sent ${fmtDateTime(r.sent_at)}` : ''}${r.last_error ? html`<span style="color:#F4A08D">${r.last_error}</span>` : ''}${r.attempts > 1 ? ` · ${r.attempts} attempts` : ''}</td>
       <td>${r.status === 'failed' || r.status === 'skipped' ? html`<button class="btn btn-quiet btn-sm" type="button" data-retry="${r.id}">Retry</button>` : ''}</td></tr>`)}</tbody></table></div>`
     : html`<div class="empty"><h3>No emails yet</h3><p>Emails are queued when someone submits an enquiry, signs up, checks in, and so on.</p></div>`}`);
   const kick = () => fetch(`${SUPABASE_URL}/functions/v1/send-email`, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: '{}' }).then((r) => r.json()).catch(() => null);

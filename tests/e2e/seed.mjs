@@ -1,9 +1,12 @@
 // Test fixture data for the e2e run. Content tables come from the same sources as the real
 // seed; people, logs and plans are invented test fixtures and never leave the test process.
+import { readFileSync } from 'node:fs';
 import { macrosFor } from '../../scripts/content/ingredients.mjs';
 import { RECIPES } from '../../scripts/content/recipes.mjs';
 import { EXERCISES } from '../../scripts/content/exercises.mjs';
 import { RESOURCES } from '../../scripts/content/resources.mjs';
+
+const SAMPLE_PLAN = JSON.parse(readFileSync(new URL('../../plan-kit/sample-plan.json', import.meta.url), 'utf8'));
 
 export const ADMIN = { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'coach@example.com', password: 'coach-pass-123' };
 export const CLIENT = { id: 'cccccccc-0000-4000-8000-000000000002', email: 'client@example.com', password: 'client-pass-123' };
@@ -21,7 +24,10 @@ export function buildSeed(settings) {
     const m = macrosFor(r.ingredients, r.servings);
     return { id: `rec-${i}`, slug: r.slug, title: r.title, summary: r.summary, servings: r.servings, prep_minutes: r.prep, cook_minutes: r.cook, ...m, ingredients: r.ingredients.map((x) => ({ item: x.label, grams: x.g || null })), steps: r.steps, categories: r.categories, diet_tags: r.diet, tips: r.tips, sort_order: i, is_published: true, image_url: null, created_at: iso(30) };
   });
-  t.exercises = EXERCISES.map((e, i) => ({ id: `ex-${i}`, ...e, video_url: null, is_published: true, sort_order: i }));
+  t.exercises = EXERCISES.map((e, i) => ({ id: `ex-${i}`, ...e, video_url: null, is_published: true, sort_order: i, created_at: '2026-10-31T22:26:39Z', updated_at: '2026-10-31T22:26:39Z' }));
+  // One built-in exercise the coach gave his own video, and one of his own.
+  Object.assign(t.exercises.find((e) => e.slug === 'plank'), { video_url: 'https://www.youtube.com/shorts/iWRdD4RAnfk', summary: 'My version of the plank.', updated_at: '2026-12-30T10:00:00Z' });
+  t.exercises.push({ id: 'ex-own', slug: 'desk-push-up', name: 'Desk push-up', muscle_group: 'chest', equipment: 'bodyweight', level: 'beginner', summary: 'Push-ups on your desk.', steps: ['Hands on the desk.', 'Lower.', 'Push.'], cues: [], mistakes: [], substitutions: [], video_url: null, is_published: true, created_at: '2027-01-01T08:00:00Z', updated_at: '2027-01-01T08:00:00Z' });
   t.resources = RESOURCES.map((r, i) => ({ id: `res-${i}`, ...r, kind: 'guide', access: 'public', is_published: true, sort_order: i }));
   t.foods = [
     { id: 'f1', name: 'Paneer', category: 'protein', serving_label: '100 g', serving_g: 100, calories: 265, protein_g: 18.3, carbs_g: 1.2, fat_g: 20.8 },
@@ -91,6 +97,24 @@ export function buildSeed(settings) {
     { id: 1, created_at: iso(1), to_email: 'transformwithpratik@gmail.com', template: 'coach_new_lead', subject: 'New enquiry: Lead Fixture', status: 'failed', attempts: 5, last_error: 'No email provider configured', data: {} },
     { id: 2, created_at: iso(1), to_email: 'lead@example.com', template: 'lead_ack', subject: 'Thanks for getting in touch', status: 'sent', attempts: 1, sent_at: iso(1), data: {} },
   ];
+  t.site_settings.push({ key: 'booking', value: { enabled: true, mode: 'intro', slot_minutes: 30, notice_hours: 4, days_ahead: 14, intro: { title: 'Free intro call', price: '', note: '' }, paid: { title: 'Coaching call', price: '₹999', note: 'Pay by UPI before the call.' }, windows: [['07:00', '08:30'], ['12:00', '13:00'], ['14:00', '16:00'], ['20:00', '23:00']].map(([start, end]) => ({ days: [1, 2, 3, 4, 5], start, end })) } });
+  t.coach_settings = [
+    { key: 'messages', value: { form_url: 'https://forms.gle/fixture', intro_subject: 'Your call with me on {call_time}', intro_body: 'Hi {first_name},\n\nForm: {form_link}', welcome_subject: 'Welcome aboard', welcome_body: 'Hi {first_name},\n\nWelcome aboard! {form_link}' } },
+    { key: 'google', value: { calendar: true, drafts: true, emails: true, sheet: true } }, { key: 'ai', value: { enabled: true, model: '', photos_per_day: 8, chats_per_day: 30, per_month: 3000 } }, { key: 'daily', value: { enabled: false, hour: 6 } },
+  ];
+  const soon = new Date(Date.now() + 30 * 36e5); soon.setUTCMinutes(0, 0, 0);
+  t.calls = [
+    { id: 'ca1', lead_id: 'ld1', name: 'Lead Fixture', email: 'lead@example.com', whatsapp: '9876543210', kind: 'intro', title: 'Free intro call', start_at: soon.toISOString(), end_at: new Date(+soon + 18e5).toISOString(), status: 'booked', manage_key: '11111111-1111-4111-8111-111111111111', meet_url: 'https://meet.google.com/abc-defg-hij', created_at: iso(1) },
+    { id: 'ca2', lead_id: 'ld2', name: 'Old Lead', email: 'old@example.com', kind: 'intro', title: 'Free intro call', start_at: iso(3), end_at: new Date(+new Date(iso(3)) + 18e5).toISOString(), status: 'booked', manage_key: '22222222-2222-4222-8222-222222222222', created_at: iso(6) },
+  ];
+  t.message_drafts = [{ id: 'md1', lead_id: 'ld1', kind: 'intro', to_email: 'lead@example.com', subject: 'Your call with me', body: 'Hi Lead,\n\nThanks for booking.\nForm: https://forms.gle/fixture', status: 'in_gmail', created_at: iso(1) }];
+  t.busy_times = [];
+  t.assessments = [{ id: 'as1', lead_id: 'ld1', email: CLIENT.email, name: 'Lead Fixture', answers: [{ q: 'What is your goal?', a: 'Lose fat' }, { q: 'Any injuries?', a: 'Old knee pain <b>left</b>' }], created_at: iso(1) }, { id: 'as2', email: 'x@example.com', name: 'Young Person', answers: [{ q: 'Age', a: '16' }], created_at: iso(2) }];
+  t.plan_drafts = [
+    { id: 'dr1', assessment_id: 'as1', lead_id: 'ld1', name: 'Lead Fixture', status: 'ready', flags: ['They mention knee pain. Check the squat pattern.'], plan: SAMPLE_PLAN, created_at: iso(1) },
+    { id: 'dr2', assessment_id: 'as2', name: 'Young Person', status: 'failed', error: 'They are under 18, so no plan was written.', flags: [], plan: null, created_at: iso(2) },
+  ];
+  t.plan_pages = []; t.ai_messages = []; t.ai_consents = []; t.ai_usage = [];
   t.audit_log = [{ id: 1, at: iso(2), actor_id: ADMIN.id, action: 'update', table_name: 'profiles', record_id: CLIENT.id, changes: { status: { from: 'pending', to: 'active' } } }];
   return {
     tables: t,

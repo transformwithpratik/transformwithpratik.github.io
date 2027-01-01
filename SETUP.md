@@ -5,8 +5,8 @@
 This guide walks you through 4 things, takes about 10 minutes total, and you only do it once.
 
 When you're done:
-- ✅ Every booking → email to **letsgetfitwithpratik@gmail.com**
-- ✅ Every feedback → email to **letsgetfitwithpratik@gmail.com**
+- ✅ Every booking → email to **transformwithpratik@gmail.com**
+- ✅ Every feedback → email to **transformwithpratik@gmail.com**
 - ✅ Every submission → row in your Google Sheet (your "database")
 - ✅ Admin dashboard still works as a backup view
 
@@ -18,7 +18,7 @@ This is what sends the emails. No account signup required.
 
 1. Open **https://web3forms.com**
 2. Scroll to "Create your access key"
-3. Type in your email: `letsgetfitwithpratik@gmail.com`
+3. Type in your email: `transformwithpratik@gmail.com`
 4. Click "Create Access Key"
 5. Check your Gmail inbox — Web3Forms will send you a key like `abc123de-4567-89fg-hijk-lmnopqrstuv`
 6. **Copy that key** — you'll paste it in Step 4
@@ -30,7 +30,7 @@ This is what sends the emails. No account signup required.
 This is your "database" — every form submission becomes a row.
 
 1. Go to **https://sheets.google.com** and click **Blank**
-2. Name it something like `GetFitWithPratik Submissions`
+2. Name it something like `Transform with Pratik Submissions`
 3. In the first row, add these column headers (one per column):
    ```
    Timestamp | Type | Name | Email | Phone | Goal | Plan | Message | Rating | Feedback | Raw Data
@@ -98,7 +98,7 @@ This is the bridge between your website and the sheet.
    ```javascript
    const CONFIG = {
      WEB3FORMS_KEY: '',
-     ADMIN_EMAIL: 'letsgetfitwithpratik@gmail.com',
+     ADMIN_EMAIL: 'transformwithpratik@gmail.com',
      GOOGLE_SHEETS_URL: ''
    };
    ```
@@ -106,7 +106,7 @@ This is the bridge between your website and the sheet.
    ```javascript
    const CONFIG = {
      WEB3FORMS_KEY: 'abc123de-4567-89fg-hijk-lmnopqrstuv',
-     ADMIN_EMAIL: 'letsgetfitwithpratik@gmail.com',
+     ADMIN_EMAIL: 'transformwithpratik@gmail.com',
      GOOGLE_SHEETS_URL: 'https://script.google.com/macros/s/AKfy.../exec'
    };
    ```
@@ -120,7 +120,7 @@ This is the bridge between your website and the sheet.
 1. Open your live site
 2. Go to **Book a Session**, fill out the form, submit
 3. Within ~30 seconds you should see:
-   - 📧 Email at `letsgetfitwithpratik@gmail.com`
+   - 📧 Email at `transformwithpratik@gmail.com`
    - 📊 New row in your Google Sheet
    - 💾 Booking visible in `/pages/admin.html`
 

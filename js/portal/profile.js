@@ -1,7 +1,7 @@
 import { mountPortal } from '../lib/portal.js';
 import { supa, q } from '../lib/supabase.js';
 import { signOut } from '../lib/auth.js';
-import { $, html, raw, setHTML, fmtDate, fmtMoney, label, LABELS, numOrNull, toast, showErrors, formToObject, busy, downloadFile, ymd } from '../lib/util.js';
+import { $, html, raw, setHTML, fmtDate, fmtMoney, label, LABELS, numOrNull, toast, showErrors, formToObject, busy, downloadFile, ymd, cleanPhone } from '../lib/util.js';
 import { weekdayName } from './data.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
 
@@ -53,6 +53,7 @@ async function render({ user, profile: p, content }) {
         </section>
         <section class="panel"><div class="panel-head"><h3>Notifications</h3></div>
           <label class="check"><input type="checkbox" data-emails ${p.email_notifications ? raw('checked') : ''}> <span>Email me about plan updates, coach feedback, check-in reminders and renewals</span></label>
+          <label class="check" style="margin-top:12px"><input type="checkbox" data-daily ${p.daily_message !== false ? raw('checked') : ''}> <span>Email me today's workout and meals every morning</span></label>
           <p class="hint" style="margin-top:8px">In-portal notifications are always on. Account emails like password resets are always sent.</p>
         </section>
       </div>
@@ -87,7 +88,7 @@ async function render({ user, profile: p, content }) {
       </section>
     </div>`);
 
-  $('[data-signout]').addEventListener('click', signOut);
+  $('[data-signout]', content).addEventListener('click', signOut);
 
   const pf = $('#pf');
   pf.addEventListener('submit', (e) => {
@@ -100,6 +101,8 @@ async function render({ user, profile: p, content }) {
     };
     const errs = {};
     if (!row.full_name || row.full_name.length < 2) errs.full_name = 'Enter your name.';
+    const ph = cleanPhone(d.phone); if (ph === null) errs.form = 'The WhatsApp number needs 10 to 15 digits, with the country code if it is not Indian.'; else row.phone = ph || null;
+    if (row.date_of_birth && (row.date_of_birth > ymd() || row.date_of_birth < '1920-01-01')) errs.form = 'Check your date of birth.';
     if (row.height_cm != null && (row.height_cm < 100 || row.height_cm > 250)) errs.height_cm = 'Height must be between 100 and 250 cm.';
     for (const k of ['start_weight', 'target_weight']) if (row[k] != null && (row[k] < 30 || row[k] > 300)) errs[k] = 'Must be between 30 and 300 kg.';
     if (!showErrors(pf, errs)) return;
@@ -110,6 +113,11 @@ async function render({ user, profile: p, content }) {
 
   $('[data-emails]').addEventListener('change', async (e) => {
     try { await q(supa.from('profiles').update({ email_notifications: e.target.checked }).eq('id', user.id)); toast(e.target.checked ? 'Emails turned on' : 'Emails turned off'); } catch (err) { toast(err.message, 'error'); e.target.checked = !e.target.checked; }
+  });
+
+  $('[data-daily]').addEventListener('change', async (e) => {
+    const on = e.target.checked;
+    try { await q(supa.from('profiles').update({ daily_message: on }).eq('id', user.id)); toast(on ? 'Daily message turned on' : 'Daily message turned off'); } catch (err) { toast(err.message, 'error'); e.target.checked = !on; }
   });
 
   const pw = $('#pw');
@@ -141,7 +149,7 @@ async function render({ user, profile: p, content }) {
   });
 
   $('[data-export]').addEventListener('click', (e) => busy(e.currentTarget, async () => {
-    const tables = ['plans', 'workout_plans', 'nutrition_plans', 'daily_logs', 'food_logs', 'saved_foods', 'workout_logs', 'progress_records', 'progress_photos', 'weekly_checkins', 'weekly_logs', 'coach_feedback', 'payments', 'favorites', 'notifications', 'client_files'];
+    const tables = ['plans', 'workout_plans', 'nutrition_plans', 'daily_logs', 'food_logs', 'saved_foods', 'workout_logs', 'progress_records', 'plan_pages', 'ai_messages', 'ai_consents', 'progress_photos', 'weekly_checkins', 'weekly_logs', 'coach_feedback', 'payments', 'favorites', 'notifications', 'client_files'];
     const out = { exported_at: new Date().toISOString(), account: { id: user.id, email: user.email, created_at: user.created_at }, profile: p };
     for (const t of tables) {
       const col = t === 'notifications' ? 'user_id' : 'client_id';

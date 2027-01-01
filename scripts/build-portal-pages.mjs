@@ -20,6 +20,8 @@ const head = (title) => `<!doctype html>
 <meta name="description" content="Transform with Pratik client portal.">
 </head>`;
 
+// The same bar as on the public pages, so Login is not a dead end.
+const tabs = readFileSync(join(root, 'partials', 'footer.html'), 'utf8').match(/<nav class="app-tabs[\s\S]*?<\/nav>/)[0].replace('data-tab-portal>', 'data-tab-portal aria-current="page">');
 const authPage = ({ title, side, page }) => `${head(title)}
 <body class="app" data-page="${page}">
 <div class="auth">
@@ -36,6 +38,7 @@ const authPage = ({ title, side, page }) => `${head(title)}
   </main>
 </div>
 <div class="toasts" aria-live="polite" data-toasts></div>
+${['login', 'register', 'forgot', 'pending'].includes(page) ? tabs : ''}
 <script type="module" src="/js/portal/auth.js?v=${V}"></script>
 </body>
 </html>
@@ -60,6 +63,7 @@ write('portal/pending', authPage({ title: 'Account status', side: 'Your coaching
 
 write('portal/dashboard', appPage({ title: 'Dashboard', script: '/js/portal/dashboard.js' }));
 write('portal/logs', appPage({ title: 'Food and workouts', script: '/js/portal/logs.js' }));
+write('portal/ask', appPage({ title: 'Food helper', script: '/js/portal/ask.js' }));
 write('portal/progress', appPage({ title: 'Progress', script: '/js/portal/progress.js' }));
 write('portal/checkins', appPage({ title: 'Weekly check-in', script: '/js/portal/checkins.js' }));
 write('portal/plan', appPage({ title: 'My plan', script: '/js/portal/plan.js' }));

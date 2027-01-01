@@ -31,6 +31,11 @@ function rows(pairs: [string, unknown][]) {
   const r = pairs.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `<tr><td style="padding:6px 10px 6px 0;color:#555555;font-size:13px;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;font-size:14px;white-space:pre-wrap">${v && typeof v === 'object' && '__html' in (v as object) ? (v as { __html: string }).__html : esc(v)}</td></tr>`).join('');
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 16px;border-collapse:collapse">${r}</table>`;
 }
+// Opens Google Calendar with the call filled in.
+function calendarLink(d: Data) {
+  const z = (v: unknown) => new Date(String(v)).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${str(d.title)} with Pratik`)}&dates=${z(d.start_at)}/${z(d.end_at)}&details=${encodeURIComponent(`${d.meet_url ? `Join: ${str(d.meet_url)}\n` : ''}Move or cancel: ${str(d.manage_url)}`)}`;
+}
 function wa(num: unknown, text: string) {
   const d = String(num ?? '').replace(/\D/g, '');
   if (d.length < 10) return '';
@@ -57,7 +62,7 @@ export function render(template: string, d: Data, site: string): { html: string;
     }
     case 'lead_ack':
       title = `Thanks, ${firstRaw(d.name)}. I have your details.`;
-      body = p('I read every enquiry myself and will reply within 24 hours on WhatsApp or email to set up a short consult call.')
+      body = p('I read every enquiry myself and will reply within 24 hours on WhatsApp or email to set up a short call.')
         + p('On the call we will talk about your goal, your weekly schedule, the food you like and anything that has got in the way before. There is no pressure to sign up.')
         + p(`While you wait, you can work out your starting numbers with the <a href="${site}/calculator" style="color:#0A0A0A">calorie calculator</a> or try a few <a href="${site}/nutrition" style="color:#0A0A0A">high-protein recipes</a>.`)
         + p('Talk soon,<br>Pratik');
@@ -69,7 +74,7 @@ export function render(template: string, d: Data, site: string): { html: string;
       break;
     case 'client_registration':
       title = `Thanks for signing up, ${firstRaw(d.name)}`;
-      body = p('Your account is created. I approve every client account personally, usually within a day of our consult call. You will get another email when your portal is ready.')
+      body = p('Your account is created. I approve every client account personally, usually within a day of our call. You will get another email when your portal is ready.')
         + p('If we have not spoken yet, reply to this email or send your details through the website so we can set up a call.');
       cta = { href: `${site}/book`, label: 'Send my details' };
       break;
@@ -136,6 +141,55 @@ export function render(template: string, d: Data, site: string): { html: string;
         + p(d.consent_public ? 'They agreed to have it published. It goes live only after you check it.' : 'They asked to keep it private.');
       cta = { href: `${admin}#reviews`, label: d.consent_public ? 'Check and publish' : 'Open reviews' };
       break;
+    case 'call_confirmed':
+      title = d.moved ? 'Your call has a new time' : `You're booked, ${firstRaw(d.name)}`;
+      body = rows([['What', d.title], ['When', d.when], ['Where', d.meet_url ? trusted(`<a href="${esc(d.meet_url)}">Google Meet</a>`) : 'Google Meet. The link comes in a calendar invite.']])
+        + p(`Something came up? <a href="${esc(d.manage_url)}" style="color:#0A0A0A">Move or cancel the call</a>, no explanation needed.`)
+        + p('Talk soon,<br>Pratik');
+      cta = { href: calendarLink(d), label: 'Add to my calendar' };
+      break;
+    case 'call_cancelled':
+      title = 'Your call is cancelled';
+      body = p(d.by === 'client' ? `Your call on ${esc(d.when)} is cancelled, as you asked.` : `I had to cancel our call on ${esc(d.when)}. I'm sorry about the change.`) + p('Whenever you are ready, you can pick another time.');
+      cta = { href: `${site}/book/`, label: 'Pick another time' };
+      break;
+    case 'coach_new_call': {
+      const l = (d.lead || {}) as Data;
+      title = `${d.moved ? 'Call moved' : 'New call'}: ${str(d.name)}`;
+      const link = wa(d.whatsapp, `Hi ${firstRaw(d.name)}, this is Pratik from Transform with Pratik. Looking forward to our call.`);
+      body = rows([['When', d.when], ['Type', d.title], ['Email', d.email], ['WhatsApp', link ? trusted(`<a href="${esc(link)}">${esc(d.whatsapp)}</a>`) : d.whatsapp],
+        ['Goal', lbl(l.goal)], ['Age', l.age], ['Height', l.height_cm ? `${l.height_cm} cm` : ''], ['Weight', l.weight_kg ? `${l.weight_kg} kg` : ''], ['Target', l.target_weight_kg ? `${l.target_weight_kg} kg` : ''],
+        ['Experience', lbl(l.experience)], ['Trains at', lbl(l.workout_location)], ['Diet', lbl(l.diet_preference)], ['Allergies', l.allergies], ['Work schedule', l.work_schedule], ['Availability', l.availability],
+        ['Challenge', l.biggest_challenge], ['Medical', l.medical_notes], ['Plan interest', l.plan_interest], ['Message', l.message]])
+        + (d.moved ? '' : p('Your reply with the form link is waiting in Gmail drafts, and in the dashboard under Calls.'));
+      cta = { href: `${admin}#calls`, label: 'Open calls' };
+      break;
+    }
+    case 'coach_call_cancelled':
+      title = `${str(d.name)} cancelled their call`;
+      body = rows([['Was', d.when], ['Email', d.email], ['WhatsApp', d.whatsapp]]) + p('The time is open for booking again.');
+      cta = { href: `${admin}#calls`, label: 'Open calls' };
+      break;
+    case 'coach_plan_draft':
+      title = `${d.status === 'ready' ? 'Plan draft ready' : 'Plan draft needs you'}: ${str(d.name || 'client')}`;
+      body = p(d.status === 'ready' ? 'A first plan is written from their assessment. They cannot see it until you check and publish it.' : esc(d.error))
+        + ((d.flags as string[] || []).length ? p('<b>Check first</b>') + `<ul style="margin:0 0 14px;padding-left:18px;font-size:15px;line-height:1.6">${(d.flags as string[]).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
+      cta = { href: `${admin}#draft/${d.id}`, label: 'Open the draft' };
+      break;
+    case 'client_daily_plan': {
+      const s = d.session as Data | undefined; const meals = (d.meals || []) as Data[];
+      title = s ? `Today: ${str(s.focus || s.name)}` : d.dated ? 'Today is a rest day' : 'Your plan for today';
+      const li = (x: string) => `<li style="margin:0 0 6px">${x}</li>`;
+      const list = (xs: string[]) => `<ul style="margin:0 0 16px;padding-left:18px;font-size:15px;line-height:1.5">${xs.join('')}</ul>`;
+      const h = (x: string) => `<p style="margin:0 0 8px;font-size:15px;font-weight:700">${x}</p>`;
+      body = p(`Hi ${first(d.name)}, here is ${esc(d.day)}.`)
+        + (s ? h('Workout') + list(((s.exercises || []) as Data[]).map((x) => li(`<b>${esc(x.name)}</b>${x.sets ? `, ${esc(x.sets)} sets` : ''}${x.reps ? ` of ${esc(x.reps)}` : ''}${x.notes && !x.sets ? `, ${esc(x.notes)}` : ''}`)))
+          : d.has_workouts ? h('Movement') + p(d.dated ? `No lifting today. Aim for ${esc(d.steps)} steps and an early night.` : 'Do the next session in your training plan.') : '')
+        + (meals.length ? h(`Food${d.calories ? `: about ${esc(d.calories)} kcal` : ''}${d.protein_g ? `, ${esc(d.protein_g)} g protein` : ''}`) + list(meals.map((m) => li(`<b>${esc(m.name)}</b>: ${((m.items || []) as Data[]).map((i) => esc(`${str(i.food)}${i.quantity ? ` (${str(i.quantity)})` : ''}`)).join(', ')}`))) : '')
+        + `<p style="margin:0 0 14px;font-size:13px;color:#555555">To stop these, switch off the daily message in your <a href="${portal}profile/" style="color:#0A0A0A">profile</a>.</p>`;
+      cta = { href: `${portal}plan/`, label: 'Open my plan' };
+      break;
+    }
     case 'test':
       title = 'Your coaching platform can send email';
       body = p(`This is a test${d.sent_by ? ` sent by ${esc(d.sent_by)}` : ''}. New enquiries, sign-ups, check-ins and reminders will arrive like this.`);

@@ -1,10 +1,12 @@
+import { mergedExercises } from '../lib/exercises.js';
 import { mountPortal, loadPlans, openModal } from '../lib/portal.js';
 import { supa, q, uploadOwn, shrinkImage, signedUrls } from '../lib/supabase.js';
-import { $, $$, html, raw, setHTML, fmtNum, fmtDate, ymd, addDays, label, LABELS, numOrNull, intOrNull, toast, confirmDialog, initTabs, debounce, esc } from '../lib/util.js';
+import { $, $$, html, raw, setHTML, fmtNum, fmtDate, ymd, addDays, label, LABELS, numOrNull, intOrNull, toast, confirmDialog, initTabs, debounce, esc, busy } from '../lib/util.js';
 import { sumMacros } from '../lib/calc.js';
 import { icon } from '../lib/icons.js';
 import { targetsOf, loadDays } from './data.js';
 import { openQuickLog } from './quicklog.js';
+import { helperReady, photoLog } from './ai.js';
 
 
 const MEALS = Object.keys(LABELS.meal);
@@ -19,7 +21,7 @@ async function init({ user, content }) {
     loadPlans(user.id),
     q(supa.from('foods').select('*').order('name')),
     q(supa.from('saved_foods').select('*').eq('client_id', user.id).order('use_count', { ascending: false })),
-    q(supa.from('exercises').select('name,slug,muscle_group').order('name')),
+    q(supa.from('exercises').select('*')).then(mergedExercises),
   ]);
   Object.assign(state, { plans, t: targetsOf(plans.targets), foods, saved, exercises });
 
@@ -46,15 +48,17 @@ async function init({ user, content }) {
 
   const dateInput = $('[data-date]');
   dateInput.value = state.date;
-  const setDate = (d) => { if (d > ymd()) return; state.date = d; dateInput.value = d; refresh(); };
+  const setDate = (d) => { if (d > ymd()) return; state.date = d; dateInput.value = d; $('[data-day="1"]').disabled = d >= ymd(); refresh(); };
+  $('[data-day="1"]').disabled = state.date >= ymd();
   dateInput.addEventListener('change', () => dateInput.value && setDate(dateInput.value));
   $$('[data-day]').forEach((b) => b.addEventListener('click', () => setDate(addDays(state.date, Number(b.dataset.day)))));
   $('[data-today]').addEventListener('click', () => setDate(ymd()));
 
   let current = 'food';
   const tabs = initTabs($('[data-tabs]'), (key) => { current = key; history.replaceState(null, '', `#${key}`); refresh(); });
-  const fromHash = location.hash.slice(1);
+  const fromHash = location.hash === '#session' ? 'workouts' : location.hash.slice(1); state.openSession = location.hash === '#session';
   if (['food', 'workouts', 'checklist'].includes(fromHash)) tabs.select(fromHash); else refresh();
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== current && ['food', 'workouts', 'checklist'].includes(h)) tabs.select(h); });
   function refresh() {
     if (current === 'food') renderFood();
     else if (current === 'workouts') renderWorkouts();
@@ -88,8 +92,10 @@ async function renderFood() {
     </div>
     <div class="cluster" style="margin-bottom:18px">
       <button class="btn btn-primary btn-sm" type="button" data-add-food>${raw(icon('plus'))} Add food</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-photo-food hidden>${raw(icon('camera'))} From a photo</button>
       <button class="btn btn-ghost btn-sm" type="button" data-copy-day>Copy yesterday</button>
     </div>
+    ${state.saved.length ? html`<div class="quick-foods"><b id="qf">Tap to log again</b><div class="chip-row" role="group" aria-labelledby="qf">${state.saved.slice(0, 10).map((s) => html`<button class="chip" type="button" data-quick="${s.id}">${s.name}<small>${fmtNum(s.calories || 0)} kcal</small></button>`)}</div></div>` : ''}
     <div class="panel-grid">
       <section class="panel" aria-label="Meals">
         ${byMeal.length ? byMeal.map((g) => {
@@ -134,6 +140,14 @@ async function renderFood() {
     </div>`);
 
   $('[data-add-food]').addEventListener('click', () => foodModal({}));
+  $$('[data-quick]').forEach((b) => b.addEventListener('click', () => busy(b, async () => {
+    const s = state.saved.find((x) => x.id === b.dataset.quick);
+    await copyRows([{ ...s, food_name: s.name, meal: s.meal || guessMeal(), notes: null }], state.date);
+    supa.from('saved_foods').update({ use_count: (s.use_count || 0) + 1 }).eq('id', s.id).then(() => {});
+  })));
+  const ph = $('[data-photo-food]');
+  helperReady().then((ok) => { ph.hidden = !ok; });
+  ph.addEventListener('click', () => photoLog({ uid: state.uid, date: state.date, onSaved: renderFood }).catch((err) => toast(err.message, 'error')));
   $$('[data-edit-food]').forEach((b) => b.addEventListener('click', () => foodModal(rows.find((r) => r.id === b.dataset.editFood))));
   $$('[data-dup-food]').forEach((b) => b.addEventListener('click', () => duplicate([rows.find((r) => r.id === b.dataset.dupFood)])));
   $$('[data-copy-meal]').forEach((b) => b.addEventListener('click', () => duplicate(rows.filter((r) => r.meal === b.dataset.copyMeal))));
@@ -149,6 +163,8 @@ async function renderFood() {
   $('[data-copy-day]').addEventListener('click', async () => {
     const y = await q(supa.from('food_logs').select('*').eq('client_id', state.uid).eq('log_date', addDays(state.date, -1)));
     if (!y.length) { toast(`Nothing logged on ${fmtDate(addDays(state.date, -1))}.`, 'error'); return; }
+    const same = y.filter((a) => rows.some((b) => a.meal === b.meal && a.food_name === b.food_name)).length;
+    if (same && !(await confirmDialog({ title: 'Add them again?', body: `${same === y.length ? 'All' : same} of yesterday's foods are already in this day's log.`, confirm: 'Add again', danger: false }))) return;
     await copyRows(y, state.date);
   });
   $$('[data-add-saved]').forEach((b) => b.addEventListener('click', () => {
@@ -201,7 +217,7 @@ function foodModal(r) {
         <div class="field"><label for="f-date">Date</label><input class="input" id="f-date" name="log_date" type="date" max="${ymd()}" value="${r.log_date || state.date}"></div>
       </div>
       <div class="field"><label for="f-name">Food</label><input class="input" id="f-name" name="food_name" list="food-options" required maxlength="120" value="${r.food_name || ''}" placeholder="Start typing: paneer, roti, dal..." autocomplete="off">
-        <p class="hint">Pick a suggestion to fill in the numbers, then adjust the amount.</p><p class="field-error" data-error-for="food_name" id="fe-name"></p></div>
+        <p class="hint" data-food-hint aria-live="polite">Pick a suggestion to fill in the numbers, then adjust the amount.</p><p class="field-error" data-error-for="food_name" id="fe-name"></p></div>
       <div class="form-row">
         <div class="field"><label for="f-qty">Amount</label><input class="input" id="f-qty" name="quantity" type="number" inputmode="decimal" step="any" min="0" value="${r.quantity ?? ''}"></div>
         <div class="field"><label for="f-unit">Unit</label><select class="input" id="f-unit" name="unit"><option value="">-</option>${UNITS.map((u) => opt(u, r.unit, u))}</select></div>
@@ -261,6 +277,14 @@ function foodModal(r) {
     e.calories.value = src.calories == null ? '' : String(Math.round(Number(src.calories) * factor));
     e.protein_g.value = r1(src.protein_g); e.carbs_g.value = r1(src.carbs_g); e.fat_g.value = r1(src.fat_g);
   };
+  const hint = (text) => { $('[data-food-hint]', form).textContent = text; };
+  const rescale = () => { const qty = Number(e.quantity.value); if (base?.qty && e.unit.value === (base.unit || '') && qty > 0) setMacros(base, qty / base.qty); };
+  // 100 g and 2 katori are not the same: the old numbers go, so a wrong total is never saved quietly.
+  e.unit.addEventListener('change', () => {
+    if (!base) return;
+    if (e.unit.value === (base.unit || '')) { rescale(); hint(`Numbers are for ${e.quantity.value || base.qty || ''} ${base.unit || ''}.`); return; }
+    setMacros({}); hint(`I only know this food in ${base.unit || 'its own unit'}. Enter the calories for your ${e.unit.value || 'amount'}, or switch back to ${base.unit || '-'}.`);
+  });
   e.food_name.addEventListener('change', () => {
     const name = e.food_name.value.trim().toLowerCase();
     const s = state.saved.find((x) => x.name.toLowerCase() === name);
@@ -270,21 +294,18 @@ function foodModal(r) {
     else { base = null; return; }
     e.quantity.value = base.qty ?? ''; e.unit.value = base.unit || '';
     setMacros(base);
-    if (base.label) toast(`Filled for ${base.label}. Change the amount to rescale.`);
+    hint(base.label ? `Filled for ${base.label}. Change the amount and the numbers follow.` : 'Filled from your frequent foods. Change the amount and the numbers follow.');
   });
-  e.quantity.addEventListener('input', () => {
-    if (!base?.qty || e.unit.value !== (base.unit || '')) return;
-    const qty = Number(e.quantity.value);
-    if (qty > 0) setMacros(base, qty / base.qty);
-  });
+  e.quantity.addEventListener('input', rescale);
   void esc;
 }
 
 // =================================================================== WORKOUTS
 async function loadPRs() {
   const all = await q(supa.from('workout_logs').select('id,exercise,log_date,weight_kg,reps,est_1rm').eq('client_id', state.uid).order('log_date').limit(5000));
-  const prs = {};
+  const prs = {}; state.last = {};
   for (const r of all) {
+    if (r.log_date < state.date && r.weight_kg != null) state.last[r.exercise.trim().toLowerCase()] = { kg: Number(r.weight_kg), reps: r.reps, date: r.log_date };
     const k = r.exercise.trim().toLowerCase();
     const p = prs[k] || (prs[k] = { name: r.exercise, best1rm: null, bestWeight: null, bestId: null, date: null, sessions: 0 });
     p.sessions += 1;
@@ -302,6 +323,7 @@ async function renderWorkouts() {
     q(supa.from('workout_logs').select('*').eq('client_id', state.uid).eq('log_date', state.date).order('created_at')),
     loadPRs(),
   ]);
+  state.done = new Set(rows.map((r) => r.exercise.trim().toLowerCase()));
   const names = [...new Set([...Object.values(state.prs).map((p) => p.name), ...state.exercises.map((x) => x.name), ...(state.plans.workout?.days || []).flatMap((d) => (d.exercises || []).map((x) => x.name))])].filter(Boolean).sort();
   const prList = Object.values(state.prs).filter((p) => p.best1rm || p.bestWeight).sort((a, b) => b.sessions - a.sessions).slice(0, 12);
   setHTML(el, html`
@@ -343,6 +365,7 @@ async function renderWorkouts() {
 
   $('[data-add-ex]').addEventListener('click', () => exerciseModal({}));
   $('[data-from-plan]')?.addEventListener('click', planSessionModal);
+  if (state.openSession) { state.openSession = false; if (state.plans.workout?.days?.length) planSessionModal(); }
   $$('[data-edit-ex]').forEach((b) => b.addEventListener('click', () => exerciseModal(rows.find((r) => r.id === b.dataset.editEx))));
   $$('[data-dup-ex]').forEach((b) => b.addEventListener('click', () => { const r = rows.find((x) => x.id === b.dataset.dupEx); exerciseModal({ ...r, id: undefined }); }));
   $$('[data-del-ex]').forEach((b) => b.addEventListener('click', async () => {
@@ -388,7 +411,7 @@ function exerciseModal(r) {
       if (isEdit) await q(supa.from('workout_logs').update(row).eq('id', r.id));
       else await q(supa.from('workout_logs').insert(row));
       const prev = state.prs[row.exercise.toLowerCase()];
-      const e1 = row.weight_kg > 0 && row.reps >= 1 && row.reps <= 12 ? row.weight_kg * (1 + row.reps / 30) : null;
+      const e1 = row.weight_kg > 0 && row.reps >= 1 && row.reps <= 12 ? Math.round(row.weight_kg * (1 + row.reps / 30) * 10) / 10 : null;
       toast(!isEdit && prev?.best1rm && e1 && e1 > prev.best1rm ? `New personal record on ${row.exercise}!` : isEdit ? 'Updated' : 'Exercise added');
       if (row.log_date !== state.date) { state.date = row.log_date; $('[data-date]').value = row.log_date; }
       renderWorkouts();
@@ -405,37 +428,35 @@ function planSessionModal() {
     body: html`
       <div class="field"><label for="ps-day">Which day?</label><select class="input" id="ps-day" name="day">${days.map((d, i) => html`<option value="${i}">${d.name || `Day ${i + 1}`}</option>`)}</select></div>
       <div data-ps-rows></div>
-      <p class="hint">Fill in what you actually did. Rows left empty are skipped.</p>`,
+      <p class="hint">Untick anything you skipped. Leave the weight blank for bodyweight moves. Anything you already logged today starts unticked.</p>`,
     submit: 'Save session',
     onSubmit: async (f) => {
-      const rowsEl = $$('[data-ps-row]', f);
+      const rowsEl = $$('[data-ps-row]', f).filter((r) => $('[name="did"]', r).checked);
       const inserts = rowsEl.map((r) => ({
         client_id: state.uid, log_date: state.date, exercise: r.dataset.name,
-        sets: intOrNull($('[name="s"]', r).value), reps: intOrNull($('[name="r"]', r).value), weight_kg: numOrNull($('[name="w"]', r).value),
-      })).filter((x) => x.sets || x.reps || x.weight_kg != null);
-      if (!inserts.length) throw new Error('Fill in at least one exercise.');
+        sets: intOrNull($('[name="s"]', r).value), reps: intOrNull($('[name="r"]', r).value), weight_kg: numOrNull($('[name="w"]', r).value), duration_min: numOrNull(r.dataset.minutes),
+      })).filter((x) => x.sets || x.reps || x.weight_kg != null || x.duration_min);
+      if (!inserts.length) throw new Error(rowsEl.length ? 'Fill in at least one exercise.' : 'Tick the exercises you did.');
       await q(supa.from('workout_logs').insert(inserts));
       const daily = await q(supa.from('daily_logs').select('id').eq('client_id', state.uid).eq('log_date', state.date).maybeSingle());
       if (daily) await supa.from('daily_logs').update({ workout_done: true }).eq('id', daily.id);
       else await supa.from('daily_logs').insert({ client_id: state.uid, log_date: state.date, workout_done: true });
-      toast(`Logged ${inserts.length} exercises`);
+      toast(`Logged ${inserts.length} exercise${inserts.length === 1 ? '' : 's'}`);
       renderWorkouts();
     },
   });
   const draw = () => {
     const d = days[Number(form.elements.day.value)];
-    setHTML($('[data-ps-rows]', form), html`<div class="table-wrap"><table class="table"><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>kg</th></tr></thead><tbody>
-      ${(d.exercises || []).map((x) => html`<tr data-ps-row data-name="${x.name}"><td><b>${x.name}</b><div class="small muted">Plan: ${x.sets || '-'} x ${x.reps || '-'}${x.rest ? `, rest ${x.rest}` : ''}</div></td>
-        <td><input class="input" name="s" type="number" min="1" max="30" value="${firstNum(x.sets)}" style="min-height:40px;width:70px" aria-label="Sets"></td>
-        <td><input class="input" name="r" type="number" min="1" max="200" value="${firstNum(x.reps)}" style="min-height:40px;width:70px" aria-label="Reps"></td>
-        <td><input class="input" name="w" type="number" min="0" max="500" step="0.25" style="min-height:40px;width:84px" aria-label="Weight in kg"></td></tr>`)}
-    </tbody></table></div>`);
+    setHTML($('[data-ps-rows]', form), (d.exercises || []).map((x) => { const k = x.name.trim().toLowerCase(); const last = state.last?.[k]; const had = state.done?.has(k); return html`<fieldset class="ps-row" data-ps-row data-name="${x.name}" data-minutes="${x.sets ? '' : (String(x.notes || '').match(/(\d+)\s*min/) || [])[1] || ''}"><legend class="sr-only">${x.name}</legend>
+      <label class="check"><input type="checkbox" name="did" ${had ? '' : raw('checked')}> <span><b>${x.name}</b>${had ? html` <span class="tag">Logged today</span>` : ''}<br><span class="small muted">Plan: ${x.sets ? `${x.sets} x ${x.reps || '-'}` : x.notes || '-'}${x.rest ? `, rest ${x.rest}` : ''}${last ? html`<br>Last time: ${fmtNum(last.kg, 1)} kg${last.reps ? ` x ${last.reps}` : ''}` : ''}</span></span></label>
+      <div class="ps-nums"><label class="mini-field"><span>Sets</span><input class="input" name="s" type="number" inputmode="numeric" min="1" max="30" value="${firstNum(x.sets)}"></label><label class="mini-field"><span>Reps</span><input class="input" name="r" type="number" inputmode="numeric" min="1" max="200" value="${firstNum(x.reps)}"></label><label class="mini-field"><span>Weight (kg)</span><input class="input" name="w" type="number" inputmode="decimal" min="0" max="500" step="0.25" placeholder="${last ? last.kg : ''}"></label></div></fieldset>`; }));
   };
   form.elements.day.addEventListener('change', draw);
   draw();
 }
 
 // ================================================================== CHECKLIST
+const yesNo = (v) => (v === true || v === 'true' ? 'Yes' : v === false || v === 'false' ? 'No' : v ?? '-');
 async function renderChecklist() {
   const el = $('[data-checklist]');
   const days = (await loadDays(state.uid, addDays(state.date, -13), state.date)).reverse();
@@ -443,6 +464,7 @@ async function renderChecklist() {
   const custom = state.plans.targets?.custom_log_fields || [];
   setHTML(el, html`
     <p class="muted">Steps, water, sleep and whether you trained. Calories and protein come from your food log, or you can enter daily totals here.</p>
+    <p><button class="btn btn-primary" type="button" data-edit-day="${state.date}">${days[0]?.daily ? 'Change' : 'Fill in'} ${state.date === ymd() ? 'today' : fmtDate(state.date, { day: 'numeric', month: 'long' })}</button></p>
     <div class="table-wrap"><table class="table">
       <thead><tr><th>Day</th><th>Workout</th><th class="num">Steps</th><th class="num">Water</th><th class="num">Sleep</th><th class="num">kcal</th><th class="num">Protein</th>${custom.map((c) => html`<th>${c.label}</th>`)}<th><span class="sr-only">Edit</span></th></tr></thead>
       <tbody>${days.map((d) => html`<tr>
@@ -453,7 +475,7 @@ async function renderChecklist() {
         <td class="num">${d.sleep != null ? `${fmtNum(d.sleep, 1)} h` : '-'}</td>
         <td class="num">${d.calories ? fmtNum(d.calories) : '-'}</td>
         <td class="num">${d.protein ? `${fmtNum(d.protein)} g` : '-'}</td>
-        ${custom.map((c) => html`<td>${d.daily?.custom_data?.[c.key] ?? '-'}</td>`)}
+        ${custom.map((c) => html`<td>${yesNo(d.daily?.custom_data?.[c.key])}</td>`)}
         <td><button class="btn btn-quiet btn-sm" type="button" data-edit-day="${d.date}">Edit</button></td></tr>`)}</tbody>
     </table></div>
     <p class="small muted" style="margin-top:10px">Targets: ${fmtNum(t.steps)} steps, ${fmtNum(t.water / 1000, 1)} L water, ${t.sleep} h sleep.</p>`);

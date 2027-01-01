@@ -23,10 +23,12 @@
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=2026122902">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Transform">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=2027010101">
 <!-- /@head -->
 <title>Vegetarian high-protein recipe book (free PDF) | Transform with Pratik</title>
 <meta name="description" content="19 vegetarian high-protein Indian recipes with calories and macros per serving, on printable pages you can save as a PDF.">
@@ -70,17 +72,22 @@
     </div>
     <ul>
       <li><a href="/">Home</a></li>
+      <li><a href="/workouts">Exercises</a></li>
+      <li><a href="/food-pairing">What to add to your food</a></li>
+      <li><a href="/nutrition">Recipes and nutrition</a></li>
+      <li><a href="/calculator">Calculators</a></li>
       <li><a href="/transformations">Results</a></li>
       <li><a href="/science">Science</a></li>
-      <li><a href="/calculator">Calculators</a></li>
-      <li><a href="/nutrition">Nutrition</a></li>
-      <li><a href="/workouts">Workouts</a></li>
-      <li><a href="/library">Library</a></li>
-      <li><a href="/about">About</a></li>
+      <li><a href="/library">Guides</a></li>
+      <li><a href="/about">About Pratik</a></li>
       <li><a href="/contact">Contact</a></li>
+      <li class="only-web"><a href="/app">Get the app</a></li>
     </ul>
+    <div class="menu-actions">
     <a class="btn btn-primary btn-block" href="/book">Start your transformation</a>
     <a class="btn btn-ghost btn-block" href="/portal/login" data-portal-link>Client login</a>
+    <a class="btn btn-quiet btn-block" href="#" data-contact="dm" hidden>Message me</a>
+    </div>
   </div>
 </header>
 <!-- /@header -->
@@ -95,7 +102,7 @@
   </header>
   <div class="container" style="padding-bottom:96px">
     <div class="table-wrap" style="margin-bottom:40px">
-      <table class="table">
+      <table class="table recipe-table">
         <thead><tr><th>Recipe</th><th class="num">kcal</th><th class="num">Protein</th><th class="num">Carbs</th><th class="num">Fat</th><th>Best for</th></tr></thead>
         <tbody><tr><td><a href="#moong-dal-chilla-paneer">Moong dal chilla with paneer filling</a></td><td class="num">403</td><td class="num">25 g</td><td class="num">41 g</td><td class="num">16 g</td><td>Breakfast, High-protein veg</td></tr><tr><td><a href="#besan-chilla-spinach">Besan and spinach chilla with curd dip</a></td><td class="num">328</td><td class="num">23 g</td><td class="num">36 g</td><td class="num">10 g</td><td>Breakfast, High-protein veg</td></tr><tr><td><a href="#overnight-oats-whey-chia">Overnight oats with whey and chia</a></td><td class="num">499</td><td class="num">37 g</td><td class="num">61 g</td><td class="num">13 g</td><td>Breakfast, Office-friendly</td></tr><tr><td><a href="#soya-chunk-pulao">Soya chunk pulao with raita</a></td><td class="num">528</td><td class="num">31 g</td><td class="num">75 g</td><td class="num">11 g</td><td>Lunch, High-protein veg</td></tr><tr><td><a href="#paneer-bhurji">Paneer bhurji</a></td><td class="num">342</td><td class="num">20 g</td><td class="num">9 g</td><td class="num">26 g</td><td>Dinner, Breakfast</td></tr><tr><td><a href="#rajma-brown-rice-bowl">Rajma brown rice bowl</a></td><td class="num">439</td><td class="num">17 g</td><td class="num">79 g</td><td class="num">7 g</td><td>Lunch, High-protein veg</td></tr><tr><td><a href="#chana-chaat">Chana chaat</a></td><td class="num">275</td><td class="num">14 g</td><td class="num">48 g</td><td class="num">4 g</td><td>Snacks, Office-friendly</td></tr><tr><td><a href="#moong-sprouts-salad">Moong sprouts salad with peanuts</a></td><td class="num">245</td><td class="num">14 g</td><td class="num">38 g</td><td class="num">6 g</td><td>Snacks, Office-friendly</td></tr><tr><td><a href="#tofu-tikka">Tofu tikka</a></td><td class="num">323</td><td class="num">32 g</td><td class="num">12 g</td><td class="num">19 g</td><td>Dinner, High-protein veg</td></tr><tr><td><a href="#hung-curd-parfait">Hung curd parfait</a></td><td class="num">343</td><td class="num">25 g</td><td class="num">40 g</td><td class="num">10 g</td><td>Snacks, Post-workout</td></tr><tr><td><a href="#sattu-drink">Namkeen sattu drink</a></td><td class="num">158</td><td class="num">9 g</td><td class="num">26 g</td><td class="num">2 g</td><td>Pre-workout, Office-friendly</td></tr><tr><td><a href="#masoor-dal-palak-roti">Masoor dal palak with two rotis</a></td><td class="num">458</td><td class="num">22 g</td><td class="num">81 g</td><td class="num">8 g</td><td>Lunch, Dinner</td></tr><tr><td><a href="#egg-bhurji-toast">Egg bhurji on whole wheat toast</a></td><td class="num">382</td><td class="num">28 g</td><td class="num">29 g</td><td class="num">17 g</td><td>Breakfast, Muscle gain</td></tr><tr><td><a href="#banana-peanut-whey-shake">Banana peanut butter whey shake</a></td><td class="num">413</td><td class="num">35 g</td><td class="num">39 g</td><td class="num">15 g</td><td>Post-workout, Muscle gain</td></tr><tr><td><a href="#roasted-makhana-peanuts">Roasted makhana and peanuts</a></td><td class="num">220</td><td class="num">9 g</td><td class="num">22 g</td><td class="num">12 g</td><td>Snacks, Office-friendly</td></tr><tr><td><a href="#paneer-veg-wrap">Paneer and veg wrap</a></td><td class="num">443</td><td class="num">24 g</td><td class="num">44 g</td><td class="num">21 g</td><td>Lunch, Office-friendly</td></tr><tr><td><a href="#palak-tofu">Palak tofu</a></td><td class="num">336</td><td class="num">31 g</td><td class="num">15 g</td><td class="num">21 g</td><td>Dinner, High-protein veg</td></tr><tr><td><a href="#moong-dal-veg-khichdi">Moong dal vegetable khichdi</a></td><td class="num">436</td><td class="num">19 g</td><td class="num">70 g</td><td class="num">9 g</td><td>Dinner, Lunch</td></tr><tr><td><a href="#poha-peanuts-peas">Poha with peanuts and peas, curd on the side</a></td><td class="num">431</td><td class="num">14 g</td><td class="num">56 g</td><td class="num">18 g</td><td>Breakfast</td></tr></tbody>
       </table>
@@ -353,6 +360,7 @@
           <li><a href="/calculator">Calorie and macro calculator</a></li>
           <li><a href="/calculator#protein">Protein calculator</a></li>
           <li><a href="/nutrition">Nutrition hub and recipes</a></li>
+          <li><a href="/food-pairing">What to add to your food</a></li>
           <li><a href="/workouts">Exercise library</a></li>
           <li><a href="/library">Guides</a></li>
           <li><a href="/science">The science</a></li>
@@ -373,6 +381,7 @@
         <ul>
           <li><a href="/portal/login">Client login</a></li>
           <li><a href="/portal/register">Create an account</a></li>
+          <li class="only-web"><a href="/app">Get the app</a></li>
           <li><a href="/contact">Contact</a></li>
           <li><a href="/privacy">Privacy</a></li>
         </ul>
@@ -385,7 +394,14 @@
   </div>
 </footer>
 <div class="toasts" aria-live="polite" data-toasts></div>
+<nav class="app-tabs no-print" aria-label="Main sections">
+  <a href="/" data-tab="^/(app/?)?$"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path class="fillable" d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>Home</a>
+  <a href="/workouts/" data-tab="^/workouts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fillable" d="M5 7h3v10H5zM16 7h3v10h-3z"/><path d="M8 12h8M2.5 10v4M21.5 10v4"/></svg>Exercises</a>
+  <a href="/food-pairing/" data-tab="^/(food-pairing|nutrition)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fillable" d="M3 12h18a9 9 0 01-5 8H8a9 9 0 01-5-8z"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg>Food</a>
+  <a href="/calculator/" data-tab="^/calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="fillable" x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7" stroke="var(--tab-ink, currentColor)"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" stroke="var(--tab-ink, currentColor)" stroke-width="2.6"/></svg>Calories</a>
+  <a href="/portal/login/" data-tab="^/portal" data-tab-portal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="fillable" cx="12" cy="8" r="4"/><path class="fillable" d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.700 2 7.500 6z"/></svg><span>Login</span></a>
+</nav>
 <!-- /@footer -->
-<script type="module" src="/js/pages/print-page.js?v=2026122902"></script>
+<script type="module" src="/js/pages/print-page.js?v=2027010101"></script>
 </body>
 </html>

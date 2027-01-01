@@ -1,6 +1,6 @@
 import { mountPortal } from '../lib/portal.js';
 import { supa, q, uploadOwn, shrinkImage, signedUrls } from '../lib/supabase.js';
-import { $, $$, html, raw, setHTML, fmtNum, fmtDate, fmtDateTime, ymd, addDays, mondayOf, numOrNull, intOrNull, toast, showErrors } from '../lib/util.js';
+import { $, $$, html, raw, setHTML, fmtNum, fmtDate, fmtDateTime, ymd, addDays, mondayOf, numOrNull, intOrNull, toast, showErrors, debounce } from '../lib/util.js';
 import { loadDays, weekdayName } from './data.js';
 
 
@@ -31,13 +31,14 @@ async function render({ user, profile, content }) {
 
   const scale = (name, labels) => html`<fieldset><legend>${{ sleep_quality: 'Sleep quality', energy: 'Energy', hunger: 'Hunger', stress: 'Stress' }[name]}</legend>
     <div class="scale5 choices">${labels.map((l, i) => html`<label class="choice" title="${l}"><input type="radio" name="${name}" value="${i + 1}" ${c[name] === i + 1 ? raw('checked') : ''}><span>${i + 1}</span></label>`)}</div>
-    <div class="cluster small muted" style="justify-content:space-between;margin-top:4px"><span>${labels[0]}</span><span>${labels[4]}</span></div></fieldset>`;
+    <div class="cluster small muted" style="justify-content:space-between;margin-top:4px"><span>${labels[0]}</span><span>${labels[4]}</span></div><p class="field-error" data-error-for="${name}" id="ce-${name}"></p></fieldset>`;
   const slider = (name, lbl, hint) => html`<div class="field"><label for="ci-${name}">${lbl}</label>
-    <div class="slider-row"><input type="range" id="ci-${name}" name="${name}" min="0" max="100" step="5" value="${c[name] ?? 80}"><output for="ci-${name}">${c[name] ?? 80}%</output></div><p class="hint">${hint}</p></div>`;
+    <div class="slider-row"><input type="range" id="ci-${name}" name="${name}" min="0" max="100" step="5" value="${c[name] ?? 50}" ${c[name] == null ? raw('data-unset') : ''}><output for="ci-${name}">${c[name] == null ? 'Slide to answer' : `${c[name]}%`}</output></div><p class="hint">${hint}</p><p class="field-error" data-error-for="${name}" id="ce-${name}"></p></div>`;
 
   setHTML(content, html`
     <div class="page-intro"><div><h2>Weekly check-in</h2><p>Week of ${fmtDate(week)}. Due every ${weekdayName(profile.checkin_day ?? 0)}. Takes about 5 minutes.</p></div>
       ${current ? html`<span class="tag ${current.status === 'reviewed' ? 'tag-yellow' : 'tag-warn'}">${current.status === 'reviewed' ? 'Reviewed' : 'Submitted, pending review'}</span>` : ''}</div>
+    ${feedback.some((f) => !f.read_at) ? html`<section class="panel" id="feedback" style="margin-bottom:16px"><div class="panel-head"><h3>New from your coach</h3></div><div data-new-feedback>${feedbackList(feedback.filter((f) => !f.read_at), checkins)}</div></section>` : ''}
     <div class="panel-grid">
       <section class="panel">
         ${editable ? html`
@@ -78,13 +79,25 @@ async function render({ user, profile, content }) {
     : html`<p class="muted small">Your previous check-ins will be listed here.</p>`}
     </section>`);
 
-  // Mark feedback as read once shown.
+  // Feedback counts as read once it has been on the screen.
   const unread = feedback.filter((f) => !f.read_at).map((f) => f.id);
-  if (unread.length) supa.from('coach_feedback').update({ read_at: new Date().toISOString() }).in('id', unread).then(() => {});
+  if (unread.length) {
+    const io = new IntersectionObserver(([x]) => { if (!x.isIntersecting) return; io.disconnect(); supa.from('coach_feedback').update({ read_at: new Date().toISOString() }).in('id', unread).then(() => {}); });
+    io.observe($('[data-new-feedback]'));
+  }
 
   const form = $('#ciForm');
   if (!form) return;
-  $$('input[type="range"]', form).forEach((r) => r.addEventListener('input', () => { r.nextElementSibling.textContent = `${r.value}%`; }));
+  const show = (r) => { delete r.dataset.unset; r.nextElementSibling.textContent = `${r.value}%`; };
+  $$('input[type="range"]', form).forEach((r) => { r.addEventListener('input', () => show(r)); r.addEventListener('click', () => show(r)); });
+  // What you type is kept on this phone until you send it.
+  const KEY = `checkin-draft-${user.id}-${week}`;
+  const keep = () => { try { const d = {}; for (const x of form.elements) { if (!x.name || x.type === 'file') continue; if (x.type === 'radio') { if (x.checked) d[x.name] = x.value; } else if (!('unset' in x.dataset)) d[x.name] = x.value; } localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private mode */ } };
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d) { for (const x of form.elements) { if (!(x.name in d) || x.type === 'file') continue; if (x.type === 'radio') x.checked = x.value === d[x.name]; else { x.value = d[x.name]; if (x.type === 'range') show(x); } } }
+  } catch { /* nothing saved */ }
+  form.addEventListener('input', debounce(keep, 300)); form.addEventListener('change', keep);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = form.elements;
@@ -92,7 +105,7 @@ async function render({ user, profile, content }) {
     const row = {
       client_id: user.id, week_of: week,
       weight_kg: numOrNull(f.weight_kg.value), avg_weight_kg: numOrNull(f.avg_weight_kg.value),
-      workout_adherence: intOrNull(f.workout_adherence.value), nutrition_adherence: intOrNull(f.nutrition_adherence.value),
+      workout_adherence: 'unset' in f.workout_adherence.dataset ? null : intOrNull(f.workout_adherence.value), nutrition_adherence: 'unset' in f.nutrition_adherence.dataset ? null : intOrNull(f.nutrition_adherence.value),
       sleep_hours: numOrNull(f.sleep_hours.value), steps_avg: intOrNull(f.steps_avg.value),
       sleep_quality: radio('sleep_quality'), energy: radio('energy'), hunger: radio('hunger'), stress: radio('stress'),
       wins: f.wins.value.trim() || null, challenges: f.challenges.value.trim() || null, coach_message: f.coach_message.value.trim() || null,
@@ -101,7 +114,8 @@ async function render({ user, profile, content }) {
     if (row.weight_kg == null) errs.weight_kg = 'Enter today\'s weight. If you could not weigh in, use your most recent weight and mention it below.';
     else if (row.weight_kg < 30 || row.weight_kg > 300) errs.weight_kg = 'Weight must be between 30 and 300 kg.';
     if (row.sleep_hours != null && (row.sleep_hours < 0 || row.sleep_hours > 14)) errs.form = 'Sleep should be between 0 and 14 hours.';
-    if (!row.energy || !row.hunger || !row.stress) errs.form = 'Rate your energy, hunger and stress (1 to 5).';
+    for (const k of ['workout_adherence', 'nutrition_adherence']) if (row[k] == null) errs[k] = 'Move the slider to answer.';
+    for (const [k, name] of [['energy', 'energy'], ['hunger', 'hunger'], ['stress', 'stress']]) if (!row[k]) errs[k] = `Rate your ${name} from 1 to 5.`;
     const files = ['front', 'side', 'back'].map((p) => ({ pose: p, file: f[`photo_${p}`].files[0] })).filter((x) => x.file);
     if (files.some((x) => x.file.size > 15e6)) errs.form = 'Each photo must be under 15 MB.';
     if (!showErrors(form, errs)) return;
@@ -115,8 +129,9 @@ async function render({ user, profile, content }) {
         const path = await uploadOwn('client-photos', user.id, await shrinkImage(file), pose);
         await q(supa.from('progress_photos').insert({ client_id: user.id, taken_on: ymd(), pose, path, checkin_id: id }));
       }
-      toast(current ? 'Check-in updated' : 'Check-in submitted. Your coach has been notified.');
-      render({ user, profile, content });
+      try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+      toast(current ? 'Check-in updated' : 'Check-in sent. Your coach has been notified.');
+      await render({ user, profile, content }); scrollTo({ top: 0, behavior: 'instant' });
     } catch (err) {
       showErrors(form, { form: err.message });
     } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
@@ -148,4 +163,4 @@ void signedUrls;
 
 // Start last, so every module-level constant above is initialised first.
 const ctx = await mountPortal({ active: 'checkins', title: 'Weekly check-in' });
-if (ctx) render(ctx).catch((err) => setHTML(ctx.content, html`<div class="notice danger">Could not load check-ins. ${err.message}</div>`));
+if (ctx) render(ctx).then(() => { if (location.hash === '#feedback') $('#feedback, [data-feedback]')?.scrollIntoView({ block: 'center' }); }).catch((err) => setHTML(ctx.content, html`<div class="notice danger">Could not load check-ins. ${err.message}</div>`));
