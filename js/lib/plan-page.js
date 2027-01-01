@@ -118,6 +118,18 @@ export function dietClashes(plan, diet) {
 }
 
 // A clean start for a new client: the sample's training, their own targets, and nothing that belongs to someone else.
+// Used when the starter meals all clash with the diet, so a vegetarian draft never opens with an empty meal.
+const VEG_MEALS = {
+  breakfast: [
+    { name: 'Besan chilla with paneer', p: 38, c: 62, f: 12, kcal: 510, items: ['2 besan chillas (60 g besan, 1 tsp oil, mild spices)', '80 g low-fat paneer, crumbled inside', '1 glass (200 ml) skimmed milk', '1 medium guava'] },
+    { name: 'Protein oats bowl', p: 41, c: 74, f: 6, kcal: 510, items: ['60 g rolled oats cooked in 250 ml skimmed milk', '1 scoop whey isolate stirred in once slightly cool', '1 small banana and a pinch of cinnamon'] },
+  ],
+  evening: [
+    { name: 'Protein oats and banana shake', p: 36, c: 62, f: 5, kcal: 435, items: ['1 scoop whey isolate', '40 g oats, 200 ml skimmed milk, 1 medium banana'] },
+    { name: 'Roasted chana and dahi bowl', p: 18, c: 61, f: 5, kcal: 360, items: ['40 g roasted chana', '200 g low-fat dahi', '1 medium banana'] },
+  ],
+};
+
 export function starterPlan(sample, { name = '', diet = '', targets } = {}) {
   const p = structuredClone(sample); const first = name.trim().split(/\s+/)[0] || ''; const was = { protein: p.food.targets.protein };
   Object.assign(p, { title: `${first ? `${first}'s ` : ''}12-week plan`, headline: 'Your 12-week plan' });
@@ -126,6 +138,10 @@ export function starterPlan(sample, { name = '', diet = '', targets } = {}) {
   p.targetKcal = targets?.daily_calories || Math.round((p.food.targets.kcal[0] + p.food.targets.kcal[1]) / 20) * 10;
   p.guidance = { nav: 'Food tips', heading: 'Make the food easy', points: p.guidance.points.filter((x) => /^(Cook light|Protein at every meal)$/.test(x.h)) };
   for (const d of p.days) if (d.checklist) d.checklist.items = d.checklist.items.filter((x) => !/grocer/i.test(x));
-  for (const m of p.food.meals) m.options = m.options.filter((o) => !dietClashes({ food: { meals: [{ name: m.name, options: [o] }] } }, diet).length);
+  const fits = (m) => (o) => !dietClashes({ food: { meals: [{ name: m.name, options: [o] }] } }, diet).length;
+  for (const m of p.food.meals) {
+    m.options = m.options.filter(fits(m));
+    if (!m.options.length) m.options = structuredClone(VEG_MEALS[m.name.toLowerCase().split(/\W/)[0]] || []).filter(fits(m));
+  }
   return syncWords(p, was);
 }

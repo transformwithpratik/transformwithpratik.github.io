@@ -99,6 +99,7 @@
         <div data-form-view>
           <h1 style="font-size:var(--t-h2)" data-book-title>Book your free intro call</h1>
           <p class="lead muted" style="max-width:56ch" data-book-note>Pick a time, tell me a little about you, and we talk on Google Meet.</p>
+          <p class="notice picked-plan" data-picked-plan hidden></p>
 
           <form class="form-card form" id="leadForm" novalidate style="margin-top:28px">
             <div class="stepper" aria-hidden="true"><span class="on" data-step-bar="1"></span><span data-step-bar="2"></span></div>
@@ -106,8 +107,8 @@
             <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
 
             <div class="form" data-step="1">
-              <div data-slots aria-live="polite"><div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:220px;margin-top:16px"></div></div>
               <p class="field-error" data-error-for="slot" id="e-slot" role="alert"></p>
+              <div data-slots aria-live="polite"><div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:220px;margin-top:16px"></div></div>
               <div class="form-actions">
                 <button class="btn btn-quiet btn-sm" type="button" data-no-slot>No time that suits you?</button>
                 <button class="btn btn-primary" type="button" data-next>Continue</button>
@@ -116,6 +117,10 @@
 
             <div class="form" data-step="2" hidden>
               <p class="notice ok" data-picked hidden><span></span><button class="link-btn" type="button" data-back>Change</button></p>
+              <div class="field" data-times-field hidden>
+                <label for="l-times">Which days and times suit you?</label>
+                <input class="input" id="l-times" name="call_times" maxlength="200" placeholder="e.g. Saturday morning, or weekdays after 9 pm">
+              </div>
               <div class="field">
                 <label for="l-name">Full name <span class="req">*</span></label>
                 <input class="input" id="l-name" name="name" autocomplete="name" required maxlength="100">
@@ -140,8 +145,12 @@
                   <p class="field-error" data-error-for="age" id="e-age"></p>
                 </div>
                 <div class="field">
-                  <label for="l-height">Height <span class="req">*</span></label>
-                  <div class="input-group"><input class="input" id="l-height" name="height_cm" type="number" inputmode="decimal" min="120" max="230" required><span class="suffix">cm</span></div>
+                  <div class="label-row"><label for="l-height">Height <span class="req">*</span></label><button class="link-btn small" type="button" data-height-switch>Use feet</button></div>
+                  <div class="input-group" data-in-cm><input class="input" id="l-height" name="height_cm" type="number" inputmode="decimal" min="120" max="230" required><span class="suffix">cm</span></div>
+                  <div class="input-pair" data-in-feet hidden>
+                    <div class="input-group"><input class="input" data-ft type="number" inputmode="numeric" min="3" max="7" placeholder="5" aria-label="Height in feet"><span class="suffix">ft</span></div>
+                    <div class="input-group"><input class="input" data-inch type="number" inputmode="decimal" min="0" max="11" placeholder="8" aria-label="Height, extra inches"><span class="suffix">in</span></div>
+                  </div>
                   <p class="field-error" data-error-for="height_cm" id="e-height_cm"></p>
                 </div>
                 <div class="field">

@@ -97,3 +97,8 @@ test('no fat-loss target for people who are underweight or under 18', () => {
   assert.equal(usual.held, null); assert.ok(usual.target < usual.tdee);
   assert.equal(calorieTargets({ ...body, goal: 'gain', age: 25, weightKg: 45 }).held, null);
 });
+
+test('no deficit is suggested when maintenance is already near the safe minimum', () => {
+  const r = calorieTargets({ sex: 'female', age: 65, heightCm: 150, weightKg: 50, activity: 'sedentary', goal: 'lose' });
+  assert.equal(r.held, 'small'); assert.ok(Math.abs(r.target - r.tdee) <= 5); assert.ok(Math.abs(r.weeklyKg) < 0.01);
+});

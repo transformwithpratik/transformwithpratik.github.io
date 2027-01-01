@@ -81,7 +81,7 @@ const book = html`
   </header>
   <div class="container" style="padding-bottom:96px">
     <div class="table-wrap" style="margin-bottom:40px">
-      <table class="table">
+      <table class="table recipe-table">
         <thead><tr><th>Recipe</th><th class="num">kcal</th><th class="num">Protein</th><th class="num">Carbs</th><th class="num">Fat</th><th>Best for</th></tr></thead>
         <tbody>${recipes.map((r) => html`<tr><td><a href="#${r.slug}">${r.title}</a></td><td class="num">${fmtNum(r.calories)}</td><td class="num">${fmtNum(r.protein_g)} g</td><td class="num">${fmtNum(r.carbs_g)} g</td><td class="num">${fmtNum(r.fat_g)} g</td><td>${(r.categories || []).slice(0, 2).map((c) => label('category', c)).join(', ')}</td></tr>`)}</tbody>
       </table>

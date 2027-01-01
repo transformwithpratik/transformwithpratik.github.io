@@ -169,6 +169,8 @@ export function findFoods(q, foods = FOODS) {
     }
     return [best, f];
   }).filter(([n]) => n > 0);
-  const list = scored.length ? scored : foods.map((f) => [[...names(f), ...f.say.split(',').map(norm)].some((n) => typed.some((w) => w.length > 3 && n.split(' ').some((x) => x.length > 2 && near(w, x)))) ? 1 : 0, f]).filter(([n]) => n);
+  // Nothing found: allow one wrong letter. A whole name comes before a part of a name.
+  const close = (f) => { const all = [...names(f), ...f.say.split(',').map(norm)]; return all.some((n) => near(t, n)) ? 2 : all.some((n) => typed.some((w) => w.length > 3 && n.split(' ').some((x) => x.length > 2 && near(w, x)))) ? 1 : 0; };
+  const list = scored.length ? scored : foods.map((f) => [close(f), f]).filter(([n]) => n);
   return list.sort((a, b) => b[0] - a[0]).map(([, f]) => f);
 }

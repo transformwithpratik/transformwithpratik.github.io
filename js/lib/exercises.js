@@ -18,13 +18,13 @@ export const exerciseRow = (x) => html`<details class="ex" id="${x.slug}" data-e
       <ol>${x.steps.map((s) => html`<li>${s}</li>`)}</ol>
       ${x.cues?.length ? html`<h3>Keep in mind</h3><ul class="ex-cues">${x.cues.map((s) => html`<li>${s}</li>`)}</ul>` : ''}
       ${x.mistakes?.length ? html`<h3>Avoid</h3><ul class="ex-avoid">${x.mistakes.map((s) => html`<li>${s}</li>`)}</ul>` : ''}
-      ${x.also?.length ? html`<p class="small"><b>Also works:</b> ${x.also.join(', ')}</p>` : ''}
-      ${x.swapList?.length ? html`<p class="small ex-swaps"><b>Swap it for</b> ${x.swapList.map((s) => html`<a href="${exUrl(s.slug, s.muscle)}">${s.name}${s.harder ? html`<small>harder</small>` : ''}</a>`)}</p>` : x.substitutions?.length ? html`<p class="small"><b>Swap it for:</b> ${x.substitutions.join(', ')}</p>` : ''}
+      ${x.also?.length ? html`<p class="small ex-also"><b>Also works:</b> ${x.also.join(', ')}</p>` : ''}
+      ${x.swapList?.length ? html`<p class="small ex-swaps"><b>Swap it for</b> ${x.swapList.map((s) => html`<a href="${exUrl(s.slug, s.muscle)}">${s.name}${s.harder ? html`<small>harder</small>` : ''}</a>`)}</p>` : x.substitutions?.length ? html`<p class="small ex-subs"><b>Swap it for:</b> ${x.substitutions.join(', ')}</p>` : ''}
     </div>
   </div>
 </details>`;
 
-const videoId = (url) => (String(url || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1] || '';
+export const videoId = (url) => (String(url || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1] || '';
 // Which page a coach-added exercise belongs on, when only the broad group is known.
 const HOME = { legs: 'quads', glutes: 'glutes', chest: 'chest', back: 'back', shoulders: 'shoulders', arms: 'biceps', core: 'core', full_body: 'fullbody', cardio: 'fullbody', mobility: 'mobility' };
 // The first 27 exercises were seeded in October 2026 and are older copies of the built-in text, unless he changed them.
@@ -37,7 +37,7 @@ export async function mergedExercises(rows = []) {
   for (const r of rows) {
     const have = out.get(r.slug); if (have && !edited(r)) continue;
     const id = videoId(r.video_url);
-    out.set(r.slug, { ...have, ...r, muscle: have?.muscle || HOME[r.muscle_group] || 'fullbody', video_id: id || have?.video_id || '', wide: id ? !/shorts\//.test(r.video_url) : have?.wide, video_url: r.video_url || have?.video_url || '', own: !have, edited: true });
+    out.set(r.slug, { ...have, ...r, muscle: (MUSCLES[r.target_muscle] && r.target_muscle) || have?.muscle || HOME[r.muscle_group] || 'fullbody', video_id: id || have?.video_id || '', wide: id ? !/shorts\//.test(r.video_url) : have?.wide, video_url: r.video_url || have?.video_url || '', own: !have, edited: true });
   }
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

@@ -294,8 +294,8 @@ export default async function flows(t) {
     await t.login(page, CLIENT); const m = page.__issues.length;
     await page.goto(`${BASE}/portal/logs/#workouts`); await settle(page); await page.click('[data-from-plan]'); await page.waitForSelector('[data-ps-row]');
     expect(await page.$eval('dialog .modal-body', (b) => b.scrollWidth <= b.clientWidth + 1), where, 'plan session form is wider than the phone');
-    await page.uncheck('[data-ps-row]:nth-of-type(2) [name=did]').catch(() => {}); const total = (await page.$$('[data-ps-row]')).length; const before = count('workout_logs'); await page.click('dialog [data-submit]'); await page.waitForTimeout(500);
-    expect(count('workout_logs') - before === total - 1, where, `unticked exercise was logged: ${count('workout_logs') - before} of ${total}`);
+    await page.uncheck('[data-ps-row]:nth-of-type(2) [name=did]').catch(() => {}); if (!(await page.$('[data-ps-row] [name=did]:checked'))) await page.check('[data-ps-row]:nth-of-type(1) [name=did]'); const total = (await page.$$('[data-ps-row] [name=did]:checked')).length; const before = count('workout_logs'); await page.click('dialog [data-submit]'); await page.waitForTimeout(500);
+    expect(count('workout_logs') - before === total, where, `unticked exercise was logged: ${count('workout_logs') - before} of ${total}`);
     await page.goto(`${BASE}/portal/logs/#food`); await settle(page);
     db.table('food_logs').push({ id: 'cp1', client_id: CLIENT.id, log_date: new Date(Date.now() - 864e5).toISOString().slice(0, 10), meal: 'snack', food_name: 'Roasted chana', calories: 120, created_at: new Date().toISOString() });
     await page.click('[data-copy-day]'); await page.waitForTimeout(400); if (await page.isVisible('dialog .btn-primary').catch(() => false)) await page.click('dialog .btn-primary'); await page.waitForTimeout(500);
@@ -502,10 +502,49 @@ export default async function flows(t) {
     await page.fill('[data-q]', 'anda'); expect((await page.textContent('[data-sug] b')) === 'Eggs', where, 'anda does not find eggs'); await page.keyboard.press('Enter');
     expect((await page.textContent('.fp-a')) === 'Eggs' && page.url().endsWith('#eggs'), where, 'Enter did not pick eggs');
     await page.click('.fp-more .fp-row summary >> nth=0'); expect(await page.isVisible('.fp-more .fp-row[open] .fp-why'), where, 'reason did not open');
-    await page.fill('[data-q]', 'pizza'); expect(/don’t have “pizza”/.test(await page.textContent('[data-sug]')), where, 'unknown food gives no help'); await page.keyboard.press('Escape');
+    await page.fill('[data-q]', 'sushi'); expect(/don’t have “sushi”/.test(await page.textContent('[data-sug]')), where, 'unknown food gives no help'); await page.keyboard.press('Escape');
     await page.click('.fp-list [data-food=haldi]'); await page.waitForTimeout(400); expect(/pepper/.test(await page.textContent('.fp-b')), where, 'list row did not open haldi');
     await page.goto(`${BASE}/food-pairing/#chai`); await page.reload(); await settle(page); expect(/Chai/.test(await page.textContent('.fp-a')), where, 'link to one food does not work');
     await ctx.close();
+  });
+
+  await suite('flow: phone test round', async () => {
+    const { ctx, page } = await page390(); const where = 'phone round'; const n = page.__issues.length;
+    // Arrows stay under the thumb.
+    await page.goto(`${BASE}/`); await settle(page); const at = async () => (await (await page.$('[data-fact-next]')).boundingBox()).x; const x0 = await at();
+    await page.click('[data-fact-next]'); await page.waitForTimeout(150); const x1 = await at(); await page.click('[data-fact-next]'); await page.waitForTimeout(150); expect(Math.abs(x1 - x0) < 1 && Math.abs((await at()) - x1) < 1, where, `fact arrows move: ${x0} ${x1}`);
+    // The menu: page stays put, Back closes it, links leave no extra step.
+    await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); const tap = (q) => page.$eval(q, (b) => b.click()); // page.click scrolls the page itself when a button is in the sticky bar
+    await tap('[data-menu-open]'); await page.goBack(); await page.waitForTimeout(250);
+    expect(await page.isHidden('[data-menu]') && new URL(page.url()).pathname === '/', where, 'Back with the menu open did not just close it');
+    await tap('[data-menu-open]'); await tap('[data-menu-close]'); await page.waitForTimeout(250); expect(Math.abs((await page.evaluate(() => scrollY)) - 1500) < 3, where, `menu moved the page to ${await page.evaluate(() => scrollY)}`);
+    await page.click('[data-menu-open]'); await page.click('[data-menu] a[href="/calculator"]'); await page.waitForURL('**/calculator**'); await settle(page); await page.goBack(); await page.waitForTimeout(400);
+    expect(new URL(page.url()).pathname === '/' && await page.isHidden('[data-menu]'), where, `Back after a menu link: ${page.url()}`);
+    await page.goto(`${BASE}/about/`); await page.goto(`${BASE}/#faq`); await settle(page); await page.waitForTimeout(700); const top = await page.$eval('#faq', (e) => e.getBoundingClientRect().top); expect(top > -60 && top < 220, where, `FAQ link lands ${Math.round(top)} px off`);
+    // Calculator: kg with feet, errors and result in view.
+    await page.goto(`${BASE}/calculator/`); await settle(page); await page.click('#calcForm [data-height-switch]');
+    await page.check('#calcForm input[name=sex][value=male]', { force: true }); await page.fill('#c-age', '30'); await page.fill('#c-weight', '82'); await page.check('#calcForm input[name=goal][value=lose]', { force: true });
+    await page.click('#calcForm [type=submit]'); await page.waitForTimeout(500);
+    expect(/5 ft 8/.test(await page.textContent('#err-height')) && /activity/i.test(await page.textContent('#err-activity')), where, 'missing height or activity has no message');
+    const e = await page.$eval('#err-height', (x) => x.getBoundingClientRect().top); expect(e > 70 && e < 760, where, `height message off screen: ${e}`);
+    await page.fill('#calcForm [name=height_ft]', '5'); await page.fill('#calcForm [name=height_in]', '9'); await page.selectOption('#c-activity', 'light'); await page.click('#calcForm [type=submit]'); await page.waitForTimeout(700);
+    const num = await page.$eval('[data-result] .big-num', (x) => x.getBoundingClientRect().top); expect(num > 60 && num < 500, where, `result off screen: ${num}`); const cal = await page.textContent('[data-result] .big-num');
+    await page.click('[data-result] a[href^="/book"]'); await settle(page); await page.goBack(); await settle(page); expect((await page.textContent('[data-result] .big-num').catch(() => '')) === cal, where, 'result lost after Back');
+    // Booking: plan shown, feet, times asked.
+    await page.goto(`${BASE}/book/?plan=3-Month%20Standard`); await settle(page); expect(/3-Month Standard/.test(await page.textContent('[data-picked-plan]')), where, 'chosen plan not shown');
+    await page.evaluate(() => scrollTo({ top: 9999, behavior: 'instant' })); await page.click('[data-next]'); await page.waitForTimeout(500); const m = await page.$eval('#e-slot', (x) => [x.textContent, x.getBoundingClientRect().top]); expect(/Pick a time/.test(m[0]) && m[1] > 60 && m[1] < 760, where, `time message: ${m}`);
+    await page.click('[data-no-slot]'); expect(await page.isVisible('#l-times'), where, 'no question about times');
+    // Menu on step 2 must not throw away the step.
+    await page.fill('#l-times', 'Saturday morning'); await page.click('[data-menu-open]'); await page.click('[data-menu-close]'); await page.waitForTimeout(300); expect(await page.isVisible('#l-times'), where, 'closing the menu went back a step');
+    for (const [k, v] of Object.entries({ name: 'Feet Person', email: 'feet@example.com', whatsapp: '9876500001', age: '33', weight_kg: '80' })) await page.fill(`#leadForm [name=${k}]`, v);
+    if (await page.isHidden('[data-ft]')) await page.click('#leadForm [data-height-switch]'); await page.fill('[data-ft]', '5'); await page.fill('[data-inch]', '10'); await page.check('#leadForm [name=goal][value=fat_loss]', { force: true }); await page.check('#l-consent', { force: true }); await page.click('[data-submit-label]'); await page.waitForTimeout(700);
+    const lead = db.table('leads').find((r) => r.email === 'feet@example.com'); expect(Math.abs(Number(lead?.height_cm) - 177.8) < 0.1 && /Saturday morning/.test(lead?.message || ''), where, `lead saved wrong: ${JSON.stringify(lead)?.slice(0, 200)}`);
+    // Review: Back keeps the form.
+    await page.goto(`${BASE}/review/`); await settle(page); await page.check('#storyForm [name=rating][value="5"]', { force: true }); await page.fill('#storyForm [name=feedback]', 'Good plans that fit my week.'); await page.fill('#storyForm [name=name]', 'Asha K');
+    await page.click('[data-step="1"] [data-next]'); await page.goBack(); await page.waitForTimeout(300); expect(new URL(page.url()).pathname === '/review/' && await page.isVisible('[data-step="1"]') && /fit my week/.test(await page.inputValue('#storyForm [name=feedback]')), where, 'Back left the review form');
+    await page.reload(); await settle(page); expect(/fit my week/.test(await page.inputValue('#storyForm [name=feedback]')), where, 'review text lost on reload');
+    await page.goto(`${BASE}/portal/login/`); await settle(page); expect(await page.isVisible('.app-tabs'), where, 'login page has no bar');
+    issuesSince(page, n, where); await ctx.close();
   });
 
   await suite('flow: phone app', async () => {
@@ -604,6 +643,8 @@ export default async function flows(t) {
         const r = await page.$(`#ciForm input[name=${name}][value="3"]`);
         if (r) await r.check({ force: true });
       }
+      await page.click('#ciForm button[type=submit]'); expect(count('weekly_checkins', (r) => r.client_id === CLIENT.id) === cBefore && /Move the slider/.test(await page.textContent('#ciForm')), where, 'untouched sliders were sent as 50%');
+      for (const s of ['#ci-workout_adherence', '#ci-nutrition_adherence']) await page.$eval(s, (x) => { x.value = '80'; x.dispatchEvent(new Event('input', { bubbles: true })); });
       await page.click('#ciForm button[type=submit]');
       await page.waitForTimeout(800);
       const after = db.table('weekly_checkins').filter((r) => r.client_id === CLIENT.id);

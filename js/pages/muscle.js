@@ -38,7 +38,9 @@ try {
   const mine = (await mergedExercises(await select('exercises', 'select=*&is_published=eq.true'))).filter((x) => x.edited && x.muscle === here);
   for (const r of mine) {
     const now = document.getElementById(r.slug); const box = document.createElement('div'); setHTML(box, exerciseRow(fromRow(r, !r.own)));
-    const row = box.firstElementChild; if (now) { row.open = now.open; now.replaceWith(row); } else list.append(row);
+    const row = box.firstElementChild;
+    // His edit changes the words and the video. The starting dose, other muscles and swap links stay.
+    if (now) { const t = $('.ex-text', row); const dose = $('.ex-dose', now); if (dose) $('p', t).after(dose); const also = $('.ex-also', now); if (also) t.append(also); const swaps = $('.ex-swaps', now); if (swaps) { $('.ex-subs', t)?.remove(); t.append(swaps); } row.open = now.open; now.replaceWith(row); } else list.append(row);
   }
   if (mine.length) { const all = $('.ex-chips [data-eq=""]'); if (all) all.textContent = `All ${$$('.ex', list).length}`; filter(''); openFromHash(false); }
 } catch { /* offline: the built-in list is enough */ }

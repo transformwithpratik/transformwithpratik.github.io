@@ -41,3 +41,9 @@ test('phone numbers', () => {
   assert.equal(cleanPhone('98123 45678'), '919812345678'); assert.equal(cleanPhone('+91 98123-45678'), '919812345678'); assert.equal(cleanPhone('+1 415 555 0132'), '14155550132');
   assert.equal(cleanPhone(''), ''); for (const bad of ['12', 'hello', 'call me 9812345678', '98765']) assert.equal(cleanPhone(bad), null, bad);
 });
+
+test('a vegetarian draft never opens with an empty meal, and its macros add up', () => {
+  const p = starterPlan(sample, { name: 'Asha', diet: 'vegetarian', targets: { daily_calories: 1700, protein_g: 110, carbs_g: 180, fat_g: 55 } });
+  for (const m of p.food.meals) { assert.ok(m.options.length, m.name); for (const o of m.options) assert.ok(Math.abs(o.kcal - (4 * o.p + 4 * o.c + 9 * o.f)) <= 20, `${o.name} ${o.kcal}`); }
+  assert.equal(dietClashes(p, 'vegetarian').length, 0);
+});

@@ -1,5 +1,5 @@
 // Editor for the animated plan page: training days, meals, targets and words, with a live preview.
-import { $, $$, html, raw, setHTML, toast, busy, numOrNull, fmtNum } from '../lib/util.js';
+import { $, $$, html, raw, setHTML, toast, busy, numOrNull, fmtNum, confirmDialog } from '../lib/util.js';
 import { touch, saved } from './shell.js';
 import { icon } from '../lib/icons.js';
 import { loadKit, buildPlanPage, showInFrame, syncWords, dietClashes } from '../lib/plan-page.js';
@@ -66,8 +66,8 @@ export async function planEditor(el, plan, actions, { diet = '' } = {}) {
     <input class="input" data-d="note" value="${d.note || ''}" maxlength="160" aria-label="Note" placeholder="One line about the session">
     ${d.items.map((x, j) => html`<div class="ed-row ed-ex" data-item="${j}"><select class="input grow" data-x="ex" aria-label="Exercise">${exOptions(x.ex)}</select>
       ${x.dose != null ? html`<input class="input" data-x="dose" value="${x.dose}" aria-label="How much" placeholder="15 min"><input class="input" data-x="detail" value="${x.detail || ''}" aria-label="Detail" placeholder="Incline 10%">`
-    : html`<input class="input ed-num" data-x="sets" type="number" min="1" max="10" value="${x.sets ?? 3}" aria-label="Sets"><input class="input" data-x="${x.time != null ? 'time' : 'reps'}" value="${x.time ?? x.reps ?? ''}" aria-label="${x.time != null ? 'Time' : 'Reps'}" placeholder="8–10"><input class="input" data-x="per" value="${x.per || ''}" aria-label="Per side" placeholder="per leg">`}
-      <button class="icon-btn" type="button" data-rm-ex="${i}:${j}"><span class="sr-only">Remove ${lib[x.ex]?.name || 'exercise'}</span>${raw(icon('x'))}</button></div>`)}
+    : html`<input class="input ed-num" data-x="sets" type="number" min="1" max="10" value="${x.sets ?? 3}" aria-label="Sets" title="Sets"><input class="input" data-x="${x.time != null ? 'time' : 'reps'}" value="${x.time ?? x.reps ?? ''}" aria-label="${x.time != null ? 'Time' : 'Reps'}" placeholder="8–10"><input class="input" data-x="per" value="${x.per || ''}" aria-label="Each side, optional" placeholder="each side?">`}
+      ${j ? html`<button class="icon-btn" type="button" data-up-ex="${i}:${j}"><span class="sr-only">Move ${lib[x.ex]?.name || 'exercise'} up</span>${raw(icon('up'))}</button>` : ''}<button class="icon-btn" type="button" data-rm-ex="${i}:${j}"><span class="sr-only">Remove ${lib[x.ex]?.name || 'exercise'}</span>${raw(icon('x'))}</button></div>`)}
     <div class="cluster"><button class="btn btn-quiet btn-sm" type="button" data-add-ex="${i}">Add lift</button><button class="btn btn-quiet btn-sm" type="button" data-add-hold="${i}">Add hold</button><button class="btn btn-quiet btn-sm" type="button" data-add-cardio="${i}">Add cardio or stretch</button></div></fieldset>`));
   const drawMeals = () => { setHTML($('[data-meals]', el), P.food.meals.map((m, i) => html`<fieldset class="ed-block" data-meal="${i}"><legend class="sr-only">Meal ${i + 1}</legend>
     <div class="ed-row"><input class="input grow" data-m="name" value="${m.name || ''}" maxlength="30" aria-label="Meal name" placeholder="Lunch"><input class="input" data-m="about" value="${m.about || ''}" maxlength="30" aria-label="Time" placeholder="1 pm"><button class="icon-btn" type="button" data-rm-meal="${i}"><span class="sr-only">Remove ${m.name || 'meal'}</span>${raw(icon('trash'))}</button></div>
@@ -124,18 +124,20 @@ export async function planEditor(el, plan, actions, { diet = '' } = {}) {
     if (P.food.meals.some((m) => !m.name)) return 'Every meal needs a name.';
     if (P.food.meals.some((m) => m.options.some((o) => o.p < 0 || o.c < 0 || o.f < 0 || o.kcal > 3000))) return 'Check the macros of your meals.';
     if (new Set(P.days.map((d) => d.day)).size !== P.days.length) return 'Two training days use the same weekday.';
-    if (P.food.meals.some((m) => !m.options.length)) return 'Every meal needs at least one option with foods.';
+    const bare = P.food.meals.findIndex((m) => !m.options.length);
+    if (bare >= 0) { $(`[data-meal="${bare}"]`, el)?.scrollIntoView({ block: 'center' }); return `${P.food.meals[bare].name || `Meal ${bare + 1}`} has no foods yet. Fill in its first option, or remove the meal.`; }
     if (!P.food.meals.length) return 'Add at least one meal.';
     return '';
   }
   fillWords(); drawDays(); drawMeals(); fillWords();
   el.oninput = (e) => { if (e.target.closest('[data-meals],[data-t]')) { sum(); fillWords(); } };
   el.refreshDiet = sum;
-  el.onclick = (e) => {
+  el.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b || !el.contains(b)) return;
     const D = b.dataset; let act = null; let area = drawDays;
     if ('addDay' in D) act = () => P.days.push({ day: DAYS.map((x) => x[0]).find((k) => !P.days.some((d) => d.day === k)) || 'mon', tab: 'Train', title: '', note: '', items: [{ ex: 'squat', sets: 3, reps: '8–10' }] });
-    else if (D.rmDay) act = () => P.days.splice(D.rmDay, 1);
+    else if (D.rmDay) { const d = P.days[D.rmDay]; if (d.items.length && !(await confirmDialog({ title: `Remove ${d.tab || d.title || 'this day'}?`, body: `Its ${d.items.length} exercises go too. Nothing changes for the client until you publish.`, confirm: 'Remove day' }))) return; act = () => P.days.splice(P.days.indexOf(d), 1); }
+    else if (D.upEx) act = () => { const [i, j] = D.upEx.split(':').map(Number); const a = P.days[i].items; [a[j - 1], a[j]] = [a[j], a[j - 1]]; };
     else if (D.addEx) act = () => P.days[D.addEx].items.push({ ex: 'row', sets: 3, reps: '8–10' });
     else if (D.addHold) act = () => P.days[D.addHold].items.push({ ex: 'plank', sets: 3, time: '45 s' });
     else if (D.addCardio) act = () => P.days[D.addCardio].items.push({ ex: 'walk', dose: '15 min', detail: '' });

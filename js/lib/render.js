@@ -2,6 +2,9 @@
 import { html, raw, label, fmtNum, safeUrl, esc } from './util.js';
 import { publicFileUrl } from './rest.js';
 
+// "soaked 3 to 4 hours" in the ingredients belongs in the time line too.
+const soak = (r) => (r.ingredients || []).map((i) => /soaked (?:for )?(\d+(?: to \d+)? (?:hours?|minutes?)|overnight)/i.exec(i.item || '')?.[1]).find(Boolean) || '';
+
 // Before and after photos in one frame, with a handle to drag between them.
 export function comparePhotos(t, eager = false) {
   const before = publicFileUrl('transformations', t.before_image_url);
@@ -49,7 +52,7 @@ export function reviewCard(r) {
 export function planCards(plans) {
   if (!plans?.length) return html`<div class="empty"><h3>Plans are being updated</h3><p>Tell me about your goal and I will suggest the right length on our call.</p><p><a class="btn btn-primary btn-sm" href="/book">Start your transformation</a></p></div>`;
   return plans.map((p) => html`<article class="plan ${p.highlight ? 'highlight' : ''}">
-    ${p.highlight ? html`<span class="tag tag-yellow" style="align-self:flex-start">Most chosen</span>` : ''}
+    ${p.highlight ? html`<span class="tag tag-yellow" style="align-self:flex-start">Recommended</span>` : ''}
     <h3>${p.name}</h3>
     <div class="price">${p.price ? p.price : html`<span style="font-size:1.05rem">Price on your intro call</span>`}${p.duration ? html` <small>${p.duration}</small>` : ''}</div>
     ${p.summary ? html`<p class="muted" style="margin:0">${p.summary}</p>` : ''}
@@ -140,7 +143,7 @@ export function recipeDetail(r, related = []) {
         <div><b>${fmtNum(r.carbs_g)} g</b><span>carbs</span></div>
         <div><b>${fmtNum(r.fat_g)} g</b><span>fat</span></div>
       </div>
-      <p class="small muted" style="margin-top:10px">Per serving. Serves ${r.servings}. Prep ${r.prep_minutes || 0} min${r.cook_minutes ? html`, cook ${r.cook_minutes} min` : ''}.</p>
+      <p class="small muted" style="margin-top:10px">Per serving. Serves ${r.servings}. Prep ${r.prep_minutes || 0} min${r.cook_minutes ? html`, cook ${r.cook_minutes} min` : ''}${soak(r) ? `, plus ${soak(r)} of soaking` : ''}.</p>
       <div class="cluster no-print" style="margin-top:18px" data-recipe-actions>
         <button class="btn btn-ghost btn-sm" type="button" data-print>Save as PDF</button>
         <button class="btn btn-ghost btn-sm" type="button" data-share>Share</button>

@@ -1,4 +1,4 @@
-import { $, html, setHTML } from '../lib/util.js';
+import { $, $$, html, setHTML } from '../lib/util.js';
 import { initSite } from '../lib/site.js';
 import { select, rpc } from '../lib/rest.js';
 import { transformationCard, reviewCard, planCards, faqList, coachStory, coachPhoto } from '../lib/render.js';
@@ -40,6 +40,12 @@ if (photo) {
 }
 setHTML($('[data-plans]'), planCards(settings.plans));
 setHTML($('[data-faq]'), faqList(settings.faq));
+if (settings.booking?.mode === 'paid') $$('[data-free-call]').forEach((x) => { x.hidden = true; });
+// Links such as /#faq: plans, results and reviews load above it, so go there again once they are in.
+const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+let left = false; if (target) for (const ev of ['touchstart', 'wheel', 'keydown', 'mousedown']) addEventListener(ev, () => { left = true; }, { once: true, passive: true });
+const toTarget = () => { if (target && !left) target.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+toTarget();
 
 setHTML($('[data-videos]'), latestVideos(settings, 3).map(videoCard));
 fixThumbs($('[data-videos]'));
@@ -57,3 +63,4 @@ if (reviews.status === 'fulfilled' && reviews.value?.length) {
   setHTML($('[data-reviews-list]'), reviews.value.map(reviewCard));
   $('[data-reviews]').hidden = false;
 }
+toTarget();

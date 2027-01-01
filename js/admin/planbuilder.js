@@ -150,12 +150,12 @@ export async function renderPlanTab(el, c) {
     : html`<p class="muted small">No training days yet. Add a day, then its exercises.</p>`);
   drawW();
   $('[data-add-day]', el).addEventListener('click', () => { readW(); W.days.push({ name: `Day ${W.days.length + 1}`, focus: '', exercises: [{ name: '', sets: '3', reps: '8-12', rest: '90 s' }] }); drawW(); touch($('[data-wform]', el)); });
-  $('[data-days]', el).addEventListener('click', (e) => {
+  $('[data-days]', el).addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
     readW();
     if (b.dataset.addEx) W.days[b.dataset.addEx].exercises.push({ name: '', sets: '3', reps: '8-12', rest: '90 s' });
     else if (b.dataset.rmEx) { const [i, j] = b.dataset.rmEx.split(':').map(Number); W.days[i].exercises.splice(j, 1); }
-    else if (b.dataset.rmDay) W.days.splice(Number(b.dataset.rmDay), 1);
+    else if (b.dataset.rmDay) { const i = Number(b.dataset.rmDay); if (W.days[i].exercises.some((x) => x.name) && !(await confirmDialog({ title: `Remove ${W.days[i].name || `day ${i + 1}`}?`, body: `Its ${W.days[i].exercises.length} exercises go too. Nothing changes for the client until you save.`, confirm: 'Remove day' }))) return; W.days.splice(i, 1); }
     else if (b.dataset.mvDay) { const i = Number(b.dataset.mvDay); [W.days[i - 1], W.days[i]] = [W.days[i], W.days[i - 1]]; }
     else return;
     drawW(); touch($('[data-wform]', el));
@@ -196,8 +196,8 @@ export async function renderPlanTab(el, c) {
     setHTML($('[data-subs]', el), N.substitutions.map((s, i) => html`<div class="cluster" data-sub style="margin-bottom:8px"><input class="input" data-s="swap" value="${s.swap}" placeholder="Instead of, e.g. 100 g paneer" style="flex:1;min-height:40px" aria-label="Instead of"><input class="input" data-s="with" value="${s.with}" placeholder="Have, e.g. 150 g tofu or 3 eggs" style="flex:1;min-height:40px" aria-label="Swap with"><button class="icon-btn" type="button" data-rm-sub="${i}"><span class="sr-only">Remove swap</span>&times;</button></div>`));
   };
   drawN();
-  $('[data-add-meal]', el).addEventListener('click', () => { readN(); N.meals.push({ name: ['Breakfast', 'Lunch', 'Evening snack', 'Dinner'][N.meals.length] || 'Meal', items: [{ food: '', quantity: '' }] }); drawN(); });
-  $('[data-add-sub]', el).addEventListener('click', () => { readN(); N.substitutions.push({ swap: '', with: '' }); drawN(); });
+  $('[data-add-meal]', el).addEventListener('click', () => { readN(); N.meals.push({ name: ['Breakfast', 'Lunch', 'Evening snack', 'Dinner'][N.meals.length] || 'Meal', items: [{ food: '', quantity: '' }] }); drawN(); touch($('[data-nform]', el)); });
+  $('[data-add-sub]', el).addEventListener('click', () => { readN(); N.substitutions.push({ swap: '', with: '' }); drawN(); touch($('[data-nform]', el)); });
   $('[data-nform]', el).addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.type === 'submit') return;
     if (!(b.dataset.addItem || b.dataset.rmItem || b.dataset.rmMeal || b.dataset.rmSub)) return;
@@ -225,7 +225,7 @@ export async function renderPlanTab(el, c) {
     if (!src) { toast('That client has no active training plan.', 'error'); e.target.value = ''; return; }
     W.title = src.title; W.notes = src.notes || ''; W.days = structuredClone(src.days);
     $('[data-wform]', el).elements.title.value = W.title; $('[data-wform]', el).elements.notes.value = W.notes;
-    drawW(); toast('Copied. Review and save to assign it.'); e.target.value = '';
+    drawW(); touch($('[data-wform]', el)); toast('Copied. Review and save to assign it.'); e.target.value = '';
   });
   $('[data-copy-n]', el).addEventListener('change', async (e) => {
     if (!e.target.value) return;
@@ -233,13 +233,17 @@ export async function renderPlanTab(el, c) {
     if (!src) { toast('That client has no active nutrition plan.', 'error'); e.target.value = ''; return; }
     Object.assign(N, { title: src.title, notes: src.notes || '', restrictions: src.restrictions || '', meals: structuredClone(src.meals), substitutions: structuredClone(src.substitutions || []) });
     const f = $('[data-nform]', el).elements; f.title.value = N.title; f.notes.value = N.notes; f.restrictions.value = N.restrictions;
-    drawN(); toast('Copied. Review and save to assign it.'); e.target.value = '';
+    drawN(); touch($('[data-nform]', el)); toast('Copied. Review and save to assign it.'); e.target.value = '';
   });
+  const waiting = (mine) => $$('form[data-unsaved]', el).some((f) => f !== $(mine, el));
+  const STOP = 'Save your other changes on this page first. Archiving reloads it.';
   $('[data-archive-w]', el)?.addEventListener('click', async () => {
+    if (waiting('[data-wform]')) { toast(STOP, 'error'); return; }
     if (!(await confirmDialog({ title: 'Archive training plan?', body: 'It disappears from the client\'s portal but is kept in the database. You can then build a new one.', confirm: 'Archive', danger: false }))) return;
     await q(supa.from('workout_plans').update({ is_active: false }).eq('id', workout.id)); renderPlanTab(el, c);
   });
   $('[data-archive-n]', el)?.addEventListener('click', async () => {
+    if (waiting('[data-nform]')) { toast(STOP, 'error'); return; }
     if (!(await confirmDialog({ title: 'Archive nutrition plan?', body: 'It disappears from the client\'s portal but is kept in the database.', confirm: 'Archive', danger: false }))) return;
     await q(supa.from('nutrition_plans').update({ is_active: false }).eq('id', nutrition.id)); renderPlanTab(el, c);
   });
@@ -263,7 +267,7 @@ function suggestModal(c, weight, tf, after) {
       if (!r.ok) throw new Error(Object.values(r.errors)[0]);
       const t = tf.elements;
       t.daily_calories.value = r.target; t.protein_g.value = r.protein; t.carbs_g.value = r.carbs; t.fat_g.value = r.fat;
-      after(); toast('Filled in. Save targets to apply.');
+      after(); touch(tf); toast('Filled in. Save targets to apply.');
     },
   });
   const calc = (f) => calorieTargets({ sex: f.elements.sex.value, age: Number(f.elements.age.value), heightCm: Number(f.elements.height.value), weightKg: Number(f.elements.weight.value), activity: f.elements.activity.value, goal: f.elements.goal.value });

@@ -29,8 +29,8 @@ test('every food has an answer, a reason and a real source', () => {
 });
 test('food search understands everyday words', () => {
   const top = (q) => findFoods(q)[0]?.id;
-  for (const [q, id] of [['sprouts', 'sprouts'], ['Sprout', 'sprouts'], ['moong sprouts', 'sprouts'], ['anda', 'eggs'], ['curd', 'dahi'], ['daal', 'dal'], ['spinach', 'palak'], ['badam', 'almonds'], ['turmeric', 'haldi'], ['tea', 'chai'], ['chapati', 'roti'], ['protein powder', 'whey'], ['peanut butter', 'peanuts'], ['soya', 'soya'], ['chicken', 'chicken'], ['palak paneer', 'palak-paneer'], ['khichdi', 'rice'], ['boiled egg', 'eggs']]) assert.equal(top(q), id, q);
-  assert.deepEqual(findFoods('pizza'), []); assert.deepEqual(findFoods(''), []);
+  for (const [q, id] of [['sprouts', 'sprouts'], ['Sprout', 'sprouts'], ['moong sprouts', 'sprouts'], ['anda', 'eggs'], ['curd', 'dahi'], ['daal', 'dal'], ['spinach', 'palak'], ['badam', 'almonds'], ['turmeric', 'haldi'], ['tea', 'chai'], ['chapati', 'roti'], ['protein powder', 'whey'], ['peanut butter', 'peanuts'], ['soya', 'soya'], ['chicken', 'chicken'], ['palak paneer', 'palak-paneer'], ['khichdi', 'khichdi'], ['dal rice', 'dal'], ['पनीर', 'paneer'], ['spinnach', 'palak'], ['boiled egg', 'eggs']]) assert.equal(top(q), id, q);
+  assert.deepEqual(findFoods('sushi'), []); assert.deepEqual(findFoods(''), []);
 });
 test('the service worker is current and never stores private data', () => {
   const sw = readFileSync(at('sw.js'), 'utf8'); assert.equal(sw, swSource(), 'run node scripts/build-sw.mjs');

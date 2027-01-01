@@ -30,6 +30,7 @@ async function newContext(width) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, deviceScaleFactor: 1, isMobile: width < 600, hasTouch: width < 600 });
   await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   // Stand-in thumbnails: E2E_THUMBS is a folder with <videoId>.jpg files, otherwise a plain picture.
+  await ctx.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' })); // used by plan pages only
   await ctx.route('https://i.ytimg.com/**', async (r) => r.fulfill({ status: 200, contentType: 'image/png', body: await readFile(join(process.env.E2E_THUMBS || '/none', `${r.request().url().split('/')[4]}.jpg`)).catch(() => readFile(join(root, 'assets/og-default.png'))) }));
   await ctx.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fakeClient }));
   await ctx.route('https://trerqtscrsrlcfsnfetn.supabase.co/**', async (r) => {

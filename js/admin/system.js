@@ -156,8 +156,8 @@ route('emails', async (view) => {
   setHTML(view, html`
     <div class="page-intro"><div><h2>Email log</h2><p>Every notification email the platform has queued or sent.</p></div>
       <div class="cluster"><button class="btn btn-ghost btn-sm" type="button" data-kick>Send queued now</button></div></div>
-    ${rows.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Queued</th><th>To</th><th>Subject</th><th>Status</th><th>Details</th><th></th></tr></thead>
-    <tbody>${rows.map((r) => html`<tr><td>${timeAgo(r.created_at)}</td><td>${r.to_email}</td><td>${r.subject}<div class="small muted">${r.template}</div></td><td>${statusTag(r.status, r.status)}</td><td class="small">${r.sent_at ? `Sent ${fmtDateTime(r.sent_at)}` : ''}${r.last_error ? html`<span style="color:#F4A08D">${r.last_error}</span>` : ''}${r.attempts > 1 ? ` · ${r.attempts} attempts` : ''}</td>
+    ${rows.length ? html`<div class="table-wrap"><table class="table cards-sm"><thead><tr><th>Queued</th><th>To</th><th>Subject</th><th>Status</th><th>Details</th><th></th></tr></thead>
+    <tbody>${rows.map((r) => html`<tr><td>${timeAgo(r.created_at)}</td><td data-l="To">${r.to_email}</td><td data-l="Subject">${r.subject}<div class="small muted">${r.template}</div></td><td>${statusTag(r.status, r.status)}</td><td class="small">${r.sent_at ? `Sent ${fmtDateTime(r.sent_at)}` : ''}${r.last_error ? html`<span style="color:#F4A08D">${r.last_error}</span>` : ''}${r.attempts > 1 ? ` · ${r.attempts} attempts` : ''}</td>
       <td>${r.status === 'failed' || r.status === 'skipped' ? html`<button class="btn btn-quiet btn-sm" type="button" data-retry="${r.id}">Retry</button>` : ''}</td></tr>`)}</tbody></table></div>`
     : html`<div class="empty"><h3>No emails yet</h3><p>Emails are queued when someone submits an enquiry, signs up, checks in, and so on.</p></div>`}`);
   const kick = () => fetch(`${SUPABASE_URL}/functions/v1/send-email`, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: '{}' }).then((r) => r.json()).catch(() => null);

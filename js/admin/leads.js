@@ -5,7 +5,9 @@ import { getSettings } from '../lib/settings.js';
 
 route('leads', async (view, filter = '') => {
   let rows = await q(supa.from('leads').select('*').order('created_at', { ascending: false }).limit(1000));
-  const state = { status: filter || 'open', term: '' };
+  const kept = (() => { try { return JSON.parse(sessionStorage.getItem('leads-view') || 'null'); } catch { return null; } })();
+  const state = { status: 'open', term: '', ...kept, ...(filter ? { status: filter } : {}) };
+  const keep = () => { try { sessionStorage.setItem('leads-view', JSON.stringify(state)); } catch { /* private mode */ } };
   setHTML(view, html`
     <div class="page-intro"><div><h2>Leads</h2><p>Every enquiry from the website, newest first.</p></div>
       <div class="cluster"><button class="btn btn-ghost btn-sm" type="button" data-add>Add lead</button><button class="btn btn-quiet btn-sm" type="button" data-csv>Export CSV</button></div></div>
@@ -17,7 +19,7 @@ route('leads', async (view, filter = '') => {
       </select>
     </div>
     <div data-list></div>`);
-  $('[data-status]').value = state.status;
+  $('[data-status]').value = state.status; $('[data-q]').value = state.term;
   const draw = () => {
     const t = state.term.toLowerCase();
     const list = rows.filter((r) => (state.status === 'open' ? ['new', 'contacted', 'consult_booked'].includes(r.status) : !state.status || r.status === state.status)
@@ -30,8 +32,8 @@ route('leads', async (view, filter = '') => {
       : html`<div class="empty"><h3>No leads here</h3><p>${rows.length ? 'Try another filter.' : 'Enquiries from the Start your transformation form will appear here.'}</p></div>`);
     rowLinks(view);
   };
-  $('[data-q]').addEventListener('input', debounce((e) => { state.term = e.target.value; draw(); }, 150));
-  $('[data-status]').addEventListener('change', (e) => { state.status = e.target.value; draw(); });
+  $('[data-q]').addEventListener('input', debounce((e) => { state.term = e.target.value; keep(); draw(); }, 150));
+  $('[data-status]').addEventListener('change', (e) => { state.status = e.target.value; keep(); draw(); });
   $('[data-csv]').addEventListener('click', () => downloadFile(`leads-${ymd()}.csv`, toCSV(rows.map(({ utm, ...r }) => ({ ...r, utm: utm ? JSON.stringify(utm) : '' }))), 'text/csv'));
   $('[data-add]').addEventListener('click', () => openModal({
     title: 'Add a lead',

@@ -65,13 +65,14 @@ export function calorieTargets(input) {
 
   // No calorie deficit for people who are underweight or under 18: maintenance instead, and say why.
   const bmiNow = weightKg / (heightCm / 100) ** 2;
-  const held = g.adjust < 0 && bmiNow < 18.5 ? 'underweight' : g.adjust < 0 && age < 18 ? 'young' : null;
-  const adjust = held ? 0 : g.adjust;
-
+  let held = g.adjust < 0 && bmiNow < 18.5 ? 'underweight' : g.adjust < 0 && age < 18 ? 'young' : null;
   const bmr = bmrMifflin({ sex, weightKg, heightCm, age });
   const bmrKatchValue = bodyFatPct ? bmrKatch({ weightKg, bodyFatPct }) : null;
   const tdee = bmr * act.factor;
   const floor = sex === 'female' ? 1200 : 1500;
+  // Small or older people can have a maintenance close to the safe minimum. Then there is no deficit left to suggest.
+  if (!held && g.adjust < 0 && tdee - floor < 50) held = 'small';
+  const adjust = held ? 0 : g.adjust;
   let target = tdee * (1 + adjust);
   let floored = false;
   if (adjust < 0 && target < Math.max(floor, bmr)) { target = Math.max(floor, bmr); floored = true; }

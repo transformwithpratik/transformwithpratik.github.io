@@ -1,5 +1,6 @@
 // Shared behaviour for public pages: header, mobile menu, current-page link,
 // contact links from settings, and a "My portal" link when signed in.
+import { onBack } from './back.js';
 import { $, $$, safeUrl, waLink } from './util.js';
 import { getSettings } from './settings.js';
 import { drawWhenSeen } from './motion.js';
@@ -17,12 +18,16 @@ function initHeader() {
   const menu = $('[data-menu]');
   const openBtn = $('[data-menu-open]');
   const closeBtn = $('[data-menu-close]');
-  const open = () => { menu.hidden = false; openBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; closeBtn.focus(); };
-  const close = () => { menu.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; openBtn.focus(); };
+  // preventScroll: without it the page behind jumps a little every time the menu opens or closes.
+  let done = () => {};
+  const shut = () => { menu.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; };
+  const open = () => { menu.hidden = false; openBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; closeBtn.focus({ preventScroll: true }); done = onBack(shut); };
+  const close = () => { shut(); done(); openBtn.focus({ preventScroll: true }); };
   openBtn?.addEventListener('click', open);
   closeBtn?.addEventListener('click', close);
   menu?.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  $$('a', menu).forEach((a) => a.addEventListener('click', () => { menu.hidden = true; document.body.style.overflow = ''; }));
+  // A link in the menu first takes the menu out of the history, so Back from the next page comes straight here.
+  $$('a', menu).forEach((a) => a.addEventListener('click', (e) => { shut(); if (e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank') { done(); return; } e.preventDefault(); done(() => { location.href = a.href; }); }));
 
   const path = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/(.)\/$/, '$1');
   $$('.nav-list a, .mobile-nav ul a').forEach((a) => {

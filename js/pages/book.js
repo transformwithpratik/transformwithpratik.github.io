@@ -3,6 +3,7 @@
 import { $, $$, html, raw, setHTML, formToObject, showErrors, clearErrors, busy, waLink, ymd, confirmDialog } from '../lib/util.js';
 import { initSite } from '../lib/site.js';
 import { rpc } from '../lib/rest.js';
+import { wantsFeet, rememberFeet, toFeet, toCm } from '../lib/height.js';
 
 const form = $('#leadForm');
 const DRAFT = 'twp-lead-draft';
@@ -16,6 +17,8 @@ const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const away = timeOf(Date.now(), here) !== timeOf(Date.now(), IST);
 
 const state = { booking: null, slot: '', day: '', enquiry: false };
+let feet = wantsFeet();
+const cmBox = form.elements.height_cm; const ftBox = $('[data-ft]', form); const inBox = $('[data-inch]', form);
 const params = new URLSearchParams(location.search);
 const [settings] = await Promise.all([initSite(), loadSlots()]);
 const wa = settings.contact?.whatsapp;
@@ -38,7 +41,8 @@ function drawSlots(el, { slot = '', onPick }) {
     setHTML(el, html`<div class="day-row" role="group" aria-label="Day">${days.map((d) => { const s = slots.find((x) => dayKey(x) === d); return html`<button class="day-chip" type="button" data-day="${d}" aria-pressed="${d === state.day}"><span>${fmt(s, { weekday: 'short' })}</span><b>${fmt(s, { day: 'numeric' })}</b><span>${fmt(s, { month: 'short' })}</span></button>`; })}</div>
       ${groups.map(([n, list]) => html`<fieldset class="slot-group"><legend>${n}</legend><div class="slots">${list.map((s) => html`<label class="choice"><input type="radio" name="slot" value="${s}" ${s === slot ? raw('checked') : ''}><span>${timeOf(s)}${away ? html`<small>${timeOf(s, here)} your time</small>` : ''}</span></label>`)}</div></fieldset>`)}
       <p class="hint">Times are in India time (IST). Each call is ${state.booking.minutes || 30} minutes.</p>`);
-    $('.day-chip[aria-pressed="true"]', el)?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    // Only the row of days moves, never the page.
+    const bar = $('.day-row', el); const on = $('.day-chip[aria-pressed="true"]', el); if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
   };
   draw();
   el.onclick = (e) => { const b = e.target.closest('[data-day]'); if (b) { state.day = b.dataset.day; draw(); $(`[data-day="${state.day}"]`, el)?.focus({ preventScroll: true }); } };
@@ -98,18 +102,35 @@ function startBooking() {
     drawSlots($('[data-slots]'), { onPick: (s) => { state.slot = s; state.enquiry = false; showErrors(form, {}); label(); } });
   } else enquiryOnly();
 
+  initHeight();
+  const plan = (settings.plans || []).find((p) => p.name === params.get('plan'));
+  if (plan) { const el = $('[data-picked-plan]'); setHTML(el, html`<span>Plan you picked: <b>${plan.name}</b>. You can change your mind on the call.</span>`); el.hidden = false; }
+
   // Prefill: saved draft first, then URL params (from the calculator or a plan button)
   try { fill(JSON.parse(sessionStorage.getItem(DRAFT) || 'null')); } catch { /* ignore */ }
   fill({ age: params.get('age'), height_cm: params.get('height_cm'), weight_kg: params.get('weight_kg'), goal: params.get('goal'), plan_interest: params.get('plan') });
+  showHeight();
   form.addEventListener('input', () => { try { const d = formToObject(form); delete d.consent; delete d.slot; sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch { /* ignore */ } });
 
   // The phone's Back button goes back one step, not off the page.
+  if (history.state?.step) history.replaceState(null, '');
   const forward = () => { goTo(2); history.pushState({ step: 2 }, ''); };
-  window.addEventListener('popstate', () => { if ($('[data-form-view]').hidden) return; clearErrors(form); goTo(1); });
-  $('[data-next]').addEventListener('click', () => { if (!state.slot) { showErrors(form, { slot: 'Pick a time to continue.' }); return; } forward(); });
+  window.addEventListener('popstate', () => { const n = history.state?.step === 2 ? 2 : 1; if ($('[data-form-view]').hidden || n === state.step || $('.stepper', form).hidden) return; clearErrors(form); goTo(n); });
+  $('[data-next]').addEventListener('click', () => { if (!state.slot) { show({ slot: 'Pick a time to continue.' }); return; } forward(); });
   $('[data-no-slot]').addEventListener('click', () => { state.slot = ''; state.enquiry = true; $$('[name="slot"]', form).forEach((x) => { x.checked = false; }); clearErrors(form); forward(); });
   $$('[data-back]', form).forEach((x) => x.addEventListener('click', () => { if (history.state?.step === 2) history.back(); else { clearErrors(form); goTo(1); } }));
   form.addEventListener('submit', onSubmit);
+}
+
+// Height in cm or in feet and inches. The form always sends cm.
+function showHeight() {
+  $('[data-in-cm]', form).hidden = feet; $('[data-in-feet]', form).hidden = !feet; $('[data-height-switch]', form).textContent = feet ? 'Use cm' : 'Use feet';
+  if (feet && cmBox.value) { const h = toFeet(cmBox.value); ftBox.value = String(h.ft); inBox.value = String(h.inch); }
+}
+function initHeight() {
+  const read = () => { const cm = toCm(ftBox.value, inBox.value); cmBox.value = cm || ''; };
+  ftBox.addEventListener('input', read); inBox.addEventListener('input', read);
+  $('[data-height-switch]', form).addEventListener('click', () => { feet = !feet; rememberFeet(feet); if (!feet && cmBox.value) cmBox.value = String(Math.round(Number(cmBox.value))); showHeight(); $(feet ? '[data-ft]' : '#l-height', form).focus({ preventScroll: true }); });
 }
 
 function enquiryOnly() {
@@ -140,7 +161,7 @@ function validate(d) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '')) e.email = 'Enter a valid email address.';
   if (digits.length < 10 || digits.length > 15) e.whatsapp = 'Enter a WhatsApp number with 10 to 15 digits, including country code if outside India.';
   if (!between(d.age, 16, 90)) e.age = 'Age must be between 16 and 90.';
-  if (!between(d.height_cm, 120, 230)) e.height_cm = 'Height must be between 120 and 230 cm.';
+  if (!between(d.height_cm, 120, 230)) e.height_cm = feet ? 'Enter your height, for example 5 ft 8 in.' : 'Height must be between 120 and 230 cm. Know it in feet? Tap “Use feet”.';
   if (!between(d.weight_kg, 30, 300)) e.weight_kg = 'Weight must be between 30 and 300 kg.';
   if (!d.goal) e.goal = 'Choose a goal.';
   if (d.target_weight_kg && !between(d.target_weight_kg, 30, 300)) e.target_weight_kg = 'Target weight must be between 30 and 300 kg.';
@@ -151,21 +172,23 @@ function validate(d) {
 function label() {
   const box = $('[data-picked]', form);
   if (box) { box.hidden = !state.slot; $('span', box).textContent = state.slot ? `${longDay(state.slot)} at ${timeOf(state.slot)} IST` : ''; }
+  $('[data-times-field]', form).hidden = !state.enquiry;
   $('[data-submit-label]').textContent = state.enquiry ? 'Send my details' : 'Book my call';
 }
 
 function goTo(step, move = true) {
+  state.step = step;
   $$('[data-step]', form).forEach((el) => { el.hidden = el.dataset.step !== String(step); });
   $$('[data-step-bar]').forEach((el) => el.classList.toggle('on', Number(el.dataset.stepBar) <= step));
-  $('[data-step-label]').textContent = step === 1 ? 'Step 1 of 2: Pick a time' : 'Step 2 of 2: About you';
+  $('[data-step-label]').textContent = step === 1 ? 'Step 1 of 2: Pick a time' : state.enquiry ? 'Step 2 of 2: Times that suit you, and a little about you' : 'Step 2 of 2: About you';
   label();
   if (!move) return;
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $(step === 1 ? '[data-step="1"] .day-chip' : '#l-name', form)?.focus({ preventScroll: true });
+  $(step === 1 ? '[data-step="1"] .day-chip' : state.enquiry ? '#l-times' : '#l-name', form)?.focus({ preventScroll: true });
 }
 
 function show(errors) {
-  if (errors.slot) { goTo(1); showErrors(form, errors); return false; }
+  if (errors.slot) { goTo(1, false); showErrors(form, errors, { quiet: true }); $('#e-slot').scrollIntoView({ block: 'center' }); return false; }
   if (errors.target_weight_kg || ['allergies', 'medical_notes', 'message', 'biggest_challenge', 'start_date'].some((k) => errors[k])) $('.more-details', form).open = true;
   return showErrors(form, errors);
 }
@@ -173,6 +196,8 @@ function show(errors) {
 async function onSubmit(e) {
   e.preventDefault();
   const d = formToObject(form); delete d.slot;
+  const times = state.enquiry ? d.call_times : ''; delete d.call_times;
+  if (times) d.message = `Times that suit me for a call: ${times}${d.message ? `\n\n${d.message}` : ''}`.slice(0, 2000);
   const errors = validate(d);
   if (!state.enquiry && !state.slot) errors.slot = 'Pick a time to continue.';
   if (!show(errors)) return;

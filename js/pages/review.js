@@ -1,4 +1,4 @@
-import { $, $$, setHTML, formToObject, showErrors, busy } from '../lib/util.js';
+import { $, $$, setHTML, formToObject, showErrors, clearErrors, busy } from '../lib/util.js';
 import { initSite } from '../lib/site.js';
 import { rpc, uploadStoryPhoto } from '../lib/rest.js';
 import { reviewCard } from '../lib/render.js';
@@ -59,14 +59,28 @@ function check(n) {
   return e;
 }
 
-$$('[data-next]').forEach((b) => b.addEventListener('click', () => { if (showErrors(form, check(step))) show(step === 1 && skipsStory() ? 3 : step + 1); }));
-$$('[data-prev]').forEach((b) => b.addEventListener('click', () => { showErrors(form, {}); show(step === 3 && skipsStory() ? 1 : step - 1); }));
+// The phone's Back button goes back one step. The photos stay, because the page is never left.
+if (history.state?.step) history.replaceState(null, '');
+$$('[data-next]').forEach((b) => b.addEventListener('click', () => { if (!showErrors(form, check(step))) return; const n = step === 1 && skipsStory() ? 3 : step + 1; show(n); history.pushState({ step: n }, ''); }));
+$$('[data-prev]').forEach((b) => b.addEventListener('click', () => { if (history.state?.step === step) history.back(); else { showErrors(form, {}); show(step === 3 && skipsStory() ? 1 : step - 1); } }));
+window.addEventListener('popstate', () => { const n = history.state?.step || 1; if (n === step || $('[data-form-view]').hidden) return; clearErrors(form); show(n); });
+
+// Words typed so far survive a reload or a closed tab. Photos are never stored.
+const DRAFT = 'twp-review-draft';
+form.addEventListener('input', () => { try { const d = formToObject(form); for (const k of Object.keys(d)) if (/^consent/.test(k) || typeof d[k] === 'object') delete d[k]; sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch { /* private mode */ } });
 form.addEventListener('change', (e) => {
   if (e.target.name === 'rating') $('[data-star-word]').textContent = WORDS[Number(el.rating.value)] || '';
   if (e.target.name === 'is_anonymous') $('[data-name-field]').hidden = el.is_anonymous.checked;
   if (e.target.name === 'has_story') $('[data-story]').hidden = !wantsStory();
   if (e.target.name === 'consent_public') syncPublic();
 });
+
+try {
+  for (const [k, v] of Object.entries(JSON.parse(sessionStorage.getItem(DRAFT) || '{}'))) {
+    form.querySelectorAll(`[name="${CSS.escape(k)}"]`).forEach((x) => { if (x.type === 'radio') x.checked = x.value === v; else if (x.type === 'checkbox') x.checked = v === true; else if (x.type !== 'file') x.value = v; });
+  }
+  for (const n of ['rating', 'is_anonymous', 'has_story']) { const x = form.querySelector(`[name="${n}"]`); x?.dispatchEvent(new Event('change', { bubbles: true })); }
+} catch { /* start empty */ }
 
 // Fixing a field clears its message straight away.
 form.addEventListener('input', (e) => {
@@ -111,6 +125,7 @@ form.addEventListener('submit', async (e) => {
       $('[data-success-text]').textContent = d.consent_public === 'true'
         ? 'I will read it and publish it soon. Changed your mind? Message me any time and I will take it down.'
         : 'It stays private. I read every one, and it helps me coach better.';
+      try { sessionStorage.removeItem(DRAFT); } catch { /* private mode */ }
       $('[data-form-view]').hidden = true;
       const v = $('[data-success-view]'); v.hidden = false; v.focus(); window.scrollTo({ top: 0 });
     } catch (err) { showErrors(form, { form: err.message }); }

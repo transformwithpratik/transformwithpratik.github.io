@@ -72,23 +72,32 @@ export function clearErrors(form) {
 }
 
 // errors: { fieldName: 'message', form: 'general message' }
-export function showErrors(form, errors = {}) {
-  if (Object.keys(arguments[1] || {}).length) document.dispatchEvent(new Event('app:error'));
+// quiet: only mark the fields. Used while someone is typing, so the page and the cursor stay where they are.
+const seen = (el) => !!el && el.offsetParent !== null;
+export function showErrors(form, errors = {}, { quiet = false } = {}) {
+  if (Object.keys(errors).length) document.dispatchEvent(new Event('app:error'));
   clearErrors(form);
   let first = null;
   for (const [name, msg] of Object.entries(errors)) {
     if (name === 'form') continue;
-    const input = form.querySelector(`[name="${CSS.escape(name)}"]`);
+    const named = form.querySelector(`[name="${CSS.escape(name)}"]`);
+    // Height in feet has its own boxes: point at the one on screen, not at the hidden one.
+    const input = !named || seen(named) ? named : [...(named.closest('.field, fieldset')?.querySelectorAll('input, select, textarea') || [])].find(seen) || named;
     const slot = form.querySelector(`[data-error-for="${CSS.escape(name)}"]`);
     if (input) { input.setAttribute('aria-invalid', 'true'); if (slot?.id) input.setAttribute('aria-describedby', slot.id); }
     if (slot) slot.textContent = msg;
     // The message goes away as soon as the field is changed.
-    form.querySelectorAll(`[name="${CSS.escape(name)}"]`).forEach((el) => el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); if (slot) slot.textContent = ''; const g = form.querySelector('[data-error-for="form"]'); if (g) g.textContent = ''; }, { once: true }));
+    new Set([input, ...form.querySelectorAll(`[name="${CSS.escape(name)}"]`)].filter(Boolean)).forEach((el) => el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); if (slot) slot.textContent = ''; const g = form.querySelector('[data-error-for="form"]'); if (g) g.textContent = ''; }, { once: true }));
     if (!first) first = input || slot;
   }
   const general = form.querySelector('[data-error-for="form"]');
   if (general) general.textContent = errors.form || (Object.keys(errors).length ? 'Please fix the highlighted fields.' : '');
-  if (first?.focus) first.focus({ preventScroll: false });
+  if (first && !quiet) {
+    first.focus?.({ preventScroll: true });
+    // The whole field with its label and message, clear of the top bar and the bar at the bottom.
+    const box = first.closest('.field, fieldset') || first; const r = box.getBoundingClientRect();
+    if (r.top < 84 || r.bottom > innerHeight - 90) box.scrollIntoView({ block: 'center' });
+  }
   return Object.keys(errors).length === 0;
 }
 
