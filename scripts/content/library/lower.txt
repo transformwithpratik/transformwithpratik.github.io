@@ -1,52 +1,4 @@
 # Exercise library source: lower back, legs, glutes, calves, core, full body, mobility. Same format as upper.txt.
-@deadlift | Barbell deadlift | lowerback | glutes, hamstrings, upper back, grip | barbell | intermediate | 3 sets of 3 to 6
-Lifting a weight off the floor with your whole body. Learn the hinge with a Romanian deadlift first.
-1 Stand with the bar over the middle of your feet and grip it just outside your legs.
-1 Bend until your shins touch the bar, chest up and back flat.
-1 Take a big breath, brace, and push the floor away.
-1 Stand tall with the bar close to your legs, then lower it the same way.
-+ Pull the slack out of the bar before you lift
-+ Bar stays against your legs
-+ Hips and shoulders rise together
-! Rounding the lower back
-! Jerking the bar off the floor
-= trap-bar-deadlift, romanian-deadlift, back-extension
-@trap-bar-deadlift | Trap-bar deadlift | lowerback | glutes, quads, hamstrings, grip | barbell | beginner | 3 sets of 5 to 8
-You stand inside the bar, so the weight is in line with your body. Easier to learn than a barbell deadlift.
-1 Step into the middle of the bar and hold the handles.
-1 Bend your knees and hips with your chest up.
-1 Brace and push the floor away until you stand tall.
-1 Lower with control, hips and knees together.
-+ High handles make it easier
-+ Weight through the whole foot
-+ Long arms, tight back
-! Letting the knees cave in
-! Looking up at the ceiling
-= deadlift, romanian-deadlift, goblet-squat
-@back-extension | Back extension | lowerback | glutes, hamstrings | machine | beginner | 3 sets of 10 to 15
-Builds the lower back muscles that keep you upright at a desk.
-1 Set the pad just below your hip bones so you can bend freely.
-1 Cross your arms on your chest and hinge down with a flat back.
-1 Squeeze your glutes to come up.
-1 Stop when your body is in a straight line.
-+ Move from the hips
-+ Slow on the way down
-+ Hold a plate once 15 reps are easy
-! Arching back past a straight line
-! Swinging up
-= superman, bird-dog, good-morning
-@superman | Superman | lowerback | glutes | bodyweight | beginner | 3 sets of 8 to 12
-A floor exercise for the lower back. No equipment needed.
-1 Lie face down with arms stretched ahead.
-1 Lift your arms, chest and legs a few inches off the floor.
-1 Hold for 2 to 3 seconds.
-1 Lower slowly.
-+ Reach long rather than high
-+ Look at the floor
-+ Squeeze your glutes
-! Throwing yourself up
-! Cranking the neck back
-= bird-dog, back-extension
 @bird-dog | Bird dog | lowerback | core, glutes | bodyweight | beginner | 3 sets of 8 each side, slow
 Teaches your trunk to stay still while your arms and legs move. Often used for stiff backs.
 1 Start on hands and knees with a flat back.
@@ -59,6 +11,54 @@ Teaches your trunk to stay still while your arms and legs move. Often used for s
 ! Arching the back to lift the leg higher
 ! Rushing
 = dead-bug, superman, plank
+@superman | Superman | lowerback | glutes | bodyweight | beginner | 3 sets of 8 to 12
+A floor exercise for the lower back. No equipment needed.
+1 Lie face down with arms stretched ahead.
+1 Lift your arms, chest and legs a few inches off the floor.
+1 Hold for 2 to 3 seconds.
+1 Lower slowly.
++ Reach long rather than high
++ Look at the floor
++ Squeeze your glutes
+! Throwing yourself up
+! Cranking the neck back
+= bird-dog, back-extension
+@back-extension | Back extension | lowerback | glutes, hamstrings | machine | beginner | 3 sets of 10 to 15
+Builds the lower back muscles that keep you upright at a desk.
+1 Set the pad just below your hip bones so you can bend freely.
+1 Cross your arms on your chest and hinge down with a flat back.
+1 Squeeze your glutes to come up.
+1 Stop when your body is in a straight line.
++ Move from the hips
++ Slow on the way down
++ Hold a plate once 15 reps are easy
+! Arching back past a straight line
+! Swinging up
+= superman, bird-dog, romanian-deadlift
+@trap-bar-deadlift | Trap-bar deadlift | lowerback | glutes, quads, hamstrings, grip | barbell | beginner | 3 sets of 5 to 8
+You stand inside the bar, so the weight is in line with your body. Easier to learn than a barbell deadlift.
+1 Step into the middle of the bar and hold the handles.
+1 Bend your knees and hips with your chest up.
+1 Brace and push the floor away until you stand tall.
+1 Lower with control, hips and knees together.
++ High handles make it easier
++ Weight through the whole foot
++ Long arms, tight back
+! Letting the knees cave in
+! Looking up at the ceiling
+= deadlift, romanian-deadlift, goblet-squat
+@deadlift | Barbell deadlift | lowerback | glutes, hamstrings, upper back, grip | barbell | intermediate | 3 sets of 3 to 6
+Lifting a weight off the floor with your whole body. Learn the hinge with a Romanian deadlift first.
+1 Stand with the bar over the middle of your feet and grip it just outside your legs.
+1 Bend until your shins touch the bar, chest up and back flat.
+1 Take a big breath, brace, and push the floor away.
+1 Stand tall with the bar close to your legs, then lower it the same way.
++ Pull the slack out of the bar before you lift
++ Bar stays against your legs
++ Hips and shoulders rise together
+! Rounding the lower back
+! Jerking the bar off the floor
+= trap-bar-deadlift, romanian-deadlift, back-extension
 @good-morning | Good morning | lowerback | hamstrings, glutes | barbell | advanced | 3 sets of 8 to 10
 A hinge with the bar on your back. Start with an empty bar and earn every kilo.
 1 Set a light bar on your upper back as for a squat.
@@ -68,6 +68,7 @@ A hinge with the bar on your back. Start with an empty bar and earn every kilo.
 + Flat back from start to finish
 + Hips go back, the chest follows
 + Small jumps in weight
++ Inside a rack, set the safety arms just below your lowest point
 ! Rounding under load
 ! Bending the knees into a squat
 = romanian-deadlift, back-extension, cable-pull-through
@@ -80,6 +81,7 @@ The bar sits in front, so you stay more upright and your quads do more.
 1 Drive up with your elbows leading.
 + Elbows up, chest up
 + Cross your arms if your wrists are stiff
++ Set the safety arms just below your lowest point
 + Knees forward is fine here
 ! Elbows dropping so the bar rolls
 ! Leaning forward
@@ -87,7 +89,7 @@ The bar sits in front, so you stay more upright and your quads do more.
 @goblet-squat | Goblet squat | quads | glutes, core | dumbbell | beginner | 3 sets of 8 to 12
 @bodyweight-squat | Bodyweight squat | quads | glutes | bodyweight | beginner | 3 sets of 12 to 20
 @hack-squat | Hack squat | quads | glutes | machine | intermediate | 3 sets of 8 to 12
-A machine squat with your back supported. Your quads work hard while your spine rests.
+A machine squat with your back supported. Your quads work hard and your lower back gets help from the pad.
 1 Put your back and hips flat on the pad, shoulders under the supports.
 1 Place your feet shoulder-width apart in the middle of the plate.
 1 Release the locks and lower as deep as you can with heels down.
@@ -105,7 +107,7 @@ A squat on rails. You can put your feet slightly forward, which helps if your an
 1 Lower until your thighs are about level with the floor or deeper.
 1 Push up, then lock the bar after your last rep.
 + Set the safety stops first
-+ Back stays in contact with the bar path
++ Chest up, back in one line
 + Knees follow your toes
 ! Feet so far forward that you slide
 ! Half squats with too much weight
@@ -135,7 +137,7 @@ Quads only. Good after squats or when your back needs a rest.
 ! Lifting off the seat
 = leg-press, wall-sit, split-squat
 @bulgarian-split-squat | Bulgarian split squat | quads | glutes, hamstrings | dumbbell | intermediate | 3 sets of 8 to 12 each leg
-@split-squat | Split squat (static lunge) | quads | glutes, hamstrings | bodyweight | beginner | 3 sets of 8 to 12 each leg
+@split-squat | Split squat (static lunge) | quads | glutes, hamstrings | dumbbell | beginner | 3 sets of 8 to 12 each leg
 A lunge that stays in place. Learn this before walking lunges or Bulgarian split squats.
 1 Take a long step forward and keep both feet where they are.
 1 Lower straight down until your back knee almost touches the floor.
@@ -143,7 +145,7 @@ A lunge that stays in place. Learn this before walking lunges or Bulgarian split
 1 Push up through the front foot.
 + Feet hip-width apart, like train tracks
 + Drop down, not forward
-+ Hold a wall for balance at first
++ Learn it with no weight, holding a wall for balance
 ! Front heel lifting
 ! Feet in one line, so you wobble
 = reverse-lunge, bulgarian-split-squat, step-up
@@ -209,15 +211,15 @@ Sitting stretches the hamstrings at the hip, which makes this one of the best cu
 + Control both directions
 ! Thigh pad too loose
 ! Short reps
-= lying-leg-curl, romanian-deadlift, nordic-curl
-@nordic-curl | Nordic hamstring curl | hamstrings | glutes, core | bodyweight | advanced | 3 sets of 3 to 6
+= lying-leg-curl, romanian-deadlift, stability-ball-leg-curl
+@nordic-curl | Nordic hamstring curl | hamstrings | glutes, core | bodyweight | advanced | 1 to 2 sets of 3 to 5, building up to 3 sets
 One of the hardest bodyweight leg exercises. Runners and footballers use it to protect their hamstrings.
 1 Kneel on a pad with your ankles held by a partner or a fixed bar.
 1 Keep a straight line from knees to head.
 1 Lower yourself forward as slowly as you can.
 1 Catch yourself with your hands and push back up.
 + Hips stay straight
-+ Only do 1 or 2 sets at first: the soreness is real
++ Add a set only when the soreness settles
 + A band around your chest makes it easier
 ! Bending at the hips
 ! Dropping straight away
@@ -233,7 +235,7 @@ A leg curl for home with a gym ball. Towels on a smooth floor work too.
 + One leg at a time when it gets easy
 ! Hips dropping
 ! Rushing the way out
-= lying-leg-curl, glute-bridge, nordic-curl
+= lying-leg-curl, glute-bridge, seated-leg-curl
 @hip-thrust | Hip thrust | glutes | hamstrings | barbell | beginner | 3 to 4 sets of 8 to 12
 @glute-bridge | Glute bridge | glutes | hamstrings | bodyweight | beginner | 3 sets of 12 to 20
 @single-leg-glute-bridge | Single-leg glute bridge | glutes | hamstrings, core | bodyweight | intermediate | 3 sets of 8 to 12 each leg
@@ -344,7 +346,7 @@ Trains the inner thighs, which help you control squats and lunges.
 ! Starting wider than you can control
 ! Slamming the pads together
 = curtsy-lunge, sumo-deadlift
-@standing-calf-raise | Standing calf raise | calves |  | bodyweight | beginner | 3 sets of 10 to 15
+@standing-calf-raise | Standing calf raise | calves |  | machine | beginner | 3 sets of 10 to 15
 @seated-calf-raise | Seated calf raise | calves |  | machine | beginner | 3 sets of 12 to 20
 Bent knees shift the work to the deeper calf muscle you use for walking and running.
 1 Sit with the pad on your lower thighs and the balls of your feet on the step.
@@ -392,7 +394,7 @@ Trains the front of your shins. Useful for runners and anyone who gets shin pain
 + Steady pace
 ! Bending the knees
 ! Dropping the toes
-= standing-calf-raise, ankle-mobility
+= ankle-mobility
 @plank | Plank | core | shoulders, glutes | bodyweight | beginner | 3 holds of 20 to 45 seconds
 @side-plank | Side plank | core | obliques, shoulders | bodyweight | beginner | 3 holds of 15 to 30 seconds each side
 @dead-bug | Dead bug | core | hip flexors | bodyweight | beginner | 3 sets of 8 each side, slow
@@ -419,7 +421,7 @@ The easiest way to add weight to your ab training.
 + Breathe out at the bottom
 ! Sitting back onto your heels
 ! Pulling with the arms
-= crunch, ab-wheel-rollout, hanging-knee-raise
+= crunch, hanging-knee-raise, reverse-crunch
 @reverse-crunch | Reverse crunch | core | hip flexors | bodyweight | beginner | 3 sets of 10 to 15
 Brings the hips to the ribs, which works the lower part of the abs.
 1 Lie on your back with knees bent over your hips.
@@ -649,7 +651,7 @@ For tight backs of the legs after sitting or training. Lying down keeps your bac
 + Mild stretch, never pain
 ! Pulling so hard that your hips lift
 ! Bouncing
-= calf-stretch, romanian-deadlift
+= worlds-greatest-stretch
 @doorway-chest-stretch | Doorway chest stretch | mobility | chest, front shoulders | bodyweight | beginner | 2 holds of 30 seconds
 Opens the chest after hours over a laptop. Any doorway works.
 1 Rest your forearms on both sides of a door frame, elbows at shoulder height.
@@ -697,7 +699,7 @@ A resting stretch for the back and shoulders.
 + Relax the neck
 ! Forcing your hips down
 ! Holding your breath
-= cat-cow, cobra-stretch
+= cat-cow, open-book
 @worlds-greatest-stretch | World's greatest stretch | mobility | hips, upper back, hamstrings | bodyweight | beginner | 4 to 5 each side
 Several stretches in one. The best warm-up if you only have two minutes.
 1 Step into a long lunge with both hands inside your front foot.
@@ -769,4 +771,4 @@ Undoes some of the bent-forward position of desk work.
 + Stop if it pinches your lower back
 ! Pushing through back pain
 ! Hips lifting off the floor
-= childs-pose, cat-cow, hip-flexor-stretch
+= hip-flexor-stretch, cat-cow

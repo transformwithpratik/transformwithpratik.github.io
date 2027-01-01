@@ -19,3 +19,8 @@ export const MUSCLES = {
 };
 export const EQUIP = { bodyweight: 'Bodyweight', dumbbell: 'Dumbbell', barbell: 'Barbell', machine: 'Machine', cable: 'Cable', band: 'Band', kettlebell: 'Kettlebell', other: 'Other kit' };
 export const LEVELS = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+
+// "At home": no gym machine, bar or bench needed.
+const NEEDS_BAR = new Set(['chest-dip', 'triceps-dip', 'pull-up', 'chin-up', 'hanging-leg-raise', 'hanging-knee-raise', 'inverted-row', 'dead-hang', 'nordic-curl']);
+const HOME_KIT = new Set(['jump-rope', 'stability-ball-leg-curl', 'ab-wheel-rollout']);
+export const atHome = (x) => (['bodyweight', 'band'].includes(x.equipment) && !NEEDS_BAR.has(x.slug)) || HOME_KIT.has(x.slug);

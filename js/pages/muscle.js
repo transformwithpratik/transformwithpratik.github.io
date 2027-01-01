@@ -14,7 +14,7 @@ const here = Object.keys(MUSCLES).find((k) => location.pathname.includes(`/worko
 function filter(eq) {
   $$('.ex-chips [data-eq]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.eq === eq)));
   let n = 0;
-  $$('.ex', list).forEach((d) => { const ok = !eq || (eq === 'home' ? ['bodyweight', 'band'].includes(d.dataset.eq) : d.dataset.eq === eq); d.hidden = !ok; n += ok; });
+  $$('.ex', list).forEach((d) => { const ok = !eq || (eq === 'home' ? 'home' in d.dataset : d.dataset.eq === eq); d.hidden = !ok; n += ok; });
   $('[data-count]').textContent = plural(n, 'exercise');
 }
 $('.ex-chips')?.addEventListener('click', (e) => { const b = e.target.closest('[data-eq]'); if (b) filter(b.dataset.eq); });
@@ -38,7 +38,7 @@ try {
   const mine = (await mergedExercises(await select('exercises', 'select=*&is_published=eq.true'))).filter((x) => x.edited && x.muscle === here);
   for (const r of mine) {
     const now = document.getElementById(r.slug); const box = document.createElement('div'); setHTML(box, exerciseRow(fromRow(r, !r.own)));
-    const row = box.firstElementChild; if (now) { row.open = now.open; now.replaceWith(row); } else list.prepend(row);
+    const row = box.firstElementChild; if (now) { row.open = now.open; now.replaceWith(row); } else list.append(row);
   }
-  if (mine.length) { filter(''); openFromHash(false); }
+  if (mine.length) { const all = $('.ex-chips [data-eq=""]'); if (all) all.textContent = `All ${$$('.ex', list).length}`; filter(''); openFromHash(false); }
 } catch { /* offline: the built-in list is enough */ }

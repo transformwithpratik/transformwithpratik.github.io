@@ -33,6 +33,7 @@ Shifts the work to the upper chest. Expect to lift less than on a flat bench.
 1 Press straight up without lifting your hips.
 + Chest up, shoulder blades tucked
 + Low incline: steeper turns it into a shoulder press
++ Alone? Set the safety arms just below your chest
 + Bar touches the same spot every rep
 ! Setting the bench at 45 degrees or more
 ! Arching so much that it becomes a flat press
@@ -365,6 +366,7 @@ A full-body press. Your legs, glutes and core hold you up while your shoulders w
 + Forearms vertical at the start
 + Ribs down, glutes tight
 + Bar travels in a straight line
++ Inside a rack, set the safety arms at shoulder height
 ! Leaning back and pressing with the chest
 ! Pushing the bar forward around your face
 = dumbbell-shoulder-press, machine-shoulder-press, landmine-press
@@ -378,7 +380,7 @@ A guided press that lets you work hard without balancing anything.
 + Elbows slightly in front of your body
 + Back stays on the pad
 + No slamming at the top
-! Seat too low, so you start from a strained position
+! Seat too high, so the handles start below your shoulders and strain them
 ! Arching off the pad
 = dumbbell-shoulder-press, overhead-press, landmine-press
 @arnold-press | Arnold press | shoulders | triceps | dumbbell | intermediate | 3 sets of 8 to 12
@@ -443,9 +445,9 @@ Works the side shoulders and traps. A wide grip and stopping at chest height kee
 ! Heaving the weight up
 = lateral-raise, face-pull, cable-lateral-raise
 @landmine-press | Landmine press | shoulders | upper chest, triceps, core | barbell | beginner | 3 sets of 8 to 12 each side
-A press at an angle. A good choice when pressing straight overhead bothers your shoulders.
+A one-arm press at an angle. A good choice when pressing straight overhead bothers your shoulders.
 1 Put one end of a barbell in a landmine or a safe corner.
-1 Hold the other end at your shoulder with one or both hands.
+1 Hold the other end at your shoulder with one hand.
 1 Press up and forward until your arm is straight.
 1 Lower back to your shoulder.
 + Lean in slightly
@@ -667,6 +669,7 @@ The heaviest way to train your triceps.
 1 Lower the bar to your lower chest.
 1 Press up to straight arms.
 + Shoulder-width is narrow enough
++ Alone? Use safety arms or a spotter
 + Wrists straight
 + Shoulder blades tucked
 ! Hands almost touching, which hurts the wrists
@@ -684,7 +687,7 @@ Upright dips on parallel bars. Use the assisted machine to build up.
 ! Going too deep
 ! Leaning forward, which shifts it to the chest
 = close-grip-bench-press, bench-dip, triceps-pushdown
-@bench-dip | Bench dip | triceps | front shoulders | bodyweight | beginner | 3 sets of 8 to 15
+@bench-dip | Bench dip | triceps | front shoulders | bodyweight | intermediate | 3 sets of 8 to 15
 Dips using a bench or chair. Keep the range short, because the shoulder is in a weak position here.
 1 Sit on the edge of a sturdy bench with hands beside your hips.
 1 Slide forward and keep your back close to the bench.
@@ -720,7 +723,7 @@ A push-up with your hands close together. Your triceps do most of the lifting.
 ! Hips sagging
 ! Hands too far forward
 = close-grip-bench-press, triceps-pushdown, push-up
-@wrist-curl | Wrist curl | forearms |  | dumbbell | beginner | 2 to 3 sets of 15 to 20
+@wrist-curl | Wrist curl | forearms |  | barbell | beginner | 2 to 3 sets of 15 to 20
 Trains the underside of the forearm and helps your grip.
 1 Sit with forearms on your thighs or a bench, palms up, wrists over the edge.
 1 Let the weight roll down towards your fingers.
@@ -728,17 +731,18 @@ Trains the underside of the forearm and helps your grip.
 1 Lower slowly.
 + Forearms stay flat
 + Small movement, full range
++ A dumbbell in each hand works too
 + Light weight
 ! Lifting the forearms
 ! Going heavy and losing range
 = reverse-wrist-curl, dead-hang, farmer-carry
-@reverse-wrist-curl | Reverse wrist curl | forearms |  | dumbbell | beginner | 2 to 3 sets of 15 to 20
+@reverse-wrist-curl | Reverse wrist curl | forearms |  | barbell | beginner | 2 to 3 sets of 15 to 20
 Trains the top of the forearm, the side that gets tired from typing.
 1 Rest your forearms on your thighs or a bench, palms down.
 1 Let your hands drop.
 1 Lift the backs of your hands towards you.
 1 Lower slowly.
-+ Very light weight to start
++ Very light weight to start, or light dumbbells
 + Forearms stay still
 + Pause at the top
 ! Using momentum

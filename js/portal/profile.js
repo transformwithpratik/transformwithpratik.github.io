@@ -53,7 +53,7 @@ async function render({ user, profile: p, content }) {
         </section>
         <section class="panel"><div class="panel-head"><h3>Notifications</h3></div>
           <label class="check"><input type="checkbox" data-emails ${p.email_notifications ? raw('checked') : ''}> <span>Email me about plan updates, coach feedback, check-in reminders and renewals</span></label>
-          <label class="check" style="margin-top:12px"><input type="checkbox" data-daily ${p.daily_message !== false ? raw('checked') : ''}> <span>Send me today's workout and meals every day</span></label>
+          <label class="check" style="margin-top:12px"><input type="checkbox" data-daily ${p.daily_message !== false ? raw('checked') : ''}> <span>Email me today's workout and meals every morning</span></label>
           <p class="hint" style="margin-top:8px">In-portal notifications are always on. Account emails like password resets are always sent.</p>
         </section>
       </div>

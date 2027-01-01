@@ -30,6 +30,7 @@ export function safeUrl(u) {
 }
 
 export function toast(message, type = 'ok', ms = 4200) {
+  if (type === 'error') document.dispatchEvent(new Event('app:error'));
   let box = $('[data-toasts]');
   if (!box) { box = document.createElement('div'); box.className = 'toasts'; box.setAttribute('aria-live', 'polite'); box.dataset.toasts = ''; document.body.appendChild(box); }
   const t = document.createElement('div');
@@ -72,6 +73,7 @@ export function clearErrors(form) {
 
 // errors: { fieldName: 'message', form: 'general message' }
 export function showErrors(form, errors = {}) {
+  if (Object.keys(arguments[1] || {}).length) document.dispatchEvent(new Event('app:error'));
   clearErrors(form);
   let first = null;
   for (const [name, msg] of Object.entries(errors)) {

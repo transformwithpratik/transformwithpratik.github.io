@@ -27,7 +27,7 @@ export function installHelp(el) {
     if (isStandalone()) { setHTML(el, html`<p>You are using the app. Nothing else to do.</p>`); return; }
     if (prompt) { setHTML(el, html`<button class="btn btn-primary btn-lg" type="button" data-install>Install the app</button><p class="small muted" style="margin-top:10px">Takes a few seconds. No Play Store needed.</p>`); $('[data-install]', el).addEventListener('click', install); return; }
     if (inAppBrowser()) { setHTML(el, html`<ol class="steps-big"><li><span>Tap the <b>three dots</b> at the top right</span></li><li><span>Choose <b>Open in ${isIOS() ? 'Safari' : 'Chrome'}</b></span></li><li><span>Come back to this page there and follow the steps</span></li></ol>`); return; }
-    if (isIOS()) { setHTML(el, html`<ol class="steps-big"><li><span>Tap ${shareIcon} <b>Share</b> in the browser bar. On newer iPhones it is behind the <b>three dots</b></span></li><li><span>Scroll down and tap ${addIcon} <b>Add to Home Screen</b></span></li><li><span>Tap <b>Add</b>. Open it from your Home Screen like any app</span></li></ol>`); return; }
+    if (isIOS()) { setHTML(el, html`<ol class="steps-big"><li><span>Tap the <b>three dots</b> next to the address bar, then ${shareIcon} <b>Share</b>. On older iPhones the Share button is in the bar at the bottom</span></li><li><span>Scroll down and tap ${addIcon} <b>Add to Home Screen</b></span></li><li><span>Leave <b>Open as Web App</b> on and tap <b>Add</b></span></li></ol>`); return; }
     if (/Android/.test(navigator.userAgent)) { setHTML(el, html`<ol class="steps-big"><li><span>Tap the <b>three dots</b> in Chrome</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li><li><span>Tap <b>Install</b></span></li></ol>`); return; }
     setHTML(el, html`<p>Open <b>${location.host}/app</b> on your phone to install it there. On a computer, use the install button in Chrome or Edge’s address bar.</p>`);
   };
@@ -35,7 +35,7 @@ export function installHelp(el) {
 }
 
 function offlineBar() {
-  const show = () => { let bar = $('.offline-bar'); if (navigator.onLine) { bar?.remove(); return; } if (!bar) { bar = document.createElement('div'); bar.className = 'offline-bar'; bar.setAttribute('role', 'status'); bar.textContent = 'You are offline. Exercises and food tips still work.'; document.body.appendChild(bar); } };
+  const show = () => { let bar = $('.offline-bar'); if (navigator.onLine) { bar?.remove(); return; } if (!bar) { bar = document.createElement('div'); bar.className = 'offline-bar'; bar.setAttribute('role', 'status'); bar.textContent = 'You are offline. Exercises and food tips still work.'; document.body.appendChild(bar); setTimeout(() => bar.remove(), 6000); } };
   addEventListener('online', show); addEventListener('offline', show); if (!navigator.onLine) show();
 }
 

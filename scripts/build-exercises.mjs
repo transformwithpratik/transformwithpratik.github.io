@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXERCISES as OLD } from './content/exercises.mjs';
-import { MUSCLES, EQUIP, LEVELS } from '../js/content/muscles.js';
+import { MUSCLES, EQUIP, LEVELS, atHome } from '../js/content/muscles.js';
 import { exerciseRow } from '../js/lib/exercises.js';
 import { bodyMap } from '../js/lib/body-map.js';
 import { esc } from '../js/lib/util.js';
@@ -43,7 +43,7 @@ export function readLibrary() {
     if (!MUSCLES[e.muscle]) throw new Error(`${e.slug}: unknown muscle ${e.muscle}`);
     if (!EQUIP[e.equipment]) throw new Error(`${e.slug}: unknown equipment ${e.equipment}`);
     if (!LEVELS[e.level]) throw new Error(`${e.slug}: unknown level ${e.level}`);
-    e.swapList = e.swaps.map((s) => ({ slug: s, name: by[s].name, muscle: by[s].muscle }));
+    const rank = Object.keys(LEVELS); e.swapList = e.swaps.map((s) => ({ slug: s, name: by[s].name, muscle: by[s].muscle, harder: rank.indexOf(by[s].level) > rank.indexOf(e.level) })); e.home = atHome(e);
     const v = videos[e.slug];
     if (v) { if (!/^[\w-]{11}$/.test(v.id)) throw new Error(`${e.slug}: bad video id`); e.video = { id: v.id, title: v.title, by: v.by, short: v.short !== false }; }
   }
@@ -53,12 +53,12 @@ export function readLibrary() {
 // Swaps for the exercises whose text lives in exercises.mjs.
 const SWAPS = {
   'incline-dumbbell-press': ['incline-barbell-press', 'smith-incline-press', 'decline-push-up'], 'push-up': ['incline-push-up', 'knee-push-up', 'machine-chest-press'],
-  'lat-pulldown': ['assisted-pull-up', 'close-grip-pulldown', 'pull-up'], 'seated-cable-row': ['machine-row', 'one-arm-dumbbell-row', 'band-row'], 'one-arm-dumbbell-row': ['seated-cable-row', 'chest-supported-row', 'band-row'], 'inverted-row': ['band-row', 'seated-cable-row', 'assisted-pull-up'],
+  'lat-pulldown': ['close-grip-pulldown', 'assisted-pull-up', 'band-row'], 'seated-cable-row': ['machine-row', 'one-arm-dumbbell-row', 'band-row'], 'one-arm-dumbbell-row': ['seated-cable-row', 'chest-supported-row', 'band-row'], 'inverted-row': ['band-row', 'seated-cable-row', 'assisted-pull-up'],
   'farmer-carry': ['dumbbell-shrug', 'dead-hang', 'pallof-press'], 'dumbbell-shoulder-press': ['machine-shoulder-press', 'overhead-press', 'landmine-press'], 'lateral-raise': ['cable-lateral-raise', 'machine-lateral-raise'],
   'dumbbell-biceps-curl': ['hammer-curl', 'cable-curl', 'band-curl'], 'triceps-pushdown': ['overhead-cable-extension', 'overhead-dumbbell-extension', 'bench-dip'],
   'barbell-back-squat': ['goblet-squat', 'hack-squat', 'leg-press'], 'goblet-squat': ['bodyweight-squat', 'leg-press', 'barbell-back-squat'], 'bodyweight-squat': ['goblet-squat', 'split-squat', 'wall-sit'], 'bulgarian-split-squat': ['split-squat', 'reverse-lunge', 'step-up'], 'walking-lunge': ['reverse-lunge', 'split-squat', 'step-up'], 'step-up': ['reverse-lunge', 'split-squat', 'bodyweight-squat'],
   'romanian-deadlift': ['single-leg-rdl', 'cable-pull-through', 'seated-leg-curl'], 'hip-thrust': ['glute-bridge', 'cable-pull-through', 'single-leg-glute-bridge'], 'glute-bridge': ['single-leg-glute-bridge', 'hip-thrust', 'clamshell'], 'standing-calf-raise': ['single-leg-calf-raise', 'seated-calf-raise', 'leg-press-calf-raise'],
-  plank: ['dead-bug', 'side-plank', 'ab-wheel-rollout'], 'side-plank': ['pallof-press', 'plank'], 'dead-bug': ['bird-dog', 'reverse-crunch', 'plank'], 'brisk-walk': ['incline-treadmill-walk', 'stationary-bike'], 'hip-flexor-stretch': ['worlds-greatest-stretch', 'figure-four-stretch'],
+  plank: ['dead-bug', 'side-plank', 'pallof-press'], 'side-plank': ['pallof-press', 'plank'], 'dead-bug': ['bird-dog', 'reverse-crunch', 'plank'], 'brisk-walk': ['incline-treadmill-walk', 'stationary-bike'], 'hip-flexor-stretch': ['worlds-greatest-stretch', 'figure-four-stretch'],
 };
 
 const shell = ({ title, description, body, script, extra = '' }) => `<!doctype html>
@@ -95,7 +95,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const m = MUSCLES[k]; const xs = list.filter((x) => x.muscle === k); const eq = [...new Set(xs.map((x) => x.equipment))];
     const eqRow = eq.length > 1 ? `<div class="chip-row ex-chips" role="group" aria-label="Filter by equipment">
       <button class="chip" type="button" data-eq="" aria-pressed="true">All ${xs.length}</button>
-${xs.some((x) => ['bodyweight', 'band'].includes(x.equipment)) ? '      <button class="chip" type="button" data-eq="home" aria-pressed="false">At home</button>\n' : ''}${Object.keys(EQUIP).filter((e) => eq.includes(e)).map((e) => `      <button class="chip" type="button" data-eq="${e}" aria-pressed="false">${esc(EQUIP[e])}</button>`).join('\n')}
+${xs.some(atHome) && !xs.every(atHome) ? '      <button class="chip" type="button" data-eq="home" aria-pressed="false">At home</button>\n' : ''}${Object.keys(EQUIP).filter((e) => eq.includes(e)).map((e) => `      <button class="chip" type="button" data-eq="${e}" aria-pressed="false">${esc(EQUIP[e])}</button>`).join('\n')}
     </div>` : '';
     const i = keys.indexOf(k); const next = keys[(i + 1) % keys.length]; const videos = xs.filter((x) => x.video).length;
     const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: `${m.name} exercises`, numberOfItems: xs.length, itemListElement: xs.map((x, n) => ({ '@type': 'ListItem', position: n + 1, name: x.name, url: `${SITE}/workouts/${m.path}/#${x.slug}` })) };

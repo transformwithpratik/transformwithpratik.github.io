@@ -3,6 +3,7 @@ import { supa, q, signedUrl } from '../lib/supabase.js';
 import { $, html, raw, setHTML, fmtNum, fmtDate, safeUrl, youtubeEmbed, toast, busy, plural } from '../lib/util.js';
 import { icon } from '../lib/icons.js';
 import { targetsOf } from './data.js';
+import { onBack } from '../lib/back.js';
 import { mergedExercises, exUrl } from '../lib/exercises.js';
 import { loadKit, buildPlanPage, showInFrame } from '../lib/plan-page.js';
 
@@ -29,22 +30,7 @@ async function render({ user, content }) {
 
     ${page ? html`<section class="plan-open no-print"><div><h3>${page.title}</h3><p>Every lift moving, with form points and videos.</p></div><button class="btn btn-primary" type="button" data-open-plan>${raw(icon('play'))} Open my animated plan</button></section>` : ''}
 
-    ${targets ? html`<section class="panel" aria-labelledby="tg">
-      <div class="panel-head"><h3 id="tg">Daily targets</h3></div>
-      <div class="stats" style="margin-bottom:0">
-        ${t.calories ? html`<div class="stat accent"><span class="stat-label">Calories</span><span class="stat-value">${fmtNum(t.calories)}<small>kcal</small></span></div>` : ''}
-        ${t.protein ? html`<div class="stat"><span class="stat-label">Protein</span><span class="stat-value">${t.protein}<small>g</small></span></div>` : ''}
-        ${t.carbs ? html`<div class="stat"><span class="stat-label">Carbs</span><span class="stat-value">${t.carbs}<small>g</small></span></div>` : ''}
-        ${t.fat ? html`<div class="stat"><span class="stat-label">Fat</span><span class="stat-value">${t.fat}<small>g</small></span></div>` : ''}
-        ${targets.fiber_g ? html`<div class="stat"><span class="stat-label">Fibre</span><span class="stat-value">${targets.fiber_g}<small>g</small></span></div>` : ''}
-        <div class="stat"><span class="stat-label">Steps</span><span class="stat-value">${fmtNum(t.steps)}</span></div>
-        <div class="stat"><span class="stat-label">Water</span><span class="stat-value">${fmtNum(t.water / 1000, 1)}<small>L</small></span></div>
-        <div class="stat"><span class="stat-label">Sleep</span><span class="stat-value">${t.sleep}<small>hrs</small></span></div>
-      </div>
-      ${targets.coach_notes ? html`<div class="notice ok" style="margin-top:16px"><span class="pre-wrap">${targets.coach_notes}</span></div>` : ''}
-    </section>` : ''}
-
-    ${workout ? html`<section class="panel" style="margin-top:16px" aria-labelledby="wp">
+    ${workout ? html`<section class="panel" id="workout" aria-labelledby="wp">
       <div class="panel-head"><h3 id="wp">${workout.title}</h3>${workout.starts_on ? html`<span class="small muted">From ${fmtDate(workout.starts_on)}</span>` : ''}</div>
       ${workout.notes ? html`<p class="pre-wrap muted">${workout.notes}</p>` : ''}
       ${(workout.days || []).map((d, i) => html`<details class="day" ${i === 0 ? raw('open') : ''}>
@@ -60,8 +46,23 @@ async function render({ user, content }) {
             ${video ? html`<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--accent)">Watch demo</summary>${embed ? html`<div class="video-wrap" style="margin-top:8px;max-width:420px"><iframe src="${embed}" title="${x.name} demo" loading="lazy" allowfullscreen></iframe></div>` : html`<a class="small" href="${video}" target="_blank" rel="noopener">Open video</a>`}</details>` : ''}</td>
             <td data-l="Sets">${x.sets || '-'}</td><td data-l="Reps">${x.reps || '-'}</td><td data-l="Rest">${x.rest || '-'}</td></tr>`;
   })}</tbody></table></details>`)}
-      <p class="no-print" style="margin-top:14px"><a class="btn btn-ghost btn-sm" href="/portal/logs/#workouts">Log today's session</a></p>
+      <p class="no-print" style="margin-top:14px"><a class="btn btn-primary" href="/portal/logs/#session">Log today's session</a></p>
     </section>` : targets?.workout_split ? html`<section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Training</h3></div><p class="pre-wrap">${targets.workout_split}</p></section>` : ''}
+
+    ${targets ? html`<section class="panel" style="margin-top:16px" aria-labelledby="tg">
+      <div class="panel-head"><h3 id="tg">Daily targets</h3></div>
+      <div class="stats" style="margin-bottom:0">
+        ${t.calories ? html`<div class="stat accent"><span class="stat-label">Calories</span><span class="stat-value">${fmtNum(t.calories)}<small>kcal</small></span></div>` : ''}
+        ${t.protein ? html`<div class="stat"><span class="stat-label">Protein</span><span class="stat-value">${t.protein}<small>g</small></span></div>` : ''}
+        ${t.carbs ? html`<div class="stat"><span class="stat-label">Carbs</span><span class="stat-value">${t.carbs}<small>g</small></span></div>` : ''}
+        ${t.fat ? html`<div class="stat"><span class="stat-label">Fat</span><span class="stat-value">${t.fat}<small>g</small></span></div>` : ''}
+        ${targets.fiber_g ? html`<div class="stat"><span class="stat-label">Fibre</span><span class="stat-value">${targets.fiber_g}<small>g</small></span></div>` : ''}
+        <div class="stat"><span class="stat-label">Steps</span><span class="stat-value">${fmtNum(t.steps)}</span></div>
+        <div class="stat"><span class="stat-label">Water</span><span class="stat-value">${fmtNum(t.water / 1000, 1)}<small>L</small></span></div>
+        <div class="stat"><span class="stat-label">Sleep</span><span class="stat-value">${t.sleep}<small>hrs</small></span></div>
+      </div>
+      ${targets.coach_notes ? html`<div class="notice ok" style="margin-top:16px"><span class="pre-wrap">${targets.coach_notes}</span></div>` : ''}
+    </section>` : ''}
 
     ${nutrition ? html`<section class="panel" style="margin-top:16px" aria-labelledby="np">
       <div class="panel-head"><h3 id="np">${nutrition.title}</h3></div>
@@ -108,6 +109,7 @@ async function render({ user, content }) {
   $('[data-sw-food]').addEventListener('change', drawSwap);
   $('[data-sw-qty]').addEventListener('input', drawSwap);
   drawSwap();
+  if (location.hash === '#workout') requestAnimationFrame(() => $('#workout')?.scrollIntoView({ block: 'start' }));
 }
 
 // Fills the screen with the animated page. It runs in a sealed frame, so it cannot reach the login or the site.
@@ -119,7 +121,7 @@ async function openPlanPage(page) {
   d.innerHTML = String(html`<div class="plan-bar"><b>${page.title}</b><button class="btn btn-ghost btn-sm" type="button" data-close autofocus>${raw(icon('x'))} Close</button></div><iframe class="plan-frame" title="${page.title}" allowfullscreen></iframe>`);
   document.body.appendChild(d);
   const free = showInFrame($('iframe', d), text);
-  const close = () => { free(); d.close(); d.remove(); };
+  const shut = () => { free(); d.close(); d.remove(); }; const done = onBack(shut); const close = () => { shut(); done(); };
   $('[data-close]', d).addEventListener('click', close); d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   d.showModal();
 }

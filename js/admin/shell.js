@@ -133,7 +133,10 @@ export const saved = (form) => { if (form) delete form.dataset.unsaved; };
 const unsaved = () => $$('[data-view] [data-unsaved]');
 function watchForms() {
   document.addEventListener('input', (e) => { const f = e.target.closest('[data-view] form'); if (f && !f.matches('[data-noguard]') && e.target.type !== 'search') touch(f); });
-  document.addEventListener('submit', (e) => saved(e.target), true);
+  // Cleared on submit, and put back if that save ends in an error message, so nothing typed is lost quietly.
+  let last = null;
+  document.addEventListener('submit', (e) => { last = e.target.dataset.unsaved ? { form: e.target, at: Date.now() } : null; saved(e.target); }, true);
+  document.addEventListener('app:error', () => { if (last && Date.now() - last.at < 30000 && last.form.isConnected) touch(last.form); last = null; });
   window.addEventListener('beforeunload', (e) => { if (unsaved().length) e.preventDefault(); });
   window.addEventListener('hashchange', async (e) => {
     if (!unsaved().length) { render(); return; }
@@ -143,12 +146,13 @@ function watchForms() {
   });
 }
 // A page that redraws itself after one form is saved keeps what was typed in the others.
-const keepTyped = () => unsaved().map((f) => $$('input[id],select[id],textarea[id]', f).filter((x) => x.type !== 'file').map((x) => [x.id, x.value, x.checked]));
+const changed = (x) => (x.type === 'checkbox' || x.type === 'radio' ? x.checked !== x.defaultChecked : x.tagName === 'SELECT' ? !(x.selectedOptions[0]?.defaultSelected ?? x.selectedIndex === 0) : x.value !== x.defaultValue);
+const keepTyped = () => unsaved().map((f) => $$('input[id],select[id],textarea[id]', f).filter((x) => x.type !== 'file' && changed(x)).map((x) => [x.id, x.value, x.checked])).filter((f) => f.length);
 const putBack = (kept) => kept.forEach((fields) => { let form; fields.forEach(([id, v, on]) => { const x = document.getElementById(id); if (!x) return; if (x.type === 'checkbox' || x.type === 'radio') x.checked = on; else x.value = v; form ||= x.closest('form'); }); touch(form); });
 
 export async function render(same = false) {
   const [name = 'overview', ...args] = location.hash.slice(1).split('/').map(decodeURIComponent);
-  const kept = same === true ? keepTyped() : [];
+  const kept = same === true ? keepTyped() : []; const wasAt = scrollY;
   // A fresh element each time, so nothing from the last page keeps listening.
   const old = $('[data-view]'); const view = old.cloneNode(false); old.replaceWith(view);
   const fn = routes[name] || routes.overview;
@@ -165,7 +169,7 @@ export async function render(same = false) {
     console.error(err);
     setHTML(view, html`<div class="notice danger">${err.message || 'Something went wrong.'}</div>`);
   }
-  if (same !== true) { view.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
+  if (same !== true) { view.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); } else window.scrollTo({ top: wasAt, behavior: 'instant' });
 }
 
 export function start() {

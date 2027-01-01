@@ -8,9 +8,12 @@ import { recipeArt } from '../lib/render.js';
 import { mergedExercises, builtInText } from '../lib/exercises.js';
 import { MUSCLES } from '../content/muscles.js';
 
-async function uploadPublic(bucket, file, prefix) {
-  if (!file) return null;
-  if (file.size > 5e6) throw new Error('Image must be under 5 MB. Export a smaller JPG or WebP.');
+async function uploadPublic(bucket, original, prefix) {
+  if (!original) return null;
+  // Public photos are always redrawn: smaller, and without the GPS position phones hide inside them.
+  const file = await shrinkImage(original, 1800, 0.86, true);
+  if (file === original) throw new Error('This photo could not be read. Open it on your phone, take a screenshot of it, and add the screenshot.');
+  if (file.size > 5e6) throw new Error('This photo is too large even after shrinking. Crop it and try again.');
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
   const path = `${prefix}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const { error } = await supa.storage.from(bucket).upload(path, file, { contentType: file.type, cacheControl: '31536000' });

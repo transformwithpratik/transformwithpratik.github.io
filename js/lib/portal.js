@@ -4,6 +4,7 @@ import { requireUser, signOut, isStaff } from './auth.js';
 import { $, $$, html, raw, setHTML, timeAgo, safeUrl, confirmDialog } from './util.js';
 import { icon } from './icons.js';
 import { initApp } from './app.js';
+import { onBack } from './back.js';
 
 const NAV = [
   { key: 'dashboard', href: '/portal/dashboard/', label: 'Dashboard', icon: 'home' },
@@ -61,13 +62,17 @@ export async function mountPortal({ active, title, mode = 'client' }) {
     <div class="toasts" aria-live="polite" data-toasts></div>
   `);
 
-  $$('[data-signout]').forEach((b) => b.addEventListener('click', signOut));
+  $$('[data-signout]').forEach((b) => b.addEventListener('click', askSignOut));
   $('[data-more]').addEventListener('click', openMore);
   initNotifications(ctx.user.id);
   return { ...ctx, content: $('[data-content]') };
 }
 
+const askSignOut = async () => { if (await confirmDialog({ title: 'Sign out?', body: 'You will need your password to come back in.', confirm: 'Sign out', danger: false })) signOut(); };
+
 function openMore() {
+  const more = $('[data-more]'); const open = $('.sheet-backdrop'); if (open) { open.click(); return; }
+  more.setAttribute('aria-expanded', 'true');
   const back = document.createElement('div'); back.className = 'sheet-backdrop';
   const sheet = document.createElement('div'); sheet.className = 'more-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'More');
   sheet.innerHTML = String(html`<ul>
@@ -80,10 +85,11 @@ function openMore() {
     <li><a href="/">Website</a></li>
     <li><button type="button" data-signout>Sign out</button></li>
   </ul>`);
-  const close = () => { back.remove(); sheet.remove(); };
+  const gone = () => { back.remove(); sheet.remove(); more.setAttribute('aria-expanded', 'false'); };
+  const done = onBack(gone); const close = () => { gone(); done(); };
   back.addEventListener('click', close);
   sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  sheet.querySelector('[data-signout]').addEventListener('click', signOut);
+  sheet.querySelector('[data-signout]').addEventListener('click', askSignOut);
   document.body.append(back, sheet);
   sheet.querySelector('a').focus();
 }
@@ -145,10 +151,16 @@ export function openModal({ title, body, submit = 'Save', wide = false, onSubmit
     </div></form>`);
   (document.querySelector('.app') || document.body).appendChild(d);
   const form = d.querySelector('form');
-  const close = () => { d.close(); d.remove(); };
+  const shut = () => { d.close(); d.remove(); };
+  let done = () => {}; const close = () => { shut(); done(); };
   // Escape and the X ask first when something was typed. Cancel means cancel.
   let typed = false; form.addEventListener('input', () => { typed = true; });
-  const leave = async () => { if (!typed || await confirmDialog({ title: 'Discard what you typed?', confirm: 'Discard', cancel: 'Keep editing' })) close(); };
+  const sure = async () => !typed || confirmDialog({ title: 'Discard what you typed?', confirm: 'Discard', cancel: 'Keep editing' });
+  const leave = async () => { if (await sure()) close(); };
+  // In the client portal, Back closes the form and not the page. The dashboard keeps its own routes.
+  if (location.pathname.startsWith('/portal')) done = onBack(async () => { if (!(await sure())) return false; shut(); return true; });
+  // Tapping a number that is already filled in selects it, so typing replaces it.
+  form.addEventListener('focusin', (e) => { if (e.target.type === 'number' && e.target.value) setTimeout(() => e.target.select(), 0); });
   d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => (b.classList.contains('icon-btn') ? leave() : close())));
   d.addEventListener('cancel', (e) => { if (e.target !== d) return; e.preventDefault(); leave(); });
   form.addEventListener('submit', async (e) => {

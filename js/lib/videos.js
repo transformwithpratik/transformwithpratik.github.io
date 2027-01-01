@@ -1,7 +1,8 @@
 // Latest YouTube videos. The list lives in site settings and is updated by YouTube itself:
 // see supabase/functions/youtube-push. Videos load from YouTube only after someone taps play.
-import { $, $$, html, raw, setHTML, fmtDate } from './util.js';
+import { $, $$, html, raw, setHTML, fmtDate, toast } from './util.js';
 import { icon } from './icons.js';
+import { onBack } from './back.js';
 import { FALLBACK_VIDEOS } from '../content/videos.js';
 
 const ID = /^[\w-]{11}$/;
@@ -37,6 +38,7 @@ export function fixThumbs(root = document) {
 function openPlayer(btn) {
   const id = btn.dataset.play;
   if (!ID.test(id)) return;
+  if (!navigator.onLine) { toast('Videos need internet. The written steps work without it.'); return; }
   const tall = !btn.classList.contains('vid-wide');
   const title = btn.dataset.title || 'Video';
   const d = document.createElement('dialog');
@@ -44,10 +46,11 @@ function openPlayer(btn) {
   setHTML(d, html`<div class="player-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="${title}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
     <div class="player-bar"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open on YouTube</a><button class="btn btn-sm btn-ghost" type="button" data-close autofocus>Close</button></div>`);
   document.body.appendChild(d);
-  const close = () => { d.close(); d.remove(); btn.focus(); };
-  $('[data-close]', d).addEventListener('click', close);
-  d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  d.addEventListener('click', (e) => { if (e.target === d) close(); });
+  const close = () => { d.close(); d.remove(); btn.focus({ preventScroll: true }); };
+  const done = onBack(close); const shut = () => { close(); done(); };
+  $('[data-close]', d).addEventListener('click', shut);
+  d.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
+  d.addEventListener('click', (e) => { if (e.target === d) shut(); });
   d.showModal();
 }
 

@@ -68,7 +68,7 @@ async function render({ user, profile, content }) {
       </div>
     </div>
 
-    ${feedbackCount ? html`<a class="notice ok" href="/portal/checkins/" style="margin-bottom:16px;text-decoration:none"><span>You have ${feedbackCount} new message${feedbackCount > 1 ? 's' : ''} from your coach. <b>Read feedback</b></span></a>` : ''}
+    ${feedbackCount ? html`<a class="notice ok" href="/portal/checkins/#feedback" style="margin-bottom:16px;text-decoration:none"><span>You have ${feedbackCount} new message${feedbackCount > 1 ? 's' : ''} from your coach. <b>Read feedback</b></span></a>` : ''}
     ${nc.overdue ? html`<a class="notice warn" href="/portal/checkins/" style="margin-bottom:16px;text-decoration:none"><span>Your weekly check-in was due ${fmtDate(nc.date, { weekday: 'long' })}. <b>Submit it now</b></span></a>` : ''}
 
     <div class="stats">
@@ -155,7 +155,7 @@ async function render({ user, profile, content }) {
     onSaved: () => render({ user, profile, content }),
   });
   $('[data-quicklog]').addEventListener('click', quick);
-  $$('[data-check]').forEach((b) => b.addEventListener('click', () => { if (['protein', 'calories'].includes(b.dataset.check)) location.href = '/portal/logs/#food'; else if (b.dataset.check === 'workout') location.href = '/portal/logs/#workouts'; else quick(); }));
+  $$('[data-check]').forEach((b) => b.addEventListener('click', () => { if (['protein', 'calories'].includes(b.dataset.check)) location.href = '/portal/logs/#food'; else if (b.dataset.check === 'workout') location.href = plans?.workout ? '/portal/plan/#workout' : '/portal/logs/#workouts'; else quick(); }));
 }
 
 function renderHabits(el, days, t) {
@@ -167,4 +167,5 @@ function renderHabits(el, days, t) {
     const hits = data.filter(({ m }) => m[k]).length;
     return html`<tr><th scope="row">${name}</th>${data.map(({ d, m }) => html`<td><span class="hcell ${m[k] ? 'on' : d.logged ? 'miss' : ''}" title="${name} ${fmtDate(d.date)}: ${m[k] ? 'met' : 'not met'}"></span></td>`)}<td class="small muted">${Math.round((hits / data.length) * 100)}%</td></tr>`;
   })}</tbody></table></div>`);
+  const wrap = $('.habit-wrap', el); wrap.scrollLeft = wrap.scrollWidth; // newest days first on a phone
 }

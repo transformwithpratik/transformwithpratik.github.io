@@ -3,8 +3,8 @@ import { html, raw } from './util.js';
 import { WHY, PROOF, STUDIES } from '../content/pairings.js';
 import { vizBlock } from './facts.js';
 
-const RESULT = { iron: 'more iron absorbed', protein: 'a complete protein meal', calcium: 'calcium your bones can use', 'vitamin A': 'more vitamin A absorbed', 'vitamin C': 'vitamin C as well', 'vitamin D': 'more vitamin D', 'vitamin K': 'more vitamin K absorbed', fibre: 'more from the fibre and seeds', lycopene: 'more lycopene absorbed', sulforaphane: 'four times the sulforaphane', curcumin: 'more curcumin in your blood', flavanols: 'flavanols that survive', energy: 'a meal that lasts', 'steady sugar': 'a gentler sugar rise' };
-const OWN = { whey: 'absorbed well as it is', chai: 'iron you keep', 'iron-tablet': 'the same result', almonds: 'a snack that lasts' };
+const RESULT = { iron: 'more iron absorbed', protein: 'a complete protein meal', calcium: 'calcium your bones can use', 'vitamin A': 'more vitamin A absorbed', 'vitamin C': 'vitamin C as well', 'vitamin D': 'more vitamin D', 'vitamin K': 'more vitamin K absorbed', fibre: 'more of its plant compounds', lycopene: 'more lycopene absorbed', sulforaphane: 'four times the sulforaphane', curcumin: 'more curcumin in your blood', flavanols: 'flavanols that survive', energy: 'a meal that lasts', 'steady sugar': 'a gentler sugar rise' };
+const OWN = { whey: 'absorbed well as it is', chai: 'iron you keep', 'iron-tablet': 'the same result', maggi: 'a proper meal', snacks: 'a snack you can plan for', aloo: 'a meal that keeps you full', gur: 'a better snack', dahi: 'protein, calcium and vitamin C', fruit: 'more iron from the meal', 'calcium-tablet': 'calcium your bones can use' };
 export const resultOf = (f) => OWN[f.id] || RESULT[f.add[0][1]] || f.add[0][1];
 const href = (s) => (s.url ? s.url : s.doi ? `https://doi.org/${s.doi}` : `https://pubmed.ncbi.nlm.nih.gov/${s.pmid}/`);
 

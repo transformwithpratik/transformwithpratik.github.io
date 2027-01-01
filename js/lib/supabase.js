@@ -14,7 +14,8 @@ export async function q(promise) {
   if (error) {
     const msg = error.code === '42501' || /row-level security/i.test(error.message || '')
       ? 'You do not have permission to do that.'
-      : error.message || 'Something went wrong.';
+      : /load failed|failed to fetch|networkerror|network request/i.test(error.message || '') ? 'No connection. Nothing was saved yet. Check your internet and try again.'
+        : error.message || 'Something went wrong.';
     const e = new Error(msg);
     e.code = error.code;
     throw e;
@@ -47,12 +48,13 @@ export async function uploadOwn(bucket, userId, file, prefix = '') {
 }
 
 // Resize large photos in the browser before upload (keeps uploads fast on mobile data).
-export async function shrinkImage(file, maxSide = 1600, quality = 0.85) {
-  if (!file.type.startsWith('image/') || /heic|heif/i.test(file.type)) return file;
+// clean: always redraw, which removes the location and other hidden data phones store in photos.
+export async function shrinkImage(file, maxSide = 1600, quality = 0.85, clean = false) {
+  if (!file.type.startsWith('image/') || (/heic|heif/i.test(file.type) && !clean)) return file;
   try {
     const bmp = await createImageBitmap(file);
     const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
-    if (scale === 1 && file.size < 1.5e6) return file;
+    if (scale === 1 && file.size < 1.5e6 && !clean) return file;
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
     canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
